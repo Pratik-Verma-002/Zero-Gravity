@@ -1,0 +1,31 @@
+# Platform support
+
+"Designed for" means the code uses portable APIs and handles the platform's conventions. It does **not** mean tested. This table records only what has actually been done.
+
+| Platform | Status | Evidence |
+| --- | --- | --- |
+| Ubuntu 24.04, x64 | **Tested on a real system** | All CLI commands run, 40 tests pass (Phase 1 development sandbox, Node 22.23.4) |
+| Debian | Not tested | Expected to behave like Ubuntu |
+| Other Linux | Not tested | |
+| Linux ARM64 | Not tested | Architecture detection has a simulated unit test |
+| Android Termux | Simulated only | Detection (`TERMUX_VERSION`, `PREFIX`, platform `android`) and config path are unit-tested with fake environments. **Needs a real-device run.** |
+| Windows 10/11 (PowerShell, CMD) | Simulated only | Win32 path and APPDATA logic unit-tested with fake input. CI matrix includes `windows-latest` (not yet run). Shell detection is a heuristic. |
+| macOS Intel / Apple Silicon | Simulated only | Paths and arch logic unit-tested with fake input. CI matrix includes `macos-latest` (not yet run). |
+
+## Test types
+
+- **Simulated:** tests named `[SIMULATED]` pass fake environment data into pure functions. They validate logic only.
+- **Actual:** tests named `[ACTUAL host]` and every filesystem test run against whatever machine executes them. The CI matrix (Linux, Windows, macOS) will provide real results for those three once the repository is on GitHub.
+
+## Verifying on your device
+
+```bash
+zg doctor --json
+```
+
+Please attach the output to a bug report or a compatibility report, especially from Termux, ARM64 and Windows.
+
+## Termux notes
+
+- Install Node with `pkg install nodejs-lts`. Termux's own `HOME` is used for the config path (`~/.config/zero-gravity`).
+- Node builds on Termux may report `process.platform` as `android`; both that and Termux environment variables are handled, but this is unverified on a device.

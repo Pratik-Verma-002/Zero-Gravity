@@ -1,0 +1,32 @@
+/**
+ * Single source of truth for site-wide facts. Components must read from here
+ * rather than hard-coding URLs or package names.
+ */
+
+/** Public repo URL. Set NEXT_PUBLIC_REPO_URL (Vercel env var) or edit here once the repo exists. */
+const repoUrl = (process.env.NEXT_PUBLIC_REPO_URL ?? "").replace(/\/+$/, "");
+
+/** Public site origin, used for sitemap and canonical/Open Graph URLs. */
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+
+export const site = {
+  name: "ZERO GRAVITY",
+  command: "zg",
+  tagline: "An independent AI coding terminal.",
+  description:
+    "ZERO GRAVITY (zg) is an independent, cross-platform AI coding terminal built with TypeScript. Phase 1 ships the foundation only: CLI scaffold, platform detection, configuration and diagnostics.",
+  version: "0.1.0",
+  url: siteUrl,
+  /** null until configured: the UI then shows a disabled "link pending" state instead of a dead link. */
+  repoUrl: repoUrl === "" ? null : repoUrl,
+  npmPackage: "zero-gravity-cli",
+  /**
+   * Flip to true ONLY after `npm view zero-gravity-cli` shows a published
+   * version. Until then every install command is labelled "coming soon".
+   */
+  npmPublished: false,
+} as const;
+
+export function repoHref(path = ""): string | null {
+  return site.repoUrl ? `${site.repoUrl}${path}` : null;
+}

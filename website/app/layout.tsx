@@ -1,0 +1,50 @@
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { site } from "@/lib/site";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  title: {
+    default: `${site.name}: ${site.tagline}`,
+    template: `%s · ${site.name}`,
+  },
+  description: site.description,
+  applicationName: site.name,
+  keywords: ["AI coding", "terminal", "CLI", "TypeScript", "zg", "developer tools"],
+  openGraph: {
+    type: "website",
+    siteName: site.name,
+    title: `${site.name}: ${site.tagline}`,
+    description: site.description,
+    url: "/",
+  },
+  twitter: {
+    card: "summary",
+    title: `${site.name}: ${site.tagline}`,
+    description: site.description,
+  },
+  alternates: { canonical: "/" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#03060f",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body className="antialiased">
+        <Header />
+        <main id="main" className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+          {children}
+        </main>
+        <Footer />
+      </body>
+    </html>
+  );
+}

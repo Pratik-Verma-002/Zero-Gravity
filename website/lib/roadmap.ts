@@ -1,0 +1,31 @@
+export type PhaseStatus = "planned" | "in-progress" | "completed";
+
+export interface Phase {
+  number: number;
+  title: string;
+  summary: string;
+  status: PhaseStatus;
+}
+
+/**
+ * Phase 1 is defined by the project brief. Phases 2 to 15 are a PROVISIONAL
+ * outline and should be edited to match the real plan. Only change a status
+ * to "completed" after the phase has been reviewed and approved.
+ */
+export const phases: Phase[] = [
+  { number: 1, title: "Foundation, website and deployment", summary: "CLI scaffold, platform detection, configuration, diagnostics, official website, CI and Vercel readiness.", status: "in-progress" },
+  { number: 2, title: "Provider abstraction", summary: "A provider interface and secure credential handling.", status: "planned" },
+  { number: 3, title: "Streaming chat", summary: "A basic conversation loop with streaming output.", status: "planned" },
+  { number: 4, title: "Project awareness", summary: "Read-only file listing, reading and search tools.", status: "planned" },
+  { number: 5, title: "File editing", summary: "Diff-based edits with review and approval.", status: "planned" },
+  { number: 6, title: "Approval-gated execution", summary: "Running commands only after explicit approval.", status: "planned" },
+  { number: 7, title: "Session management", summary: "Save, list and resume sessions.", status: "planned" },
+  { number: 8, title: "Memory and context", summary: "Project memory and context management.", status: "planned" },
+  { number: 9, title: "Skills", summary: "Reusable instruction packs.", status: "planned" },
+  { number: 10, title: "MCP integration", summary: "Connect external tool servers.", status: "planned" },
+  { number: 11, title: "Interactive terminal UI", summary: "A richer full-screen interface.", status: "planned" },
+  { number: 12, title: "Permissions and sandboxing", summary: "Fine-grained permissions and safety controls.", status: "planned" },
+  { number: 13, title: "Packaging and publishing", summary: "Verified npm release process.", status: "planned" },
+  { number: 14, title: "Extensibility", summary: "Plugins and customisation.", status: "planned" },
+  { number: 15, title: "Stabilisation", summary: "Hardening, documentation and a 1.0 release.", status: "planned" },
+];
