@@ -93,6 +93,12 @@ describe("platform detection [SIMULATED environments]", () => {
     expect(detectPlatform(input({ env: { TERM: "xterm-256color" } })).terminal.colorLevel).toBe(2);
   });
 
+  it("ZG_ASCII forces ASCII output even on a Unicode terminal", () => {
+    expect(detectPlatform(input({ env: { LANG: "en_US.UTF-8" } })).terminal.unicode).toBe(true);
+    expect(detectPlatform(input({ env: { LANG: "en_US.UTF-8", ZG_ASCII: "1" } })).terminal.unicode).toBe(false);
+    expect(detectPlatform(input({ env: { LANG: "en_US.UTF-8", ZG_ASCII: "0" } })).terminal.unicode).toBe(true);
+  });
+
   it("parses os-release and tolerates garbage", () => {
     expect(parseOsRelease("ID=debian\nNAME=Debian")?.name).toBe("Debian");
     expect(parseOsRelease("not a file")).toBeNull();

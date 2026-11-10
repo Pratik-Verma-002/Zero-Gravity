@@ -20,9 +20,11 @@ export const metadata: Metadata = {
     title: `${site.name}: ${site.tagline}`,
     description: site.description,
     url: "/",
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "ZERO GRAVITY: an independent AI coding terminal" }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: ["/og.jpg"],
     title: `${site.name}: ${site.tagline}`,
     description: site.description,
   },

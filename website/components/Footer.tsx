@@ -6,12 +6,12 @@ import { Logo } from "./Logo";
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-line/70 bg-ink-900/60">
+    <footer className="mt-24 border-t border-line/70 bg-gradient-to-b from-ink-900/60 to-ink-950">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr]">
         <div>
           <Logo />
           <p className="mt-3 max-w-sm text-sm text-slate-400">
-            {site.tagline} Early development: version {site.version}, foundation only.
+            {site.tagline} Early development: version {site.version}. Interactive chat today; no AI provider yet.
           </p>
         </div>
         <nav aria-label="Footer">

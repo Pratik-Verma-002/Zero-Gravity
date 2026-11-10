@@ -13,11 +13,11 @@ export const metadata: Metadata = {
 export default function DocsIndexPage() {
   return (
     <div className="space-y-10">
-      <PageHeader eyebrow="Documentation" title="Docs" intro="Everything about version 0.1.0." />
+      <PageHeader eyebrow="Documentation" title="Docs" intro="Everything about version 0.1.0: the interactive chat, commands, configuration and troubleshooting." />
       <div className="grid gap-4 sm:grid-cols-2">
         {docPages.map((d) => (
           <Link key={d.slug} href={`/docs/${d.slug}`} className="block">
-            <Card className="h-full">
+            <Card tone="blue" className="h-full">
               <h2 className="font-medium text-white">{d.title}</h2>
               <p className="mt-2 text-sm text-slate-400">{d.summary}</p>
             </Card>

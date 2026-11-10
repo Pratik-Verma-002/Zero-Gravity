@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const pkg = site.npmPackage;
 
 const targets = [
-  { name: "Ubuntu / Linux", label: "Shell", code: `npm install -g ${pkg}` },
+  { name: "Ubuntu / Linux", label: "bash", code: `npm install -g ${pkg}` },
   {
     name: "Android (Termux)",
     label: "Termux",
@@ -53,7 +53,7 @@ export default function InstallationPage() {
         <div className="mt-4">
           <CodeBlock
             label="Development install"
-            code={`git clone <repository-url> zero-gravity\ncd zero-gravity/cli\nnpm install\nnpm run build\nnpm link\nzg doctor`}
+            code={`git clone <repository-url> zero-gravity\ncd zero-gravity/cli\nnpm install\nnpm run build\nnpm link\nzg doctor\nzg`}
           />
         </div>
       </section>
@@ -75,7 +75,7 @@ export default function InstallationPage() {
         )}
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           {targets.map((t) => (
-            <div key={t.name}>
+            <div key={t.name} className="min-w-0">
               <h3 className="mb-2 font-medium text-white">{t.name}</h3>
               <CodeBlock code={t.code} label={t.label} />
             </div>
@@ -85,10 +85,14 @@ export default function InstallationPage() {
 
       <section aria-labelledby="verify-title">
         <h2 id="verify-title" className="text-xl font-semibold text-white">
-          Verify
+          Verify, then start chatting
         </h2>
+        <p className="mt-2 text-sm text-slate-400">
+          Running <code className="font-mono text-slate-200">zg</code> opens the interactive chat. There is no AI backend yet, so it will
+          explain that no provider is connected.
+        </p>
         <div className="mt-4">
-          <CodeBlock code={`zg --version\nzg doctor`} />
+          <CodeBlock code={`zg --version\nzg doctor\nzg`} />
         </div>
       </section>
     </div>

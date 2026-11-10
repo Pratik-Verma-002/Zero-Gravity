@@ -1,9 +1,15 @@
-export function LogoMark({ size = 28 }: { size?: number }) {
+import Image from "next/image";
+
+export function LogoMark({ size = 30 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
-      <ellipse cx="32" cy="32" rx="24" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#22d3ee" strokeWidth="3.5" />
-      <circle cx="32" cy="32" r="8" fill="#3b82f6" />
-    </svg>
+    <Image
+      src="/mark.webp"
+      alt=""
+      width={size}
+      height={size}
+      className="shrink-0 rounded-full ring-1 ring-gold/30"
+      aria-hidden="true"
+    />
   );
 }
 
@@ -11,7 +17,9 @@ export function Logo() {
   return (
     <span className="flex items-center gap-2.5">
       <LogoMark />
-      <span className="text-sm font-semibold tracking-[0.2em] text-white">ZERO GRAVITY</span>
+      <span className="text-sm font-semibold tracking-[0.2em] text-white">
+        ZERO <span className="text-gold-gradient">GRAVITY</span>
+      </span>
     </span>
   );
 }

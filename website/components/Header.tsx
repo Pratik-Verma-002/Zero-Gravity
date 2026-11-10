@@ -28,11 +28,11 @@ export function Header() {
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const linkClass = (href: string) =>
     `rounded-md px-3 py-2 text-sm transition-colors ${
-      isActive(href) ? "text-cyan-glow" : "text-slate-300 hover:text-white"
+      isActive(href) ? "bg-cyan-glow/10 text-cyan-glow" : "text-slate-300 hover:bg-white/5 hover:text-white"
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/70 bg-ink-950/80 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line/70 bg-ink-950/75 backdrop-blur-md">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:rounded focus:bg-navy-700 focus:px-3 focus:py-2"
@@ -55,7 +55,7 @@ export function Header() {
               {item.label}
             </Link>
           ))}
-          <GitHubLink className="ml-2 rounded-md border border-line px-3 py-1.5 text-sm text-slate-200 hover:border-cyan-glow/60">
+          <GitHubLink className="ml-2 rounded-md border border-gold/40 bg-gold/5 px-3 py-1.5 text-sm text-gold-soft hover:border-gold/70">
             GitHub
           </GitHubLink>
         </nav>

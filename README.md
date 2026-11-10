@@ -2,14 +2,14 @@
 
 An independent AI coding terminal. Command: `zg`.
 
-> **Status: Phase 1 (foundation), version 0.1.0, in progress.**
-> There is **no AI agent, no AI provider support and no command execution** yet. This release is the CLI scaffold, platform detection, configuration, diagnostics, the official website and deployment/CI setup.
+> **Status: Phase 2 (terminal UI and interactive chat), version 0.1.0, in progress.**
+> There is **no AI provider support, no coding agent and no command execution** yet. `zg` opens an interactive chat, but with no provider connected it can only tell you so. It never fabricates a reply.
 
 ## What works today
 
 | Command | Purpose |
 | --- | --- |
-| `zg` | Banner and help |
+| `zg`, `zg chat` | Open the interactive chat (identical) |
 | `zg --help`, `zg --version` | Usage and version |
 | `zg doctor [--json]` | Report detected OS, Android/Termux, CPU, Node.js, terminal and config health |
 | `zg init [--force]` | Create the default config file |
@@ -17,13 +17,31 @@ An independent AI coding terminal. Command: `zg`.
 
 API keys and tokens are never stored in the config, and `zg` refuses values that look like credentials.
 
+## Interactive chat
+
+```bash
+zg          # or: zg chat
+```
+
+Slash commands (case-insensitive, never sent to a backend): `/help`, `/exit`, `/quit`, `/clear`, `/history`, `/status`, `/model`, `/version`.
+
+- **Keys:** Enter sends. Ctrl+C cancels a running request, otherwise clears what you typed, otherwise exits. Ctrl+D on an empty prompt exits.
+- **Sessions:** one in-memory session per run (unique id, start time, ordered history). Nothing is saved; there is no resume yet.
+- **Provider status:** none connected. Sending a message explains that provider integration arrives in the next phase (Phase 3). Your message stays in the session history only.
+- **Terminals:** plain line-based input (no full-screen mode), `NO_COLOR` honoured, Unicode falls back to ASCII (force with `ZG_ASCII=1`), piped input works (`printf '/version\n/exit\n' | zg`), layout follows terminal resizes.
+- **Termux:** use Node.js 22+ (`pkg install nodejs-lts`). Not yet tested on a real device.
+
+### Known Phase 2 limitations
+
+No AI replies, no streaming display (the backend interface is prepared for it), no persistent history or resume, no multi-line input, wide characters (CJK) may wrap slightly early.
+
 ## Repository layout
 
 ```
 zero-gravity/
 ├── cli/        TypeScript CLI (Node.js 22+, ESM, Commander, Zod, Chalk, Vitest, tsup)
 ├── website/    Official site (Next.js App Router, TypeScript, Tailwind CSS)
-├── docs/       Architecture, installation, platform support, deployment
+├── docs/       Architecture, installation, platform support, deployment, phase reports
 └── .github/    CI workflows, issue and PR templates
 ```
 

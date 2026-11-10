@@ -12,6 +12,7 @@ npm run build
 npm link
 zg --version
 zg doctor
+zg          # opens the interactive chat
 ```
 
 - **Termux:** `pkg update && pkg install git nodejs-lts` first.

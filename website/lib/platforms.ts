@@ -20,7 +20,7 @@ export const platforms: PlatformEntry[] = [
   {
     name: "Ubuntu (x64)",
     verification: "verified",
-    note: "CLI commands and test suite run on Ubuntu 24.04 x64 during Phase 1 development.",
+    note: "CLI commands, the interactive chat (in a real pseudo-terminal) and the test suite run on Ubuntu 24.04 x64.",
   },
   {
     name: "Debian",
@@ -40,7 +40,7 @@ export const platforms: PlatformEntry[] = [
   {
     name: "Android (Termux)",
     verification: "simulated",
-    note: "Termux and Android detection are unit-tested with fake environments; not run on a device yet.",
+    note: "Detection is unit-tested with fake environments. The chat uses plain line input, not full-screen mode, but has not run on a device yet.",
   },
   {
     name: "Windows 10/11 (PowerShell, CMD)",

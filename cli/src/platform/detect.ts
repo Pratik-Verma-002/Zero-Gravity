@@ -126,6 +126,9 @@ function detectTerminal(family: OsFamily, input: DetectInput): TerminalInfo {
     unicode = /utf-?8/i.test(locale);
   }
 
+  // Escape hatch for terminals or fonts that mis-render Unicode: ZG_ASCII=1.
+  if (env["ZG_ASCII"] !== undefined && env["ZG_ASCII"] !== "" && env["ZG_ASCII"] !== "0") unicode = false;
+
   return { isTTY, colorLevel, unicode, columns: input.columns, rows: input.rows };
 }
 

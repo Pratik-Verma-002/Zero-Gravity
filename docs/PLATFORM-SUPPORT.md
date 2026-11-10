@@ -4,7 +4,7 @@
 
 | Platform | Status | Evidence |
 | --- | --- | --- |
-| Ubuntu 24.04, x64 | **Tested on a real system** | All CLI commands run, 40 tests pass (Phase 1 development sandbox, Node 22.23.4) |
+| Ubuntu 24.04, x64 | **Tested on a real system** | All CLI commands run; interactive chat run in a real pseudo-terminal (Ctrl+C, Ctrl+D, /clear, narrow width, ASCII and no-colour modes); 117 tests pass (development sandbox, Node 22.23.4) |
 | Debian | Not tested | Expected to behave like Ubuntu |
 | Other Linux | Not tested | |
 | Linux ARM64 | Not tested | Architecture detection has a simulated unit test |
@@ -24,6 +24,10 @@ zg doctor --json
 ```
 
 Please attach the output to a bug report or a compatibility report, especially from Termux, ARM64 and Windows.
+
+## Interactive chat notes
+
+The chat avoids full-screen/alternate-screen modes and raw escape strings (it uses readline helpers), which is intended to keep it reliable in Termux and over SSH. That is a design intent, not a test result. Key handling for Ctrl+C/Ctrl+D is covered by tests using an in-memory terminal ([SIMULATED]) and by a manual run in a real Linux pseudo-terminal. It has not been run in Windows PowerShell/CMD, macOS or Termux.
 
 ## Termux notes
 
