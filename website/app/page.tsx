@@ -42,7 +42,7 @@ export default function HomePage() {
           />
         </div>
         <div className="animate-fade-up">
-          <Badge kind="in-progress">Phase 2 in progress · v{site.version}</Badge>
+          <Badge kind="in-progress">Phase 3 awaiting review · v{site.version}</Badge>
           <h1 id="hero-title" className="mx-auto mt-5 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-6xl">
             An independent <span className="text-gradient">AI coding terminal</span>
           </h1>
@@ -51,7 +51,7 @@ export default function HomePage() {
             an interactive terminal chat.
           </p>
           <p className="mx-auto mt-3 max-w-xl text-sm text-slate-400">
-            Honest status: there is no AI backend yet. The chat works, but tells you plainly that no provider is connected.
+            Honest status: five AI providers are implemented and tested against local fake servers. They have not yet been tested against the live services, and there is no coding agent yet.
           </p>
           <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
             <Link href="/docs/getting-started" className={btnPrimary}>
@@ -100,7 +100,7 @@ export default function HomePage() {
           ))}
         </div>
         <p className="mt-6 text-sm text-slate-400">
-          AI providers, the coding agent, file editing and command execution are planned and not available yet.{" "}
+          The coding agent, file editing and command execution are planned and not available yet.{" "}
           <Link href="/features" className="text-cyan-glow hover:underline">
             See planned vs. implemented
           </Link>

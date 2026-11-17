@@ -21,7 +21,7 @@ export default function FeaturesPage() {
       <PageHeader
         eyebrow="Features"
         title="What exists, and what does not yet"
-        intro="Version 0.1.0 has an interactive chat and a solid foundation, but no AI backend. Anything under “Planned” is not available."
+        intro="Version 0.1.0 has an interactive chat with streaming AI providers (tested against local fake servers, not yet against the live services). Anything under “Planned” is not available."
       />
 
       <section aria-labelledby="impl-title">

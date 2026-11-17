@@ -1,17 +1,24 @@
 import readline from "node:readline";
 import type { TerminalInfo } from "../platform/detect";
 import { renderStartup } from "../ui/banner";
-import { renderAssistantMessage, renderBlock, renderGoodbye, renderNotice, renderPrompt, type RenderEnv } from "../ui/renderer";
+import { renderBlock, renderGoodbye, renderNotice, renderPrompt, type RenderEnv } from "../ui/renderer";
 import { Spinner } from "../ui/spinner";
 import type { Style } from "../ui/style";
 import { clearScreen, getTerminalWidth } from "../ui/terminal";
 import { formatError } from "../utils/errors";
 import { redactSecrets } from "../utils/redact";
 import { sanitizeForDisplay } from "../utils/text";
-import { BackendUnavailableError, isAbortError, type ChatBackend } from "./chat-backend";
+import type { ChatMessage } from "../providers/types";
+import { formatUsageLine } from "../ui/renderer";
+import { runTurn } from "./engine";
 import type { OutputBlock } from "./output";
+import type { ChatRuntime } from "./runtime";
 import type { ChatSession } from "./session";
-import { executeSlashCommand, parseSlashInput, type SlashContext } from "./slash-commands";
+import { executeSlashCommand, formatProviderError, parseSlashInput, type SlashContext } from "./slash-commands";
+import { symbolsFor } from "../ui/symbols";
+
+export const NOT_CONNECTED =
+  "No AI provider is connected for this session, so your message was not sent anywhere. Use /provider to choose one (or run `zg provider` outside chat).";
 
 /** Why the loop ended. */
 export type ChatExitReason = "command" | "eof" | "interrupt";
@@ -22,7 +29,10 @@ export interface ChatLoopOptions {
   /** True only for a real terminal on both ends. Controls prompts, spinner, raw keys and screen clearing. */
   interactive: boolean;
   style: Style;
-  backend: ChatBackend;
+  /** Provider/model selected for this session. */
+  chat: ChatRuntime;
+  /** The `streaming` setting. False asks providers for one complete response instead of a stream. */
+  streaming?: boolean;
   session: ChatSession;
   version: string;
   terminal: TerminalInfo;
@@ -42,7 +52,8 @@ export interface ChatLoopOptions {
  * - Ctrl+D on an empty line: exit.
  */
 export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason> {
-  const { output, session, backend, style, interactive } = options;
+  const { output, session, chat: runtime, style, interactive } = options;
+  const streamingSetting = options.streaming !== false;
   const now = options.now ?? (() => new Date());
   const env = (): RenderEnv => ({ style, width: getTerminalWidth(output) });
   const println = (text: string): void => {
@@ -71,11 +82,17 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
       rl.close();
     }
   });
-  rl.on("close", () => inflight?.abort());
+  // Closing an interactive terminal (Ctrl+D) abandons any running request. For piped input, EOF just means
+  // "no more lines": a request already running must still be allowed to finish and print.
+  rl.on("close", () => {
+    if (interactive || exitReason !== "eof") inflight?.abort();
+  });
 
-  const slashContext = (): SlashContext => ({
+  const slashContext = (signal: AbortSignal): SlashContext => ({
     session,
-    backend,
+    chat: runtime,
+    signal,
+    streaming: streamingSetting,
     version: options.version,
     terminal: {
       interactive,
@@ -88,37 +105,93 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   });
 
   const printStartup = (): void => {
-    println(renderStartup(style, { version: options.version, sessionId: session.shortId, backend: backend.status(), width: getTerminalWidth(output) }));
+    println(renderStartup(style, { version: options.version, sessionId: session.shortId, view: runtime.view, streaming: streamingSetting, width: getTerminalWidth(output) }));
   };
   const printBlocks = (blocks: readonly OutputBlock[]): void => {
     for (const block of blocks) println(`${renderBlock(env(), block)}\n`);
   };
   const notice = (level: "info" | "warn" | "error", text: string): void => println(`${renderNotice(env(), level, text)}\n`);
 
-  async function requestReply(): Promise<void> {
+  /** Writes streamed text with the chat indent, tracking line starts so wrapped output stays tidy. */
+  const makeStreamWriter = (): { write(text: string): void; finish(): void; wrote: boolean } => {
+    let atLineStart = true;
+    const state = {
+      wrote: false,
+      write(text: string): void {
+        const clean = sanitizeForDisplay(text);
+        if (clean === "") return;
+        state.wrote = true;
+        let out = "";
+        for (const ch of clean) {
+          if (atLineStart && ch !== "\n") out += BODY;
+          out += ch;
+          atLineStart = ch === "\n";
+        }
+        output.write(out);
+      },
+      finish(): void {
+        if (state.wrote && !atLineStart) output.write("\n");
+        atLineStart = true;
+      },
+    };
+    return state;
+  };
+  const BODY = "    ";
+
+  async function requestReply(text: string): Promise<void> {
+    const backend = runtime.backend;
+    if (backend === null) {
+      notice("info", NOT_CONNECTED);
+      return;
+    }
+    const sym = symbolsFor(style.unicode);
     const controller = new AbortController();
     inflight = controller;
-    if (backend.status().ready) spinner.start("Thinking" + (style.unicode ? "…" : "..."));
+    const view = runtime.view;
+    // The new message is sent with the history but only becomes part of the history if the turn completes.
+    const history: ChatMessage[] = [...session.messages.map((m) => ({ role: m.role, content: m.content })), { role: "user", content: text }];
+    const useStream = streamingSetting && backend.supportsStreaming;
+    const writer = makeStreamWriter();
+    let headerShown = false;
+    const showHeader = (): void => {
+      if (headerShown) return;
+      headerShown = true;
+      spinner.stop();
+      println(`\n  ${style.accent(sym.assistant)} ${style.brand("ZERO GRAVITY")}  ${style.dim(`${view.providerName}${view.model ? `${style.unicode ? " · " : " - "}${view.model}` : ""}`)}`);
+    };
+    spinner.start((useStream ? "Waiting for response" : "Generating response") + sym.ellipsis);
     try {
-      let text = "";
-      for await (const chunk of backend.send({ messages: session.messages, signal: controller.signal })) {
-        if (controller.signal.aborted) break;
-        // Phase 3 can render incrementally here; Phase 2 collects the full reply first.
-        text += chunk.text;
-      }
+      const result = await runTurn(backend, history, {
+        signal: controller.signal,
+        stream: useStream,
+        onText: (chunk) => {
+          showHeader();
+          writer.write(chunk);
+        },
+      });
       spinner.stop();
-      if (controller.signal.aborted) {
-        notice("warn", "Request cancelled.");
-      } else if (text.trim() === "") {
-        notice("info", "The backend returned an empty reply.");
+      if (result.status === "complete") {
+        if (result.text.trim() === "") {
+          notice("warn", "The provider finished but returned an empty reply. Nothing was added to the conversation.");
+          return;
+        }
+        writer.finish();
+        session.add("user", text);
+        session.add("assistant", result.text);
+        session.recordRequest(result.usage);
+        runtime.markReplySucceeded();
+        const finish = result.finishReason === "length" ? style.gold(style.unicode ? " · stopped at the length limit" : " - stopped at the length limit") : "";
+        println(`\n  ${style.ok(sym.ok)} ${style.ok("Response complete")} ${style.dim(`${style.unicode ? "·" : "-"} ${formatUsageLine(result.usage, style.unicode)}`)}${finish}\n`);
+      } else if (result.status === "cancelled") {
+        writer.finish();
+        notice("warn", `Request cancelled.${writer.wrote ? " The partial response above was not saved." : ""} Nothing from this turn was added to the conversation.`);
       } else {
-        println(renderAssistantMessage(env(), session.add("assistant", text)));
+        writer.finish();
+        runtime.markReplyFailed(result.error);
+        if (writer.wrote) notice("warn", "The response was cut off and is incomplete. The partial text above was not saved.");
+        notice("error", formatProviderError(result.error));
+        println(`  ${style.dim("Your message was not added to the conversation. Press the up arrow to edit and resend it.")}\n`);
       }
-    } catch (err) {
-      spinner.stop();
-      if (err instanceof BackendUnavailableError) notice("info", err.message);
-      else if (controller.signal.aborted || isAbortError(err)) notice("warn", "Request cancelled.");
-      else notice("error", formatError(err).text.replace(/^(unexpected )?error: /, ""));
     } finally {
       spinner.stop();
       inflight = null;
@@ -132,7 +205,14 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
 
     const parsed = parseSlashInput(text);
     if (parsed) {
-      const outcome = executeSlashCommand(parsed, slashContext());
+      const controller = new AbortController();
+      inflight = controller;
+      let outcome;
+      try {
+        outcome = await executeSlashCommand(parsed, slashContext(controller.signal));
+      } finally {
+        inflight = null;
+      }
       if (outcome.effect === "exit") {
         exitReason = "command";
         return true;
@@ -145,8 +225,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
       return false;
     }
 
-    session.add("user", text);
-    await requestReply();
+    await requestReply(text);
     return false;
   }
 
@@ -174,6 +253,9 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   } finally {
     spinner.stop();
     rl.close();
+    // Make sure nothing keeps the process alive: a TTY stdin left flowing (for example after Ctrl+D
+    // arrives while a response is streaming) would otherwise stop Node from exiting.
+    options.input.pause?.();
   }
 
   if (interactive && exitReason !== "command") output.write("\n");

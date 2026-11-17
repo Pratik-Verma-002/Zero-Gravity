@@ -22,7 +22,11 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-function program(inputLines?: string) {
+const noNetwork = (): never => {
+  throw new Error("unit tests must not use the network");
+};
+
+function program(inputLines?: string, env: Record<string, string | undefined> = {}, fetchImpl: Parameters<typeof createContext>[0] extends infer O ? (O extends { fetch?: infer F } ? F : never) : never = noNetwork) {
   const base = detectHost();
   // Force colourless output so assertions are stable.
   const platform = { ...base, terminal: { ...base.terminal, colorLevel: 0 as const } };
@@ -41,6 +45,8 @@ function program(inputLines?: string) {
     stdout: (t) => out.push(t),
     stderr: (t) => out.push(t),
     io: { input, output },
+    env,
+    fetch: fetchImpl,
   });
   return buildProgram(ctx);
 }
@@ -74,6 +80,7 @@ describe("zg commands", () => {
   it("a chat message without a provider gets the honest explanation", async () => {
     await runWithInput("hello\n", "chat");
     expect(out.join("")).toContain("No AI provider is connected");
+    expect(out.join("")).not.toContain("Response complete");
   });
 
   it("chat still opens when the config file is broken, and says so", async () => {
@@ -86,11 +93,22 @@ describe("zg commands", () => {
     expect(out.join("")).toContain("Welcome to Zero Gravity!");
   });
 
-  it("chat shows the provider selected in config as selected, not connected", async () => {
+  it("chat shows the saved provider as configured but never as connected", async () => {
+    await run("config", "set", "defaultProvider", "openai");
+    out.length = 0;
+    await run("chat");
+    const text = out.join("");
+    expect(text).toMatch(/OpenAI (·|-) gpt-4o-mini/);
+    expect(text).toContain("API key missing (set OPENAI_API_KEY)");
+    expect(text).not.toContain("Connected");
+  });
+
+  it("chat with a saved unknown provider stays unconfigured and says why", async () => {
     await run("config", "set", "defaultProvider", "acme");
     out.length = 0;
     await run("chat");
-    expect(out.join("")).toContain("acme (selected, not connected)");
+    expect(out.join("")).toContain('Could not use the saved provider "acme"');
+    expect(out.join("")).toContain("Provider   Not configured");
   });
 
   it("unknown top-level commands are still rejected", async () => {

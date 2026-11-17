@@ -1,6 +1,10 @@
 import type { Command } from "commander";
-import { UnconfiguredBackend } from "../../chat/backends/unconfigured-backend";
 import { runChat } from "../../chat/chat-loop";
+import { ChatRuntime } from "../../chat/runtime";
+import { defaultConfig } from "../../config/schema";
+import { ProviderFailure } from "../../providers/errors";
+import { UnknownProviderError } from "../../providers/registry";
+import { formatProviderError } from "../../chat/slash-commands";
 import { ChatSession } from "../../chat/session";
 import type { Config } from "../../config/schema";
 import { VERSION } from "../../core/version";
@@ -13,27 +17,39 @@ import type { CliContext } from "../context";
 /** Start the interactive chat. Shared by `zg` (no arguments) and `zg chat`. */
 export async function launchChat(ctx: CliContext): Promise<void> {
   const notices: string[] = [];
-  let provider: string | null = null;
-  let model: string | null = null;
-  let theme: Config["theme"] = "default";
+  let config: Config = defaultConfig();
 
   // A broken config file must not stop chat from opening; surface it and use defaults.
   try {
-    const { config } = await ctx.manager.load();
-    provider = config.defaultProvider;
-    model = config.defaultModel;
-    theme = config.theme;
+    const loaded = await ctx.manager.load();
+    config = loaded.config;
+    if (loaded.migratedFrom !== undefined) {
+      notices.push(`Your config file is version ${loaded.migratedFrom}; it was read as the current version in memory and not rewritten.`);
+    }
   } catch (err) {
     const reason = err instanceof ZgError ? err.message : "the file could not be read";
     notices.push(`Configuration problem: ${reason}. Using defaults. Run \`zg doctor\` for details.`);
+  }
+
+  const chat = new ChatRuntime({ config, env: ctx.env, fetch: ctx.fetch });
+  if (config.defaultProvider !== null) {
+    try {
+      chat.select(config.defaultProvider, config.defaultModel);
+    } catch (err) {
+      // Selecting the saved provider failed (unknown id, incomplete custom endpoint, ...). Stay unconfigured; never guess.
+      const why =
+        err instanceof ProviderFailure ? formatProviderError(err.error) : err instanceof UnknownProviderError ? err.message : err instanceof Error ? err.message : "unknown problem";
+      notices.push(`Could not use the saved provider "${config.defaultProvider}": ${why}`);
+    }
   }
 
   await runChat({
     input: ctx.io.input,
     output: ctx.io.output,
     interactive: isInteractive(ctx.io),
-    style: createStyle(ctx.platform.terminal, theme),
-    backend: new UnconfiguredBackend({ provider, model }),
+    style: createStyle(ctx.platform.terminal, config.theme),
+    chat,
+    streaming: config.streaming,
     session: new ChatSession(),
     version: VERSION,
     terminal: ctx.platform.terminal,

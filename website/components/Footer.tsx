@@ -11,7 +11,7 @@ export function Footer() {
         <div>
           <Logo />
           <p className="mt-3 max-w-sm text-sm text-slate-400">
-            {site.tagline} Early development: version {site.version}. Interactive chat today; no AI provider yet.
+            {site.tagline} Early development: version {site.version}. Interactive chat with streaming AI providers; not yet tested against live services.
           </p>
         </div>
         <nav aria-label="Footer">

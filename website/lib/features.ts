@@ -13,13 +13,13 @@ export const features: Feature[] = [
     slug: "interactive-chat",
     title: "Interactive terminal chat",
     description:
-      "Run zg to open a styled chat session with clear message separation, timestamps and status messages. There is no AI backend yet, so it says so plainly instead of replying.",
+      "Run zg to open a styled chat session with clear message separation, timestamps and status messages. Streams real AI replies from the provider you choose, and says so plainly when none is connected.",
     status: "implemented",
   },
   {
     slug: "slash-commands",
     title: "Slash commands",
-    description: "/help, /exit, /quit, /clear, /history, /status, /model and /version. Case-insensitive, and never sent to a backend.",
+    description: "/help, /exit, /quit, /clear, /history, /status, /version, plus /provider, /model, /models, /connect, /disconnect and /usage. Case-insensitive, and never sent to an AI provider.",
     status: "implemented",
   },
   {
@@ -54,9 +54,25 @@ export const features: Feature[] = [
     description: "Validated JSON config in OS-appropriate directories. API keys and tokens are never stored in it.",
     status: "implemented",
   },
+  {
+    slug: "multi-provider-ai",
+    title: "Multi-provider AI",
+    description: "OpenAI, Anthropic Claude, Google Gemini, Ollama (local) and OpenAI-compatible endpoints behind one interface. Verified with automated tests and local fake servers; not yet verified against the live services.",
+    status: "implemented",
+  },
+  {
+    slug: "streaming-responses",
+    title: "Streaming AI responses",
+    description: "Replies appear as they are generated. A response counts as complete only when the provider signals completion; Ctrl+C cancels without leaving the app, and partial replies are never saved.",
+    status: "implemented",
+  },
+  {
+    slug: "credential-safety",
+    title: "Environment-variable credentials",
+    description: "Keys are read from environment variables only. They are never printed, logged, stored in the config or sent to any host other than the provider's own endpoint.",
+    status: "implemented",
+  },
   // Planned: nothing below exists yet.
-  { slug: "multi-provider-ai", title: "Multi-provider AI", description: "Pluggable AI providers behind one interface. This is the next phase.", status: "planned" },
-  { slug: "streaming-responses", title: "Streaming AI responses", description: "Show replies as they are generated. The chat backend interface is already shaped for this.", status: "planned" },
   { slug: "coding-agent", title: "AI coding agent", description: "An agent that can read your project and propose changes.", status: "planned" },
   { slug: "file-editing", title: "File editing", description: "Reviewable, approval-gated edits to files in your project.", status: "planned" },
   { slug: "terminal-execution", title: "Terminal execution", description: "Running commands only with explicit approval.", status: "planned" },

@@ -1,7 +1,11 @@
 import type { Message } from "../chat/message";
 import type { CommandInfo, NoticeLevel, OutputBlock, StatusInfo } from "../chat/output";
 import { formatClock, formatDateTime, formatDuration, sanitizeForDisplay, truncate, wrapText } from "../utils/text";
-import { providerLabel } from "./banner";
+import { connectionLabel } from "./banner";
+import type { ProviderView } from "../chat/view";
+import type { ProviderStatus } from "../providers/registry";
+import type { ModelList, TokenUsage } from "../providers/types";
+import type { UsageSummary } from "../chat/session";
 import type { Style } from "./style";
 import { symbolsFor } from "./symbols";
 
@@ -54,7 +58,7 @@ function renderHelp(env: RenderEnv, commands: readonly CommandInfo[]): string {
     ...rows,
     "",
     `${INDENT}${style.dim("Anything else you type is a chat message. Commands are case-insensitive")}`,
-    `${INDENT}${style.dim("and are never sent to an AI backend.")}`,
+    `${INDENT}${style.dim("and are never sent to an AI provider.")}`,
   ].join("\n");
 }
 
@@ -80,7 +84,7 @@ function kv(style: Style, key: string, value: string): string {
 
 function renderStatus(env: RenderEnv, s: StatusInfo): string {
   const { style } = env;
-  const b = s.backend;
+  const v = s.provider;
   const term = s.terminal;
   const modeText = [
     term.interactive ? "interactive" : "non-interactive (piped)",
@@ -95,28 +99,94 @@ function renderStatus(env: RenderEnv, s: StatusInfo): string {
     kv(style, "Messages", `${s.counts.total} (you ${s.counts.user}, assistant ${s.counts.assistant})`),
     kv(style, "Storage", style.dim("in memory only; lost when you exit")),
     "",
-    `${INDENT}${style.bold("Backend")}`,
-    kv(style, "Name", b.label),
-    kv(style, "Provider", b.provider ?? style.dim("not configured")),
-    kv(style, "Model", b.model ?? style.dim("not configured")),
-    kv(style, "State", b.ready ? style.ok("ready") : style.gold("not ready")),
-    kv(style, "Detail", b.detail),
+    `${INDENT}${style.bold("Provider")}`,
+    kv(style, "Name", v.providerId === null ? style.dim("not configured") : v.providerName),
+    kv(style, "Model", v.model ?? style.dim("none")),
+    kv(style, "State", connectionLabel(style, v)),
+    kv(style, "Streaming", v.providerId === null ? style.dim("n/a") : s.streaming && v.supportsStreaming ? "on" : "off"),
+    kv(style, "Detail", v.detail),
     "",
     `${INDENT}${style.bold("Terminal")}`,
     kv(style, "Mode", modeText),
   ].join("\n");
 }
 
-function renderModel(env: RenderEnv, b: OutputBlock & { kind: "model" }): string {
+function renderModel(env: RenderEnv, view: ProviderView): string {
   const { style } = env;
-  const backend = b.backend;
   return [
     `${INDENT}${style.bold("Model")}`,
-    kv(style, "Provider", backend.provider === null ? style.dim("not configured") : providerLabel(backend)),
-    kv(style, "Model", backend.model ?? style.dim("not configured")),
-    kv(style, "State", backend.ready ? style.ok("ready") : style.gold("not connected")),
-    kv(style, "Detail", backend.detail),
+    kv(style, "Provider", view.providerId === null ? style.dim("not configured") : view.providerName),
+    kv(style, "Model", view.model ?? style.dim("none selected")),
+    kv(style, "State", connectionLabel(style, view)),
+    kv(style, "Detail", view.detail),
   ].join("\n");
+}
+
+const READINESS_TEXT: Record<ProviderStatus["readiness"], string> = {
+  ready: "ready",
+  "missing-credentials": "key missing",
+  "invalid-credentials-format": "key malformed",
+  "needs-config": "needs setup",
+};
+
+function renderProvider(env: RenderEnv, view: ProviderView, providers: readonly ProviderStatus[]): string {
+  const { style } = env;
+  const idWidth = Math.max(...providers.map((p) => p.id.length)) + 2;
+  const rows = providers.map((p) => {
+    const active = p.id === view.providerId;
+    const mark = active ? style.cyan(symbolsFor(style.unicode).prompt) : " ";
+    const ready = p.readiness === "ready" ? style.ok(READINESS_TEXT[p.readiness]) : style.gold(READINESS_TEXT[p.readiness]);
+    return `${INDENT}${mark} ${style.gold(p.id.padEnd(idWidth))}${p.displayName}  ${style.dim("-")} ${ready}`;
+  });
+  return [
+    `${INDENT}${style.bold("Providers")}  ${style.dim("(session selection; status is local, no network used)")}`,
+    ...rows,
+    "",
+    renderModel(env, view),
+    "",
+    `${INDENT}${style.dim("Switch for this session: /provider <id>. Make it the default: zg provider use <id>.")}`,
+  ].join("\n");
+}
+
+const SOURCE_TITLE: Record<ModelList["source"], string> = {
+  known: "Known identifiers (static list bundled with zg, not verified for your account)",
+  live: "Live list from the provider's API",
+  local: "Installed locally",
+};
+
+function renderModels(env: RenderEnv, providerName: string, current: string | null, list: ModelList): string {
+  const { style } = env;
+  const rows = list.models.length === 0 ? [`${BODY_INDENT}${style.dim("(none)")}`] : list.models.map((m) => `${BODY_INDENT}${m.id === current ? style.cyan(`${symbolsFor(style.unicode).prompt} ${m.id}`) : `  ${m.id}`}`);
+  return [`${INDENT}${style.bold(`${providerName}: ${SOURCE_TITLE[list.source]}`)}`, ...rows, `${INDENT}${style.dim(list.note)}`].join("\n");
+}
+
+function fmt(n: number | undefined): string {
+  return n === undefined ? "n/a" : n.toLocaleString("en-US");
+}
+
+export function formatUsageLine(usage: TokenUsage | undefined, unicode = true): string {
+  if (!usage) return "token usage not reported";
+  const dot = unicode ? " · " : " | ";
+  const parts: string[] = [];
+  if (usage.inputTokens !== undefined) parts.push(`${fmt(usage.inputTokens)} in`);
+  if (usage.outputTokens !== undefined) parts.push(`${fmt(usage.outputTokens)} out`);
+  if (usage.totalTokens !== undefined) parts.push(`${fmt(usage.totalTokens)} total`);
+  return parts.length ? `tokens: ${parts.join(dot)}` : "token usage not reported";
+}
+
+function renderUsage(env: RenderEnv, usage: UsageSummary, view: ProviderView): string {
+  const { style } = env;
+  const dot = style.unicode ? " · " : " | ";
+  const lines = [`${INDENT}${style.bold("Token usage")}  ${style.dim("(as reported by the provider; may be approximate)")}`];
+  if (usage.requests === 0) return [...lines, `${BODY_INDENT}${style.dim("No completed requests yet in this session.")}`].join("\n");
+  lines.push(kv(style, "Provider", view.providerId === null ? style.dim("not configured") : `${view.providerName}${view.model ? `${dot}${view.model}` : ""}`));
+  lines.push(kv(style, "Requests", `${usage.requests} completed (${usage.reportedRequests} reported usage)`));
+  lines.push(kv(style, "Last", usage.last ? formatUsageLine(usage.last, style.unicode).replace(/^tokens: /, "") : style.dim("not reported")));
+  if (usage.reportedRequests > 0) {
+    lines.push(kv(style, "Session", `${fmt(usage.totals.inputTokens)} in${dot}${fmt(usage.totals.outputTokens)} out${dot}${fmt(usage.totals.totalTokens)} total`));
+  }
+  if (usage.reportedRequests < usage.requests) lines.push(`${BODY_INDENT}${style.dim("Some requests did not report usage; totals cover only those that did.")}`);
+  return lines.join("\n");
 }
 
 /** Turn any command output block into printable text. */
@@ -131,7 +201,13 @@ export function renderBlock(env: RenderEnv, block: OutputBlock): string {
     case "status":
       return renderStatus(env, block.status);
     case "model":
-      return renderModel(env, block);
+      return renderModel(env, block.view);
+    case "provider":
+      return renderProvider(env, block.view, block.providers);
+    case "models":
+      return renderModels(env, block.providerName, block.current, block.list);
+    case "usage":
+      return renderUsage(env, block.usage, block.view);
     case "version":
       return [
         `${INDENT}${env.style.bold("ZERO GRAVITY")} ${block.version}`,

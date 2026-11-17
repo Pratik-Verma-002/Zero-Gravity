@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { TokenUsage } from "../providers/types";
 import type { Message, MessageRole } from "./message";
 
 export interface SessionOptions {
@@ -14,6 +15,15 @@ export interface MessageCounts {
   total: number;
 }
 
+export interface UsageSummary {
+  /** Completed requests this session. */
+  requests: number;
+  /** Requests whose provider reported token counts. */
+  reportedRequests: number;
+  last: TokenUsage | null;
+  totals: { inputTokens: number; outputTokens: number; totalTokens: number };
+}
+
 /**
  * In-memory conversation state for one `zg` run.
  * Nothing is persisted: persistence and resume belong to a later phase.
@@ -24,6 +34,10 @@ export class ChatSession {
   readonly #now: () => Date;
   #messages: Message[] = [];
   #seq = 0;
+  #requests = 0;
+  #reported = 0;
+  #last: TokenUsage | null = null;
+  #totals = { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
 
   constructor(options: SessionOptions = {}) {
     this.#now = options.now ?? (() => new Date());
@@ -59,6 +73,23 @@ export class ChatSession {
     const removed = this.#messages.length;
     this.#messages = [];
     return removed;
+  }
+
+  /** Record a completed request. `usage` is exactly what the provider reported (or undefined). */
+  recordRequest(usage?: TokenUsage): void {
+    this.#requests += 1;
+    if (!usage) return;
+    this.#reported += 1;
+    this.#last = { ...usage };
+    const input = usage.inputTokens ?? 0;
+    const output = usage.outputTokens ?? 0;
+    this.#totals.inputTokens += input;
+    this.#totals.outputTokens += output;
+    this.#totals.totalTokens += usage.totalTokens ?? input + output;
+  }
+
+  usageSummary(): UsageSummary {
+    return { requests: this.#requests, reportedRequests: this.#reported, last: this.#last ? { ...this.#last } : null, totals: { ...this.#totals } };
   }
 
   counts(): MessageCounts {

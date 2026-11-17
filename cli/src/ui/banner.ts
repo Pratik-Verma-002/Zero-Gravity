@@ -1,5 +1,5 @@
 import { PRODUCT_NAME, VERSION } from "../core/version";
-import type { BackendStatus } from "../chat/chat-backend";
+import { CONNECTION_LABEL, type ProviderView } from "../chat/view";
 import type { Style } from "./style";
 import { symbolsFor } from "./symbols";
 
@@ -19,13 +19,32 @@ export function renderBanner(style: Style): string {
 export interface StartupInfo {
   version: string;
   sessionId: string;
-  backend: BackendStatus;
+  view: ProviderView;
+  streaming: boolean;
   width: number;
 }
 
-export function providerLabel(backend: BackendStatus): string {
-  if (backend.provider === null) return "Not configured";
-  return backend.ready ? backend.provider : `${backend.provider} (selected, not connected)`;
+/** "OpenAI · gpt-4o-mini", or "Not configured". */
+export function providerLabel(view: ProviderView, unicode = true): string {
+  if (view.providerId === null) return "Not configured";
+  const sep = unicode ? " · " : " - ";
+  return view.model ? `${view.providerName}${sep}${view.model}` : `${view.providerName}${sep}no model selected`;
+}
+
+export function connectionLabel(style: Style, view: ProviderView): string {
+  const text = CONNECTION_LABEL[view.connection];
+  switch (view.connection) {
+    case "connected":
+      return style.ok(text);
+    case "failed":
+      return style.fail(text);
+    case "unverified":
+      return `${style.gold(text)} ${style.dim("(use /connect to check)")}`;
+    case "missing-credentials":
+      return `${style.gold(text)}${view.credentialEnv ? style.dim(` (set ${view.credentialEnv})`) : ""}`;
+    case "unconfigured":
+      return style.gold(text);
+  }
 }
 
 /** Compact startup screen. Adapts to narrow terminals and ASCII-only terminals. */
@@ -44,8 +63,8 @@ export function renderStartup(style: Style, info: StartupInfo): string {
     ? [`  ${orbit}`, `  ${title}`, `  ${subtitle}`]
     : [`  ${orbit}  ${title}`, `           ${subtitle}`];
 
-  const row = (label: string, value: string): string => `  ${style.dim(label.padEnd(10))}${value}`;
-  const provider = info.backend.provider === null ? style.gold(providerLabel(info.backend)) : providerLabel(info.backend);
+  const row = (label: string, value: string): string => `  ${style.dim(label.padEnd(11))}${value}`;
+  const provider = info.view.providerId === null ? style.gold(providerLabel(info.view, style.unicode)) : providerLabel(info.view, style.unicode);
 
   return [
     "",
@@ -56,10 +75,11 @@ export function renderStartup(style: Style, info: StartupInfo): string {
     "",
     row("Provider", provider),
     row("Session", `${style.ok("Active")} ${style.dim(`${sym.info} ${info.sessionId}`)}`),
-    row("Status", style.ok("Ready")),
+    row("Status", connectionLabel(style, info.view)),
+    row("Streaming", info.view.providerId === null ? style.dim("n/a") : info.streaming && info.view.supportsStreaming ? "on" : "off"),
     "",
     `  Type ${style.gold("/help")} to see available commands.`,
-    `  ${style.dim("Ctrl+C cancels input or a request, Ctrl+D exits.")}`,
+    `  ${style.dim("Ctrl+C cancels input or a response, Ctrl+D exits.")}`,
     "",
   ].join("\n");
 }

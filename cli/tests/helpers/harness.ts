@@ -1,6 +1,9 @@
 import { PassThrough, Writable } from "node:stream";
 import { MockBackend } from "../../src/chat/backends/mock-backend";
-import type { ChatBackend } from "../../src/chat/chat-backend";
+import type { ChatBackend } from "../../src/providers/backend";
+import { ChatRuntime } from "../../src/chat/runtime";
+import { defaultConfig, type Config } from "../../src/config/schema";
+import type { FetchLike } from "../../src/providers/types";
 import { runChat, type ChatExitReason } from "../../src/chat/chat-loop";
 import { ChatSession } from "../../src/chat/session";
 import type { TerminalInfo } from "../../src/platform/detect";
@@ -21,7 +24,8 @@ export function terminalInfo(over: Partial<TerminalInfo> = {}): TerminalInfo {
 export interface Harness {
   input: PassThrough;
   session: ChatSession;
-  backend: ChatBackend;
+  backend: ChatBackend | null;
+  chat: ChatRuntime;
   /** Everything written to the terminal so far, with escape codes removed. */
   text(): string;
   /** Everything written, raw. */
@@ -33,6 +37,12 @@ export interface Harness {
 export interface HarnessOptions {
   interactive?: boolean;
   backend?: ChatBackend;
+  /** Start with no provider selected. */
+  unconfigured?: boolean;
+  config?: Partial<Config>;
+  streaming?: boolean;
+  env?: Record<string, string | undefined>;
+  fetch?: FetchLike;
   unicode?: boolean;
   colorLevel?: 0 | 1 | 2 | 3;
   now?: () => Date;
@@ -49,7 +59,20 @@ export function startChat(options: HarnessOptions = {}): Harness {
       cb();
     },
   });
-  const backend = options.backend ?? new MockBackend();
+  const backend = options.unconfigured ? null : (options.backend ?? new MockBackend());
+  const noNetwork: FetchLike = () => {
+    throw new Error("unit tests must not use the network");
+  };
+  const chat = new ChatRuntime({
+    config: { ...defaultConfig(), ...options.config },
+    env: options.env ?? { OPENAI_API_KEY: "test-key-not-real" },
+    fetch: options.fetch ?? noNetwork,
+    backendFactory: () => {
+      if (!backend) throw new Error("no backend");
+      return backend;
+    },
+  });
+  if (backend) chat.select("openai");
   const session = new ChatSession({ id: "test-session-0001", now: options.now ?? (() => new Date(2026, 10, 9, 13, 5, 0)) });
   const terminal = terminalInfo({ colorLevel: options.colorLevel ?? 0, unicode: options.unicode ?? true });
   const done = runChat({
@@ -57,7 +80,8 @@ export function startChat(options: HarnessOptions = {}): Harness {
     output,
     interactive: options.interactive ?? false,
     style: createStyle(terminal),
-    backend,
+    chat,
+    streaming: options.streaming ?? true,
     session,
     version: "9.9.9",
     terminal,
@@ -65,7 +89,7 @@ export function startChat(options: HarnessOptions = {}): Harness {
     notices: options.notices ?? [],
     now: options.now ?? (() => new Date(2026, 10, 9, 13, 5, 30)),
   });
-  return { input, session, backend, text: () => plain(collected), raw: () => collected, done };
+  return { input, session, backend, chat, text: () => plain(collected), raw: () => collected, done };
 }
 
 export async function waitFor(condition: () => boolean, label: string, timeoutMs = 2000): Promise<void> {

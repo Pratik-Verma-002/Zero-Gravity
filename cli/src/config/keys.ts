@@ -1,5 +1,6 @@
 import { ZgError } from "../utils/errors";
 import { looksLikeSecretKey, looksLikeSecretValue } from "../utils/redact";
+import { validateDisplayName, validateEndpoint, validateEnvVarName, validateModelId } from "../providers/endpoint";
 import { ConfigSchema, type Config } from "./schema";
 
 export const SETTABLE_KEYS = [
@@ -8,6 +9,11 @@ export const SETTABLE_KEYS = [
   "theme",
   "streaming",
   "approvalMode",
+  "ollamaEndpoint",
+  "customEndpoint.url",
+  "customEndpoint.envVar",
+  "customEndpoint.displayName",
+  "customEndpoint.requiresKey",
   "preferences.<name>",
 ] as const;
 
@@ -44,6 +50,14 @@ export function getConfigValue(config: Config, key: string): unknown {
   if (key.startsWith("preferences.")) {
     return config.preferences[key.slice("preferences.".length)] ?? null;
   }
+  if (key.startsWith("customEndpoint.")) {
+    const field = key.slice("customEndpoint.".length);
+    const ce = config.customEndpoint as Record<string, unknown> | null;
+    if (!["url", "envVar", "displayName", "requiresKey"].includes(field)) {
+      throw new ZgError(`unknown config key "${key}"`, { hint: `valid keys: ${SETTABLE_KEYS.join(", ")}` });
+    }
+    return ce?.[field] ?? null;
+  }
   if (key === "version" || !(key in config)) {
     throw new ZgError(`unknown config key "${key}"`, {
       hint: `valid keys: ${SETTABLE_KEYS.join(", ")}`,
@@ -70,9 +84,22 @@ export function setConfigValue(config: Config, key: string, raw: string): Config
     return validate({ ...config, preferences: { ...config.preferences, [name]: parsePreference(raw) } });
   }
 
+  if (key.startsWith("customEndpoint.")) return setCustomEndpointField(config, key.slice("customEndpoint.".length), raw);
+
   switch (key) {
+    case "ollamaEndpoint": {
+      if (NULLISH.has(raw.toLowerCase())) return validate({ ...config, ollamaEndpoint: null });
+      const v = validateEndpoint(raw, { allowInsecureHttp: false });
+      if (!v.ok) throw new ZgError(`invalid endpoint: ${v.reason}`);
+      return validate({ ...config, ollamaEndpoint: v.value });
+    }
+    case "defaultModel": {
+      if (NULLISH.has(raw.toLowerCase())) return validate({ ...config, defaultModel: null });
+      const v = validateModelId(raw);
+      if (!v.ok) throw new ZgError(v.reason);
+      return validate({ ...config, defaultModel: v.value });
+    }
     case "defaultProvider":
-    case "defaultModel":
       return validate({ ...config, [key]: NULLISH.has(raw.toLowerCase()) ? null : raw });
     case "theme":
     case "approvalMode":
@@ -83,5 +110,33 @@ export function setConfigValue(config: Config, key: string, raw: string): Config
       throw new ZgError(`unknown or read-only config key "${key}"`, {
         hint: `valid keys: ${SETTABLE_KEYS.join(", ")}`,
       });
+  }
+}
+
+function setCustomEndpointField(config: Config, field: string, raw: string): Config {
+  const current = config.customEndpoint ?? { url: "", envVar: null, displayName: null, requiresKey: true };
+  const nullish = NULLISH.has(raw.toLowerCase());
+  switch (field) {
+    case "url": {
+      const v = validateEndpoint(raw);
+      if (!v.ok) throw new ZgError(`invalid endpoint: ${v.reason}`);
+      return validate({ ...config, customEndpoint: { ...current, url: v.value } });
+    }
+    case "envVar": {
+      if (nullish) return validate({ ...config, customEndpoint: { ...current, envVar: null } });
+      const v = validateEnvVarName(raw);
+      if (!v.ok) throw new ZgError(`invalid environment variable name: ${v.reason}`);
+      return validate({ ...config, customEndpoint: { ...current, envVar: v.value } });
+    }
+    case "displayName": {
+      if (nullish) return validate({ ...config, customEndpoint: { ...current, displayName: null } });
+      const v = validateDisplayName(raw);
+      if (!v.ok) throw new ZgError(v.reason);
+      return validate({ ...config, customEndpoint: { ...current, displayName: v.value } });
+    }
+    case "requiresKey":
+      return validate({ ...config, customEndpoint: { ...current, requiresKey: parseBoolean(raw) } });
+    default:
+      throw new ZgError(`unknown config key "customEndpoint.${field}"`, { hint: `valid keys: ${SETTABLE_KEYS.join(", ")}` });
   }
 }

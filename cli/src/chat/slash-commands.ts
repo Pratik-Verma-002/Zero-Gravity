@@ -1,5 +1,9 @@
-import type { ChatBackend } from "./chat-backend";
+import { validateModelId } from "../providers/endpoint";
+import { ProviderFailure } from "../providers/errors";
+import { UnknownProviderError } from "../providers/registry";
+import type { ProviderError } from "../providers/types";
 import type { CommandInfo, OutputBlock, TerminalSummary } from "./output";
+import type { ChatRuntime } from "./runtime";
 import type { ChatSession } from "./session";
 
 export interface ParsedSlash {
@@ -11,14 +15,18 @@ export interface ParsedSlash {
 
 export interface SlashContext {
   session: ChatSession;
-  backend: ChatBackend;
+  chat: ChatRuntime;
+  /** Aborted when the user presses Ctrl+C during a slow command such as /connect. */
+  signal: AbortSignal;
+  /** The `streaming` setting for this session. */
+  streaming: boolean;
   version: string;
   terminal: TerminalSummary;
   runtime: { node: string; platform: string };
   now: () => Date;
 }
 
-export type CommandEffect = "exit" | "clear-screen";
+export type CommandEffect = "exit" | "clear-screen" | "disconnect";
 
 export interface CommandOutcome {
   blocks: OutputBlock[];
@@ -30,7 +38,7 @@ export interface SlashCommand {
   name: string;
   aliases?: readonly string[];
   summary: string;
-  run(args: string, ctx: SlashContext, catalog: readonly CommandInfo[]): CommandOutcome;
+  run(args: string, ctx: SlashContext, catalog: readonly CommandInfo[]): CommandOutcome | Promise<CommandOutcome>;
 }
 
 /** Returns null for ordinary messages. Case-insensitive on the command name. */
@@ -42,6 +50,19 @@ export function parseSlashInput(line: string): ParsedSlash | null {
 }
 
 const notice = (level: "info" | "warn" | "error", text: string): OutputBlock => ({ kind: "notice", level, text });
+
+export function formatProviderError(error: ProviderError): string {
+  const parts = [error.message];
+  if (error.detail) parts.push(`Provider said: ${error.detail}`);
+  if (error.hint) parts.push(error.hint);
+  return parts.join(" ");
+}
+
+function describeFailure(err: unknown): string {
+  if (err instanceof ProviderFailure) return formatProviderError(err.error);
+  if (err instanceof UnknownProviderError) return err.message;
+  return err instanceof Error ? err.message : "unexpected error";
+}
 
 export const defaultCommands: readonly SlashCommand[] = [
   {
@@ -84,7 +105,7 @@ export const defaultCommands: readonly SlashCommand[] = [
   },
   {
     name: "status",
-    summary: "Show session and backend status",
+    summary: "Show session, provider and connection status",
     run: (_args, ctx) => ({
       blocks: [
         {
@@ -94,7 +115,8 @@ export const defaultCommands: readonly SlashCommand[] = [
             createdAt: ctx.session.createdAt,
             now: ctx.now(),
             counts: ctx.session.counts(),
-            backend: ctx.backend.status(),
+            provider: ctx.chat.view,
+            streaming: ctx.streaming,
             terminal: ctx.terminal,
           },
         },
@@ -102,16 +124,108 @@ export const defaultCommands: readonly SlashCommand[] = [
     }),
   },
   {
+    name: "provider",
+    summary: "Show providers, or switch this session: /provider <id>",
+    run: (args, ctx) => {
+      const id = args.trim();
+      if (id === "") return { blocks: [{ kind: "provider", view: ctx.chat.view, providers: ctx.chat.providerStatuses() }] };
+      try {
+        const previous = ctx.chat.view.providerId;
+        const view = ctx.chat.select(id.toLowerCase());
+        const blocks: OutputBlock[] = [notice("info", `Provider for this session: ${view.providerName}${view.model ? ` (${view.model})` : ""}. Saved settings were not changed; use \`zg provider use ${view.providerId}\` to make it the default.`)];
+        if (view.model === null) blocks.push(notice("warn", "No model is selected yet. Use /models to see choices, then /model <id>."));
+        if (ctx.session.counts().total > 0 && previous !== view.providerId) {
+          blocks.push(notice("warn", `This conversation (${ctx.session.counts().total} messages) will be sent to ${view.providerName} with your next message. Use /clear first if you do not want that.`));
+        }
+        blocks.push({ kind: "model", view });
+        return { blocks };
+      } catch (err) {
+        return { blocks: [notice("error", describeFailure(err))] };
+      }
+    },
+  },
+  {
     name: "model",
-    summary: "Show the configured model status",
-    run: (args, ctx) => ({
-      blocks: [
-        { kind: "model", backend: ctx.backend.status() },
-        ...(args
-          ? [notice("info", "Changing the model from chat is not available yet. Use `zg config set defaultModel <name>`.")]
-          : []),
-      ],
-    }),
+    summary: "Show the model, or change it for this session: /model <id>",
+    run: (args, ctx) => {
+      const id = args.trim();
+      if (id === "") return { blocks: [{ kind: "model", view: ctx.chat.view }] };
+      if (ctx.chat.backend === null) {
+        return { blocks: [notice("warn", "No provider is selected, so there is no model to change. Use /provider first.")] };
+      }
+      const v = validateModelId(id);
+      if (!v.ok) return { blocks: [notice("error", v.reason)] };
+      try {
+        const view = ctx.chat.setModel(v.value);
+        return {
+          blocks: [
+            notice("info", `Model for this session: ${v.value}. It has not been verified; use /connect to check, or just send a message. Saved settings were not changed.`),
+            { kind: "model", view },
+          ],
+        };
+      } catch (err) {
+        return { blocks: [notice("error", describeFailure(err))] };
+      }
+    },
+  },
+  {
+    name: "models",
+    summary: "List models for the current provider",
+    run: async (args, ctx) => {
+      const providerId = args.trim().toLowerCase() || undefined;
+      try {
+        const { descriptor } = providerId ? ctx.chat.known(providerId) : ctx.chat.known();
+        const current = ctx.chat.view.providerId === descriptor.id ? ctx.chat.view.model : null;
+        const blocks: OutputBlock[] = [];
+        try {
+          const { list } = await ctx.chat.listModels(descriptor.id, ctx.signal);
+          blocks.push({ kind: "models", providerName: descriptor.displayName, current, list });
+        } catch (err) {
+          if (ctx.signal.aborted) return { blocks: [notice("warn", "Request cancelled.")] };
+          blocks.push(notice("warn", `Could not fetch the live model list: ${describeFailure(err)}`));
+          const { list } = ctx.chat.known(descriptor.id);
+          if (list.models.length > 0) blocks.push({ kind: "models", providerName: descriptor.displayName, current, list });
+        }
+        return { blocks };
+      } catch (err) {
+        return { blocks: [notice("error", describeFailure(err))] };
+      }
+    },
+  },
+  {
+    name: "connect",
+    summary: "Check the connection to the current provider (real request)",
+    run: async (_args, ctx) => {
+      if (ctx.chat.backend === null) {
+        return { blocks: [notice("warn", "No provider is selected. Use /provider <id> first.")] };
+      }
+      const result = await ctx.chat.connect(ctx.signal);
+      if (ctx.signal.aborted) return { blocks: [notice("warn", "Request cancelled.")] };
+      const blocks: OutputBlock[] = [];
+      if (result.state === "connected") blocks.push(notice("info", `Connected. ${result.detail}${result.latencyMs !== undefined ? ` (${result.latencyMs} ms)` : ""}`));
+      else if (result.state === "unverified") blocks.push(notice("warn", result.detail));
+      else blocks.push(notice("error", `${result.error ? formatProviderError(result.error) : result.detail}`));
+      if (result.modelVerified === false) blocks.push(notice("warn", "The selected model was not found in the provider's list. Use /models, then /model <id>."));
+      blocks.push({ kind: "model", view: ctx.chat.view });
+      return { blocks };
+    },
+  },
+  {
+    name: "disconnect",
+    summary: "Return to the unconfigured state for this session",
+    run: (_args, ctx) => {
+      if (ctx.chat.backend === null) return { blocks: [notice("info", "Already disconnected.")] };
+      ctx.chat.disconnect();
+      return {
+        effect: "disconnect",
+        blocks: [notice("info", "Disconnected for this session. Your saved configuration and conversation history are unchanged. Use /provider <id> to connect again.")],
+      };
+    },
+  },
+  {
+    name: "usage",
+    summary: "Show token usage reported by the provider",
+    run: (_args, ctx) => ({ blocks: [{ kind: "usage", usage: ctx.session.usageSummary(), view: ctx.chat.view }] }),
   },
   {
     name: "version",
@@ -156,12 +270,12 @@ function suggest(name: string, commands: readonly SlashCommand[]): string | null
   return best?.name ?? null;
 }
 
-/** Run a parsed slash command. Never throws for unknown input and never touches the backend. */
-export function executeSlashCommand(
+/** Run a parsed slash command. Never sends the text to an AI; only explicit commands (/connect, /models) contact a provider. */
+export async function executeSlashCommand(
   parsed: ParsedSlash,
   ctx: SlashContext,
   commands: readonly SlashCommand[] = defaultCommands,
-): CommandOutcome {
+): Promise<CommandOutcome> {
   const command = findCommand(parsed.name, commands);
   if (!command) {
     const shown = parsed.name === "" ? "/" : `/${parsed.name}`;
@@ -176,5 +290,9 @@ export function executeSlashCommand(
       ],
     };
   }
-  return command.run(parsed.args, ctx, catalogOf(commands));
+  try {
+    return await command.run(parsed.args, ctx, catalogOf(commands));
+  } catch (err) {
+    return { blocks: [notice("error", describeFailure(err))] };
+  }
 }

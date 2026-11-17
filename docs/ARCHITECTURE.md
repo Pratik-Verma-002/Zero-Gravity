@@ -6,7 +6,7 @@
 - **Portable by default.** Only Node.js built-ins for OS interaction. No native modules, no assumption of Bash, systemd or Docker.
 - **Pure core, thin edges.** Platform detection and path resolution are pure functions over injected input (`DetectInput`, `PathInput`), so any OS can be simulated in tests without touching the host.
 - **No secrets.** Config is validated with a strict schema; credential-looking keys and values are refused; error output is redacted.
-- **No surprise execution.** Phases 1 and 2 run no shell commands and never modify user files.
+- **No surprise execution.** No phase so far runs shell commands or modifies user files.
 
 ## CLI (`cli/src`)
 
@@ -16,10 +16,11 @@
 | `core/` | Version constants, diagnostics (`runDiagnostics`) |
 | `platform/` | `detect.ts` (OS, Android vs Termux, arch, Node, shell, terminal) and `paths.ts` (per-OS config directory) |
 | `config/` | `schema.ts` (Zod), `keys.ts` (get/set with validation), `manager.ts` (load/save/init) |
-| `chat/` | Phase 2. `chat-loop.ts` (readline loop), `session.ts` (in-memory session), `message.ts`, `chat-backend.ts` (backend interface), `slash-commands.ts` (commands return data, no printing), `output.ts` (output block types), `backends/unconfigured-backend.ts` (the only real backend: always reports "not connected") and `backends/mock-backend.ts` (tests only, never wired into the CLI) |
+| `chat/` | `chat-loop.ts` (readline loop, incremental streaming), `engine.ts` (`runTurn`: completion rules), `runtime.ts` (session provider/model/connection state), `session.ts` (in-memory session + usage), `message.ts`, `slash-commands.ts` (async; commands return data), `output.ts`, `view.ts`, `backends/mock-backend.ts` (tests only, never wired into the CLI) |
 | `ui/` | Banner/startup screen, `renderer.ts` (pure data-to-string), `style.ts` (colour palette), `symbols.ts` (Unicode/ASCII), `spinner.ts`, `terminal.ts` (width, TTY, clear) |
 | `utils/` | Safe atomic filesystem writes, error types, secret redaction |
-| `providers/`, `tools/`, `memory/` | **Extension points only.** Interfaces and doc comments, no behaviour |
+| `providers/` | Phase 3. `types.ts` (normalized `StreamEvent`, `ProviderError`...), `backend.ts` (`ChatBackend` + `guardStream`), `registry.ts` (descriptors, status, model catalogs), `secret.ts`, `errors.ts`, `endpoint.ts` (URL/identifier validation), `auth.ts` (env credentials), `http.ts` and `sse.ts` (transport), one folder per adapter (`openai`, `anthropic`, `gemini`, `ollama`, `openai-compatible`) |
+| `tools/`, `memory/` | **Extension points only.** Interfaces and doc comments, no behaviour |
 
 ### Data flow
 
@@ -27,13 +28,21 @@
 
 `createContext()` is the single place that touches the real environment (`process.env`, `os.homedir()`), which is what makes the commands testable.
 
-### Chat design (Phase 2)
+### Chat design
 
-Commands return structured `OutputBlock`s; `ui/renderer.ts` turns them into text. The loop owns I/O only. Backends yield `ChatChunk`s from `send()` with an `AbortSignal`, so Phase 3 can add real providers and incremental rendering without changing the interface. Control characters are stripped from all displayed text. Slash commands are handled before any backend call and cannot reach one.
+Commands return structured `OutputBlock`s; `ui/renderer.ts` turns them into text. The loop owns I/O only. Control characters are stripped from all displayed text. Slash commands are handled before any provider call and cannot reach one.
+
+### Provider design (Phase 3)
+
+- **One interface.** Everything depends on `ChatBackend { chat(messages, options): AsyncIterable<StreamEvent>; validateConnection(); listModels() }`. Provider wire formats never leave `providers/<name>/`.
+- **Completion contract.** `StreamEvent` is `text | usage | error | done`. A turn is complete only on `done` (`chat/engine.ts`); `guardStream` guarantees exactly one terminal event and turns a stream that just ends into `stream-interrupted`. Partial text is display-only and never stored.
+- **Transport.** `fetch` with `redirect: "manual"`, header timeout, `AbortSignal` cancellation, no retries. Streaming bodies are parsed incrementally (`sse.ts`, NDJSON) and cancelled on exit.
+- **Credentials.** Read from `env` by `auth.ts` into a `Secret`; revealed only when building a request header. The `fetch` and `env` used are injected through `CliContext`, so unit tests never touch the network or real keys.
+- **State.** `ChatRuntime` holds the provider/model selected for the session (never written to config). Config (`schema.ts`, version 2) holds selection and endpoint settings only.
+- **Adding a provider.** Implement `ChatBackend`, add a `ProviderDescriptor` to `registry.ts`, add its id to `BUILTIN_PROVIDER_IDS`, and test it with `tests/helpers/fake-fetch.ts`.
 
 ### Extension plan
 
-- Providers will implement `ChatBackend` and be selected by `defaultProvider` (replacing `UnconfiguredBackend` in `cli/commands/chat.ts`).
 - New slash commands are entries in `defaultCommands` (`chat/slash-commands.ts`).
 - Tools will be registered in `tools/`, marked `mutating` or not, and gated by `approvalMode`.
 - `approvalMode` already exists in the config schema but has no effect until tools exist.
@@ -48,5 +57,5 @@ Next.js App Router, TypeScript, Tailwind CSS v4. Fully static content: no API ro
 
 ## Dependencies
 
-CLI runtime: `commander`, `zod`, `chalk`. Everything else is dev tooling (`typescript`, `tsup`, `vitest`, `eslint`, `tsx`).
+CLI runtime: `commander`, `zod`, `chalk` (unchanged in Phase 3; no provider SDKs). Everything else is dev tooling (`typescript`, `tsup`, `vitest`, `eslint`, `tsx`).
 Website runtime: `next`, `react`, `react-dom`. Styling via `tailwindcss` and `@tailwindcss/postcss`.

@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-The project is pre-release (0.1.0, Phase 1). Only the latest commit on `main` receives security fixes.
+The project is pre-release (0.1.0, Phase 3). Only the latest commit on `main` receives security fixes.
 
 ## Reporting a vulnerability
 
@@ -12,9 +12,13 @@ Use GitHub's private vulnerability reporting: the repository's **Security** tab,
 
 Include affected version, steps to reproduce and impact. You should get an acknowledgement; this is a volunteer project so please allow reasonable time.
 
-## Security design in Phase 1
+## Security design
 
 - `zg` executes no shell commands.
+- **Provider credentials** come from environment variables only. They are held in a `Secret` wrapper whose string/JSON/inspect output is `[REDACTED]`, sent only in request headers (never URLs), only to the provider's own endpoint (or the endpoint you explicitly configured), and are never stored in the config, printed, logged or placed in error messages. Provider text in errors is redacted (exact key value plus key-shaped patterns) and truncated.
+- Redirects are never followed and chat requests are never auto-retried. Remote custom endpoints must use HTTPS; a built-in provider's key variable cannot be reused for a custom endpoint.
+- `zg auth logout` only explains how to remove a key; it never edits shell configuration.
+- Live provider behaviour has not been tested; see docs/PROVIDERS.md.
 - Config files are validated with a strict schema, written atomically with owner-only permissions where supported, and never through symlinks.
 - Credential-looking values are refused by `zg config` and scrubbed from error output (best-effort heuristics, not a guarantee).
 - The website is static, with no backend, database or secrets.

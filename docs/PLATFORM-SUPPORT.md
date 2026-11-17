@@ -4,7 +4,7 @@
 
 | Platform | Status | Evidence |
 | --- | --- | --- |
-| Ubuntu 24.04, x64 | **Tested on a real system** | All CLI commands run; interactive chat run in a real pseudo-terminal (Ctrl+C, Ctrl+D, /clear, narrow width, ASCII and no-colour modes); 117 tests pass (development sandbox, Node 22.23.4) |
+| Ubuntu 24.04, x64 | **Tested on a real system** | All CLI commands run; interactive chat run in a real pseudo-terminal (Ctrl+C, Ctrl+D, /clear, narrow width, ASCII and no-colour modes); 326 automated tests pass (development sandbox, Node 22.23.4); streaming chat run in a real pseudo-terminal against a local fake provider server |
 | Debian | Not tested | Expected to behave like Ubuntu |
 | Other Linux | Not tested | |
 | Linux ARM64 | Not tested | Architecture detection has a simulated unit test |
@@ -33,3 +33,7 @@ The chat avoids full-screen/alternate-screen modes and raw escape strings (it us
 
 - Install Node with `pkg install nodejs-lts`. Termux's own `HOME` is used for the config path (`~/.config/zero-gravity`).
 - Node builds on Termux may report `process.platform` as `android`; both that and Termux environment variables are handled, but this is unverified on a device.
+
+## AI providers (Phase 3)
+
+Provider code uses only Node's built-in `fetch`, so there are no platform-specific parts. All five adapters are tested with fake responses and a loopback test server on Ubuntu x64 only. **No live provider (OpenAI, Anthropic, Gemini, a real Ollama server, or a third-party compatible server) has been tested on any platform.** Setting environment variables on Termux, Windows PowerShell, Windows CMD and macOS is documented in [PROVIDERS.md](PROVIDERS.md) but has not been run on those systems.

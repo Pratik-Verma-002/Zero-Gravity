@@ -88,8 +88,7 @@ export default function InstallationPage() {
           Verify, then start chatting
         </h2>
         <p className="mt-2 text-sm text-slate-400">
-          Running <code className="font-mono text-slate-200">zg</code> opens the interactive chat. There is no AI backend yet, so it will
-          explain that no provider is connected.
+          Running <code className="font-mono text-slate-200">zg</code> opens the interactive chat. Choose a provider with <code className="font-mono text-slate-200">zg provider</code> and set its API key in an environment variable first; with none selected, the chat says so instead of replying.
         </p>
         <div className="mt-4">
           <CodeBlock code={`zg --version\nzg doctor\nzg`} />

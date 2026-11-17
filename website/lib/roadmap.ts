@@ -14,8 +14,8 @@ export interface Phase {
  */
 export const phases: Phase[] = [
   { number: 1, title: "Foundation, website and deployment", summary: "CLI scaffold, platform detection, configuration, diagnostics, official website, CI and Vercel readiness.", status: "completed" },
-  { number: 2, title: "Terminal UI and interactive chat", summary: "Interactive chat, slash commands, in-memory sessions and a cross-platform terminal UI. No AI backend yet.", status: "in-progress" },
-  { number: 3, title: "AI providers", summary: "A provider abstraction, secure credential handling and real replies in the chat.", status: "planned" },
+  { number: 2, title: "Terminal UI and interactive chat", summary: "Interactive chat, slash commands, in-memory sessions and a cross-platform terminal UI.", status: "completed" },
+  { number: 3, title: "AI providers and streaming", summary: "OpenAI, Anthropic, Gemini, Ollama and OpenAI-compatible endpoints behind one interface, with real streaming, environment-variable credentials and normalized errors. Awaiting review.", status: "in-progress" },
   { number: 4, title: "Project awareness", summary: "Read-only file listing, reading and search tools.", status: "planned" },
   { number: 5, title: "File editing", summary: "Diff-based edits with review and approval.", status: "planned" },
   { number: 6, title: "Approval-gated execution", summary: "Running commands only after explicit approval.", status: "planned" },

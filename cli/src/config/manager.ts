@@ -3,13 +3,15 @@ import { CONFIG_FILE_NAME } from "../platform/paths";
 import { atomicWriteFile, ensureDir, readTextFileIfExists } from "../utils/fs";
 import { ZgError } from "../utils/errors";
 import { redactSecrets } from "../utils/redact";
-import { ConfigSchema, defaultConfig, type Config } from "./schema";
+import { ConfigSchema, defaultConfig, migrateConfig, type Config } from "./schema";
 
 export interface LoadedConfig {
   config: Config;
   /** False when no config file exists yet (defaults are returned). */
   exists: boolean;
   file: string;
+  /** Set when an older config was upgraded in memory (the file on disk is unchanged). */
+  migratedFrom?: number;
 }
 
 export class ConfigManager {
@@ -35,7 +37,8 @@ export class ConfigManager {
       });
     }
 
-    const result = ConfigSchema.safeParse(json);
+    const migrated = migrateConfig(json);
+    const result = ConfigSchema.safeParse(migrated.value);
     if (!result.success) {
       const detail = result.error.issues
         .map((i) => `${i.path.join(".") || "root"}: ${i.message}`)
@@ -44,7 +47,12 @@ export class ConfigManager {
         hint: `edit ${this.file}, or run \`zg init --force\` to reset it.`,
       });
     }
-    return { config: result.data, exists: true, file: this.file };
+    return {
+      config: result.data,
+      exists: true,
+      file: this.file,
+      ...(migrated.migratedFrom !== null ? { migratedFrom: migrated.migratedFrom } : {}),
+    };
   }
 
   async save(config: Config): Promise<void> {

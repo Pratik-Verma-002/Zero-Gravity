@@ -12,12 +12,14 @@ npm run build
 npm link
 zg --version
 zg doctor
+zg provider use openai   # choose a provider (then set OPENAI_API_KEY)
 zg          # opens the interactive chat
 ```
 
 - **Termux:** `pkg update && pkg install git nodejs-lts` first.
 - **Windows:** use PowerShell; install Node.js 22+ first.
 - **macOS:** install Node.js 22+ first (for example from nodejs.org).
+- After installing, choose a provider and set its API key in an environment variable. See [PROVIDERS.md](PROVIDERS.md#setting-your-api-key) for Termux, Ubuntu/Linux, macOS, Windows PowerShell and Windows CMD.
 - If `zg` is not found after `npm link`, add npm's global bin directory (`npm prefix -g`, plus `/bin` on Unix) to your `PATH`.
 
 Without linking, run directly: `node dist/index.js doctor`.

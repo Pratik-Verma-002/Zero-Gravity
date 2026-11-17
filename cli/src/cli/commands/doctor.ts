@@ -1,5 +1,6 @@
 import type { Command } from "commander";
-import { runDiagnostics, type CheckStatus } from "../../core/diagnostics";
+import { runDiagnostics, type Check, type CheckStatus } from "../../core/diagnostics";
+import { describeProviderStatus, getProvider } from "../../providers/registry";
 import { createStyle } from "../../ui/style";
 import { redactSecrets } from "../../utils/redact";
 import type { CliContext } from "../context";
@@ -18,6 +19,7 @@ export function registerDoctor(program: Command, ctx: CliContext): void {
     .option("--json", "print machine-readable JSON")
     .action(async (opts: { json?: boolean }) => {
       const report = await runDiagnostics(ctx.platform, ctx.configDir);
+      report.checks.push(await providerCheck(ctx));
 
       if (opts.json) {
         ctx.stdout(redactSecrets(JSON.stringify(report, null, 2)));
@@ -49,4 +51,23 @@ export function registerDoctor(program: Command, ctx: CliContext): void {
 
       if (!report.ok) process.exitCode = 1;
     });
+}
+
+/** Local-only: reports whether the default provider is configured and a key is present. Never contacts a provider. */
+async function providerCheck(ctx: CliContext): Promise<Check> {
+  const label = "AI provider";
+  try {
+    const { config } = await ctx.manager.load();
+    if (config.defaultProvider === null) {
+      return { id: "provider", label, status: "info", detail: "none selected", hint: "run `zg provider` to choose one." };
+    }
+    const desc = getProvider(config.defaultProvider);
+    if (!desc) return { id: "provider", label, status: "warn", detail: `unknown provider "${config.defaultProvider.slice(0, 40)}"`, hint: "run `zg providers` for valid ids." };
+    const status = describeProviderStatus(desc, config, ctx.env);
+    return status.readiness === "ready"
+      ? { id: "provider", label, status: "pass", detail: `${desc.displayName}: ${status.detail}` }
+      : { id: "provider", label, status: "warn", detail: `${desc.displayName}: ${status.detail}`, hint: "run `zg auth status` or `zg provider status`." };
+  } catch {
+    return { id: "provider", label, status: "info", detail: "unknown (config file could not be read)" };
+  }
 }

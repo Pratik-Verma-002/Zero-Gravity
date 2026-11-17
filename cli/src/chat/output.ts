@@ -1,6 +1,8 @@
-import type { BackendStatus } from "./chat-backend";
+import type { ModelList } from "../providers/types";
+import type { ProviderStatus } from "../providers/registry";
 import type { Message } from "./message";
-import type { MessageCounts } from "./session";
+import type { MessageCounts, UsageSummary } from "./session";
+import type { ProviderView } from "./view";
 
 /**
  * Structured output produced by commands. Commands return data; the renderer
@@ -26,7 +28,8 @@ export interface StatusInfo {
   createdAt: Date;
   now: Date;
   counts: MessageCounts;
-  backend: BackendStatus;
+  provider: ProviderView;
+  streaming: boolean;
   terminal: TerminalSummary;
 }
 
@@ -35,5 +38,8 @@ export type OutputBlock =
   | { kind: "help"; commands: readonly CommandInfo[] }
   | { kind: "history"; messages: readonly Message[] }
   | { kind: "status"; status: StatusInfo }
-  | { kind: "model"; backend: BackendStatus }
+  | { kind: "model"; view: ProviderView }
+  | { kind: "provider"; view: ProviderView; providers: readonly ProviderStatus[] }
+  | { kind: "models"; providerName: string; current: string | null; list: ModelList }
+  | { kind: "usage"; usage: UsageSummary; view: ProviderView }
   | { kind: "version"; version: string; node: string; platform: string };

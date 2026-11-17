@@ -2,8 +2,8 @@
 
 An independent AI coding terminal. Command: `zg`.
 
-> **Status: Phase 2 (terminal UI and interactive chat), version 0.1.0, in progress.**
-> There is **no AI provider support, no coding agent and no command execution** yet. `zg` opens an interactive chat, but with no provider connected it can only tell you so. It never fabricates a reply.
+> **Status: Phase 3 (real AI providers and streaming), version 0.1.0, awaiting review.**
+> OpenAI, Anthropic Claude, Google Gemini, Ollama and OpenAI-compatible endpoints are implemented with real streaming. They are tested with automated fakes and a local test server, **not against the live services** (see [docs/PROVIDERS.md](docs/PROVIDERS.md#verification-status)). There is no coding agent, file editing or command execution yet.
 
 ## What works today
 
@@ -11,29 +11,42 @@ An independent AI coding terminal. Command: `zg`.
 | --- | --- |
 | `zg`, `zg chat` | Open the interactive chat (identical) |
 | `zg --help`, `zg --version` | Usage and version |
-| `zg doctor [--json]` | Report detected OS, Android/Termux, CPU, Node.js, terminal and config health |
+| `zg doctor [--json]` | Report detected OS, Android/Termux, CPU, Node.js, terminal, config and provider readiness |
 | `zg init [--force]` | Create the default config file |
 | `zg config [show\|get\|set\|keys\|path\|reset]` | View or change validated settings |
+| `zg providers [--json]` | List providers and whether each is ready (local, no network) |
+| `zg provider` | Choose a provider interactively |
+| `zg provider list \| status [provider] [--check] \| use <provider> [--model m]` | Inspect or set the default provider |
+| `zg models [list] [provider] [--live]` | List model identifiers (labelled known / live / local) |
+| `zg auth status` | Show which API keys are set (values never shown) |
+| `zg auth logout [provider]` | Explain how to remove a key from your environment |
 
-API keys and tokens are never stored in the config, and `zg` refuses values that look like credentials.
+API keys are read from **environment variables only** (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, or your own variable for a custom endpoint). They are never stored, printed or logged, and `zg` refuses to save credential-looking values in its config.
+
+## Quick start
+
+```bash
+export OPENAI_API_KEY="<your-key>"     # PowerShell: $env:OPENAI_API_KEY = "<your-key>"
+zg provider use openai
+zg auth status                          # confirms the key is set, never shows it
+zg
+```
+
+Shell instructions for Termux, Ubuntu/Linux, macOS, PowerShell and CMD are in [docs/PROVIDERS.md](docs/PROVIDERS.md).
 
 ## Interactive chat
 
-```bash
-zg          # or: zg chat
-```
+Slash commands (case-insensitive, never sent to a provider): `/help`, `/exit`, `/quit`, `/clear`, `/history`, `/status`, `/version`, `/provider [id]`, `/model [id]`, `/models`, `/connect`, `/disconnect`, `/usage`.
 
-Slash commands (case-insensitive, never sent to a backend): `/help`, `/exit`, `/quit`, `/clear`, `/history`, `/status`, `/model`, `/version`.
+- **Streaming:** replies appear as they arrive. A reply is complete only when the provider says so; the chat then prints "Response complete" and the token usage the provider reported.
+- **Keys:** Enter sends. Ctrl+C cancels a streaming response without leaving the app (otherwise clears typed text, otherwise exits). Ctrl+D on an empty prompt exits.
+- **History:** the full ordered conversation is sent with each request. Failed, partial and cancelled replies are never saved. Nothing is trimmed silently, and nothing is persisted: sessions are in memory only.
+- **Honest status:** a configured provider is shown as "Configured, not verified" until a request succeeds. Use `/connect` for a real check.
+- **Terminals:** plain line-based input (no full-screen mode), `NO_COLOR` honoured, ASCII fallback (`ZG_ASCII=1`), piped input works.
 
-- **Keys:** Enter sends. Ctrl+C cancels a running request, otherwise clears what you typed, otherwise exits. Ctrl+D on an empty prompt exits.
-- **Sessions:** one in-memory session per run (unique id, start time, ordered history). Nothing is saved; there is no resume yet.
-- **Provider status:** none connected. Sending a message explains that provider integration arrives in the next phase (Phase 3). Your message stays in the session history only.
-- **Terminals:** plain line-based input (no full-screen mode), `NO_COLOR` honoured, Unicode falls back to ASCII (force with `ZG_ASCII=1`), piped input works (`printf '/version\n/exit\n' | zg`), layout follows terminal resizes.
-- **Termux:** use Node.js 22+ (`pkg install nodejs-lts`). Not yet tested on a real device.
+### Known limitations
 
-### Known Phase 2 limitations
-
-No AI replies, no streaming display (the backend interface is prepared for it), no persistent history or resume, no multi-line input, wide characters (CJK) may wrap slightly early.
+No live-provider testing yet; no persistent history or resume; no multi-line input; no tool use, agents, file editing or command execution; bundled model lists are static and unverified; custom endpoints must implement the standard `/chat/completions` format.
 
 ## Repository layout
 
@@ -86,8 +99,11 @@ Designed for Ubuntu, Debian, other Linux, Android Termux, Windows 10/11, macOS (
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
+- [AI providers](docs/PROVIDERS.md)
+- [Configuration](docs/CONFIGURATION.md)
 - [Installation](docs/INSTALLATION.md)
 - [Platform support](docs/PLATFORM-SUPPORT.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Vercel deployment](docs/VERCEL-DEPLOYMENT.md)
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Code of Conduct](CODE_OF_CONDUCT.md)
 

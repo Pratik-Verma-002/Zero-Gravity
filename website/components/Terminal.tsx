@@ -2,8 +2,8 @@ import { WindowFrame } from "./WindowFrame";
 
 /**
  * Static demo, not an interactive terminal. The text is real output from
- * `zg` 0.1.0 captured in a pseudo-terminal on Ubuntu 24.04 x64 (session id
- * shortened, trailing exit lines trimmed). Update it by re-capturing, not by hand.
+ * `zg` 0.1.0 captured in a pseudo-terminal on Ubuntu 24.04 x64 against a LOCAL
+ * FAKE OpenAI-compatible server (not a real AI provider). Update it by re-capturing, not by hand.
  */
 type Tone = "cyan" | "blue" | "gold" | "ok" | "dim" | "bold" | "plain";
 type Seg = [text: string, tone?: Tone];
@@ -16,20 +16,20 @@ const lines: Seg[][] = [
   [["  ────────────────────────────────────────────────", "dim"]],
   [["  Welcome to Zero Gravity!", "bold"]],
   [],
-  [["  Provider  ", "dim"], ["Not configured", "gold"]],
-  [["  Session   ", "dim"], ["Active", "ok"], [" • 780b1a64", "dim"]],
-  [["  Status    ", "dim"], ["Ready", "ok"]],
+  [["  Provider   ", "dim"], ["Custom endpoint · fake-model"]],
+  [["  Session    ", "dim"], ["Active", "ok"], [" • 6e878ee1", "dim"]],
+  [["  Status     ", "dim"], ["Configured, not verified", "gold"], [" (use /connect to check)", "dim"]],
+  [["  Streaming  ", "dim"], ["on"]],
   [],
   [["  Type "], ["/help", "gold"], [" to see available commands."]],
-  [["  Ctrl+C cancels input or a request, Ctrl+D exits.", "dim"]],
+  [["  Ctrl+C cancels input or a response, Ctrl+D exits.", "dim"]],
   [],
-  [["❯ ", "cyan"], ["hello"]],
-  [["  • ", "cyan"], ["No AI provider is connected, so there is no reply to show. AI provider"]],
-  [["    integration will be configured in the next phase of development (Phase 3)."]],
+  [["❯ ", "cyan"], ["hello there"]],
   [],
-  [["❯ ", "cyan"], ["/history"]],
-  [["  Session history (1 message)", "bold"]],
-  [["  1  ", "dim"], ["you", "cyan"], ["       13:32  hello", "plain"]],
+  [["  ◆ ", "blue"], ["ZERO GRAVITY", "cyan"], ["  Custom endpoint · fake-model", "dim"]],
+  [["    Echo of 1 message(s): hello there"]],
+  [],
+  [["  ✔ ", "ok"], ["Response complete", "ok"], [" · tokens: 9 in · 6 out · 15 total", "dim"]],
   [],
   [["❯ ", "cyan"]],
 ];
@@ -46,7 +46,7 @@ const toneClass: Record<Tone, string> = {
 
 export function Terminal() {
   return (
-    <WindowFrame title="zg: ZERO GRAVITY 0.1.0 (example output)" tone="cyan" className="shadow-[0_0_80px_-20px_rgba(34,211,238,0.35)]">
+    <WindowFrame title="zg: ZERO GRAVITY 0.1.0 (example output, local test server)" tone="cyan" className="shadow-[0_0_80px_-20px_rgba(34,211,238,0.35)]">
       <pre
         className="overflow-x-auto p-4 font-mono text-[11.5px] leading-[1.65] sm:p-5 sm:text-[13px]"
         aria-label="Example output of the zg interactive chat: the startup screen, a message that gets no AI reply because no provider is connected, and the /history command"
