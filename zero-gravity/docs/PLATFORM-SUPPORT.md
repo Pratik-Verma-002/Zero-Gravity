@@ -1,0 +1,62 @@
+# Platform support
+
+"Designed for" means the code uses portable APIs and handles the platform's conventions. It does **not** mean tested. This table records only what has actually been done.
+
+| Platform | Status | Evidence |
+| --- | --- | --- |
+| Ubuntu 24.04, x64 | **Tested on a real system** | All CLI commands run; interactive chat run in a real pseudo-terminal (Ctrl+C, Ctrl+D, /clear, narrow width, ASCII and no-colour modes); 326 automated tests pass (development sandbox, Node 22.23.4); streaming chat run in a real pseudo-terminal against a local fake provider server |
+| Debian | Not tested | Expected to behave like Ubuntu |
+| Other Linux | Not tested | |
+| Linux ARM64 | Not tested | Architecture detection has a simulated unit test |
+| Android Termux | Simulated only | Detection (`TERMUX_VERSION`, `PREFIX`, platform `android`) and config path are unit-tested with fake environments. **Needs a real-device run.** |
+| Windows 10/11 (PowerShell, CMD) | Simulated only | Win32 path and APPDATA logic unit-tested with fake input. CI matrix includes `windows-latest` (not yet run). Shell detection is a heuristic. |
+| macOS Intel / Apple Silicon | Simulated only | Paths and arch logic unit-tested with fake input. CI matrix includes `macos-latest` (not yet run). |
+
+## Test types
+
+- **Simulated:** tests named `[SIMULATED]` pass fake environment data into pure functions. They validate logic only.
+- **Actual:** tests named `[ACTUAL host]` and every filesystem test run against whatever machine executes them. The CI matrix (Linux, Windows, macOS) will provide real results for those three once the repository is on GitHub.
+
+## Verifying on your device
+
+```bash
+zg doctor --json
+```
+
+Please attach the output to a bug report or a compatibility report, especially from Termux, ARM64 and Windows.
+
+## Interactive chat notes
+
+The chat avoids full-screen/alternate-screen modes and raw escape strings (it uses readline helpers), which is intended to keep it reliable in Termux and over SSH. That is a design intent, not a test result. Key handling for Ctrl+C/Ctrl+D is covered by tests using an in-memory terminal ([SIMULATED]) and by a manual run in a real Linux pseudo-terminal. It has not been run in Windows PowerShell/CMD, macOS or Termux.
+
+## Termux notes
+
+- Install Node with `pkg install nodejs-lts`. Termux's own `HOME` is used for the config path (`~/.config/zero-gravity`).
+- Node builds on Termux may report `process.platform` as `android`; both that and Termux environment variables are handled, but this is unverified on a device.
+
+## AI providers (Phase 3)
+
+Provider code uses only Node's built-in `fetch`, so there are no platform-specific parts. All five adapters are tested with fake responses and a loopback test server on Ubuntu x64 only. **No live provider (OpenAI, Anthropic, Gemini, a real Ollama server, or a third-party compatible server) has been tested on any platform.** Setting environment variables on Termux, Windows PowerShell, Windows CMD and macOS is documented in [PROVIDERS.md](PROVIDERS.md) but has not been run on those systems.
+
+## Streaming and context (Phase 4)
+
+All Phase 4 code uses only Node built-ins (`fetch`, streams, `AbortController`, `readline`), pure-JavaScript dependencies and no process spawning, native modules or full-screen terminal modes; `tests/portability.test.ts` checks this statically. That is a **code check, not a test on those systems**.
+
+| Platform | Phase 4 status |
+| --- | --- |
+| Ubuntu / Linux x64 | Automated tests and manual pseudo-terminal runs (streaming, Ctrl+C, Ctrl+D, retry, `/context`, `/compact`, 50- and 80-column output) |
+| Android Termux, Debian, Windows PowerShell, Windows CMD, macOS Intel, macOS Apple Silicon | **Not tested** |
+
+### Termux usage
+
+```bash
+pkg install nodejs-lts
+export OPENAI_API_KEY="..."        # or ANTHROPIC_API_KEY / GEMINI_API_KEY; add to ~/.bashrc to keep it
+zg provider use openai
+zg                                  # chat
+```
+
+- Narrow screens are fine: wrapping follows the terminal width. If symbols look broken, `zg config set theme mono`.
+- Use the on-screen keyboard's Ctrl key for Ctrl+C (cancel) and Ctrl+D (exit).
+- For a model on the same phone or LAN, `zg provider use ollama --endpoint http://127.0.0.1:11434`. Allow more time for slow devices: `zg config set network.requestTimeoutSeconds 300`.
+- Android may suspend Termux in the background, which drops the connection; zg reports an interrupted reply and does not save it. Acquire the Termux wakelock for long replies.

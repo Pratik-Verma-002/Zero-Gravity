@@ -1,0 +1,46 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+const root = path.resolve(import.meta.dirname, "..");
+function walk(dir: string): string[] {
+  return readdirSync(dir).flatMap((n) => {
+    const p = path.join(dir, n);
+    return statSync(p).isDirectory() ? walk(p) : p.endsWith(".ts") ? [p] : [];
+  });
+}
+const sources = walk(path.join(root, "src")).map((f) => ({ file: path.relative(root, f), text: readFileSync(f, "utf8") }));
+
+/** Static checks that protect Termux/Windows/macOS compatibility. They do not replace running on those systems. */
+describe("portability (static checks)", () => {
+  it("runtime dependencies stay pure JavaScript: commander, zod, chalk only (no native addons, no provider SDKs)", () => {
+    const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as { dependencies: Record<string, string> };
+    expect(Object.keys(pkg.dependencies).sort()).toEqual(["chalk", "commander", "zod"]);
+  });
+  it("source never spawns processes, loads native modules or uses full-screen terminal modes", () => {
+    const forbidden = [/node:child_process|from "child_process"/, /node-pty|node-gyp|\.node["']/, /process\.stdin\.setRawMode/, /\\x1b\[\?1049h|\\u001b\[\?1049h/];
+    for (const s of sources) for (const re of forbidden) expect(`${s.file}: ${re.test(s.text)}`).toBe(`${s.file}: false`);
+  });
+  it("Phase 4 modules use no platform-specific paths or globals", () => {
+    const phase4 = sources.filter((s) => /^src\/(streaming|context)\//.test(s.file) || s.file === "src/ui/stream-renderer.ts");
+    expect(phase4.length).toBeGreaterThanOrEqual(12);
+    for (const s of phase4) {
+      expect(`${s.file}: ${/process\.platform|["']\/(usr|data|etc|tmp|home)\/|C:\\\\|node:os/.test(s.text)}`).toBe(`${s.file}: false`);
+    }
+  });
+  it("network access uses only built-in fetch (no http client libraries) and the shipped code never imports test helpers", () => {
+    for (const s of sources) {
+      expect(`${s.file}: ${/from "(axios|node-fetch|undici|got|ws)"/.test(s.text)}`).toBe(`${s.file}: false`);
+      expect(`${s.file}: ${/from "\.\.?\/.*tests?\//.test(s.text)}`).toBe(`${s.file}: false`);
+    }
+  });
+  it("the mock backend is never imported by shipped code", () => {
+    for (const s of sources.filter((x) => !x.file.includes("mock-backend"))) expect(`${s.file}: ${s.text.includes("mock-backend")}`).toBe(`${s.file}: false`);
+  });
+  it("API keys are only revealed in provider header builders", () => {
+    for (const s of sources) {
+      if (s.file.startsWith("src/providers/") || s.file === "src/providers/secret.ts") continue;
+      expect(`${s.file}: ${/\.reveal\(\)/.test(s.text)}`).toBe(`${s.file}: false`);
+    }
+  });
+});

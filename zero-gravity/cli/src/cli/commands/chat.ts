@@ -1,0 +1,67 @@
+import type { Command } from "commander";
+import { runChat } from "../../chat/chat-loop";
+import { ChatRuntime } from "../../chat/runtime";
+import { defaultConfig } from "../../config/schema";
+import { ProviderFailure } from "../../providers/errors";
+import { UnknownProviderError } from "../../providers/registry";
+import { formatProviderError } from "../../chat/slash-commands";
+import { ChatSession } from "../../chat/session";
+import type { Config } from "../../config/schema";
+import { VERSION } from "../../core/version";
+import { describePlatform } from "../../platform/detect";
+import { createStyle } from "../../ui/style";
+import { isInteractive } from "../../ui/terminal";
+import { ZgError } from "../../utils/errors";
+import type { CliContext } from "../context";
+
+/** Start the interactive chat. Shared by `zg` (no arguments) and `zg chat`. */
+export async function launchChat(ctx: CliContext): Promise<void> {
+  const notices: string[] = [];
+  let config: Config = defaultConfig();
+
+  // A broken config file must not stop chat from opening; surface it and use defaults.
+  try {
+    const loaded = await ctx.manager.load();
+    config = loaded.config;
+    if (loaded.migratedFrom !== undefined) {
+      notices.push(`Your config file is version ${loaded.migratedFrom}; it was read as the current version in memory and not rewritten.`);
+    }
+  } catch (err) {
+    const reason = err instanceof ZgError ? err.message : "the file could not be read";
+    notices.push(`Configuration problem: ${reason}. Using defaults. Run \`zg doctor\` for details.`);
+  }
+
+  const chat = new ChatRuntime({ config, env: ctx.env, fetch: ctx.fetch, timeoutMs: config.network.requestTimeoutSeconds * 1000 });
+  if (config.defaultProvider !== null) {
+    try {
+      chat.select(config.defaultProvider, config.defaultModel);
+    } catch (err) {
+      // Selecting the saved provider failed (unknown id, incomplete custom endpoint, ...). Stay unconfigured; never guess.
+      const why =
+        err instanceof ProviderFailure ? formatProviderError(err.error) : err instanceof UnknownProviderError ? err.message : err instanceof Error ? err.message : "unknown problem";
+      notices.push(`Could not use the saved provider "${config.defaultProvider}": ${why}`);
+    }
+  }
+
+  await runChat({
+    input: ctx.io.input,
+    output: ctx.io.output,
+    interactive: isInteractive(ctx.io),
+    style: createStyle(ctx.platform.terminal, config.theme),
+    chat,
+    streaming: config.streaming,
+    config,
+    session: new ChatSession(),
+    version: VERSION,
+    terminal: ctx.platform.terminal,
+    runtime: { node: ctx.platform.node.version, platform: `${describePlatform(ctx.platform)} (${ctx.platform.rawArch})` },
+    notices,
+  });
+}
+
+export function registerChat(program: Command, ctx: CliContext): void {
+  program
+    .command("chat")
+    .description("Start the interactive chat (same as running `zg` with no arguments)")
+    .action(() => launchChat(ctx));
+}
