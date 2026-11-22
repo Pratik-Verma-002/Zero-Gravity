@@ -2,8 +2,8 @@
 
 An independent AI coding terminal. Command: `zg`.
 
-> **Status: Phase 3 (real AI providers and streaming), version 0.1.0, awaiting review.**
-> OpenAI, Anthropic Claude, Google Gemini, Ollama and OpenAI-compatible endpoints are implemented with real streaming. They are tested with automated fakes and a local test server, **not against the live services** (see [docs/PROVIDERS.md](docs/PROVIDERS.md#verification-status)). There is no coding agent, file editing or command execution yet.
+> **Status: Phase 5 (agent engine and task planning), version 0.1.0, awaiting review.**
+> Providers (OpenAI, Anthropic Claude, Google Gemini, Ollama, OpenAI-compatible) stream through a unified event engine with idle timeouts, bounded retry and cancellation. Conversations are budgeted against a configurable context window, with explicit, user-triggered compaction. All of it is tested with automated fakes and a local test server, **not against the live services** (see [docs/STREAMING.md](docs/STREAMING.md#provider-compatibility)). The agent can plan and run reasoning steps, but there is no file editing or command execution yet.
 
 ## What works today
 
@@ -36,17 +36,23 @@ Shell instructions for Termux, Ubuntu/Linux, macOS, PowerShell and CMD are in [d
 
 ## Interactive chat
 
-Slash commands (case-insensitive, never sent to a provider): `/help`, `/exit`, `/quit`, `/clear`, `/history`, `/status`, `/version`, `/provider [id]`, `/model [id]`, `/models`, `/connect`, `/disconnect`, `/usage`.
+Slash commands (case-insensitive, never sent to a provider): `/help`, `/exit`, `/quit`, `/clear`, `/history`, `/status`, `/version`, `/provider [id]`, `/model [id]`, `/models`, `/connect`, `/disconnect`, `/usage`, `/context`, `/compact [ai|excerpt]`, `/plan`, `/tasks`, `/task ...`.
 
 - **Streaming:** replies appear as they arrive. A reply is complete only when the provider says so; the chat then prints "Response complete" and the token usage the provider reported.
+- **Recovery:** idle timeout (`network.requestTimeoutSeconds`), and automatic bounded retry of transient failures before any text is shown (`network.retry.*`). See [docs/STREAMING.md](docs/STREAMING.md).
+- **Context:** `/context` shows the budget (estimates are labelled, provider-reported usage is kept separate); requests over your configured window are refused rather than sent; `/compact` previews and `/compact ai|excerpt` compacts only when you ask. See [docs/CONTEXT.md](docs/CONTEXT.md).
 - **Keys:** Enter sends. Ctrl+C cancels a streaming response without leaving the app (otherwise clears typed text, otherwise exits). Ctrl+D on an empty prompt exits.
-- **History:** the full ordered conversation is sent with each request. Failed, partial and cancelled replies are never saved. Nothing is trimmed silently, and nothing is persisted: sessions are in memory only.
+- **History:** the full ordered conversation is sent with each request. Failed, partial and cancelled replies are never saved. Nothing is trimmed silently (compaction is manual and archives what it removes), and nothing is persisted: sessions are in memory only.
 - **Honest status:** a configured provider is shown as "Configured, not verified" until a request succeeds. Use `/connect` for a real check.
 - **Terminals:** plain line-based input (no full-screen mode), `NO_COLOR` honoured, ASCII fallback (`ZG_ASCII=1`), piped input works.
 
+### Agent tasks (Phase 5)
+
+`/task new <request>` analyses the request with your configured provider and proposes a validated plan; nothing runs until you `/task approve`. Also `/plan`, `/tasks`, `/task status|pause|resume|cancel|retry|revise|reject`. Reasoning steps run through the provider; steps that need file or command tools are **blocked in this version** (those tools do not exist yet), so tasks never change files or run commands. Details: [docs/AGENT.md](docs/AGENT.md).
+
 ### Known limitations
 
-No live-provider testing yet; no persistent history or resume; no multi-line input; no tool use, agents, file editing or command execution; bundled model lists are static and unverified; custom endpoints must implement the standard `/chat/completions` format.
+No live-provider testing yet; token counts before a request are heuristic estimates (provider counting endpoints are not used); markdown is shown as plain text; no persistent history or resume; no multi-line input; no tool use, agents, file editing or command execution; bundled model lists are static and unverified; custom endpoints must implement the standard `/chat/completions` format.
 
 ## Repository layout
 

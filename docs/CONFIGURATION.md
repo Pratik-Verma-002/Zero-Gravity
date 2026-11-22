@@ -21,7 +21,10 @@ Location (override anywhere with `ZG_CONFIG_DIR=/absolute/path`):
 | `customEndpoint.requiresKey` | `false` for local servers that need no key |
 | `theme` | `default` or `mono` |
 | `streaming` | `true` streams replies; `false` asks for one complete response |
-| `approvalMode` | Stored for later phases; no effect yet |
+| `systemPrompt` | Optional standing instructions sent as the system message (max 4,000 characters), or null |
+| `context.*`, `network.*` | See [below](#context-and-network-settings-phase-4) |
+| `approvalMode` | `ask`, `auto-edit` or `read-only`. Applied by the agent's permission gate to task steps (see [AGENT.md](AGENT.md#approval-system)); there are no file or command tools yet |
+| `agent.enabled`, `agent.maxSteps`, `agent.maxPlanRepairs` | Agent tasks on/off (true), most steps in a plan (15, 1-50), how often the provider may correct an invalid plan (2, 0-5) |
 | `preferences.<name>` | Small values |
 
 Provider selection (`defaultProvider`, `defaultModel`) is deliberately separate from credentials (environment variables).
@@ -35,6 +38,31 @@ zg config keys
 ```
 
 `zg provider use ...` is the safer way to change provider settings: it validates the combination (for example, it refuses plain-http remote endpoints and reserved key variables).
+
+## Context and network settings (Phase 4)
+
+All are optional; a config file without them keeps working with these defaults, and zg never rewrites your file except when you save a setting. Values are validated; `zg config set` refuses invalid or inconsistent combinations.
+
+| Key | Default | Range | Meaning |
+| --- | --- | --- | --- |
+| `context.windowSize` | 128000 | 1,000 - 10,000,000 | Context window to budget against (model tokens). Set it to what your model supports |
+| `context.warnAtPercent` | 75 | 1 - 99 | Warn at this share of the usable window. Must be below the compaction threshold |
+| `context.replyReserve` | 4096 | 0 - 1,000,000 | Tokens kept free for the reply. Must be smaller than the window |
+| `context.compaction.enabled` | true | | Turn `/compact` and compaction hints on/off |
+| `context.compaction.thresholdPercent` | 85 | 1 - 99 | Suggest compaction at this share |
+| `context.compaction.keepRecentMessages` | 6 | 2 - 200 | Recent messages compaction never touches |
+| `network.requestTimeoutSeconds` | 120 | 5 - 3600 | Fail if no data arrives for this long |
+| `network.retry.maxAttempts` | 3 | 1 - 10 | Total attempts including the first (1 = no retry) |
+| `network.retry.baseDelayMs` | 1000 | 100 - 60000 | Backoff base |
+
+```bash
+zg config set context.windowSize 200000
+zg config set context.compaction.keepRecentMessages 10
+zg config set network.retry.maxAttempts 1
+zg config set systemPrompt "Answer concisely."
+```
+
+See [STREAMING.md](STREAMING.md) and [CONTEXT.md](CONTEXT.md) for behaviour.
 
 ## Migration from version 1
 

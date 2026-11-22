@@ -10,6 +10,15 @@ import { redactSecrets } from "../utils/redact";
 import { sanitizeForDisplay } from "../utils/text";
 import type { ChatMessage } from "../providers/types";
 import { formatUsageLine } from "../ui/renderer";
+import { StreamRenderer } from "../ui/stream-renderer";
+import { ContextManager } from "../context/context-manager";
+import { ContextError } from "../context/context-errors";
+import { policyFromSettings } from "../context/context-policy";
+import { defaultConfig, type Config } from "../config/schema";
+import { AgentController } from "../agent/agent-controller";
+import type { ToolGateway } from "../agent/execution/tool-gateway";
+import { buildTaskSummary, summaryToText } from "../agent/reporting/task-summary";
+import { renderAgentEvent } from "../ui/agent-renderer";
 import { runTurn } from "./engine";
 import type { OutputBlock } from "./output";
 import type { ChatRuntime } from "./runtime";
@@ -33,6 +42,10 @@ export interface ChatLoopOptions {
   chat: ChatRuntime;
   /** The `streaming` setting. False asks providers for one complete response instead of a stream. */
   streaming?: boolean;
+  /** Context, network and system-prompt settings. Defaults are used for anything omitted. */
+  config?: Pick<Config, "context" | "network" | "systemPrompt" | "approvalMode" | "agent">;
+  /** Tool gateway for agent steps. Phase 5 has none (steps that need tools are reported as blocked). */
+  gateway?: ToolGateway;
   session: ChatSession;
   version: string;
   terminal: TerminalInfo;
@@ -55,6 +68,23 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   const { output, session, chat: runtime, style, interactive } = options;
   const streamingSetting = options.streaming !== false;
   const now = options.now ?? (() => new Date());
+  const settings = {
+    context: options.config?.context ?? defaultConfig().context,
+    network: options.config?.network ?? defaultConfig().network,
+    approvalMode: defaultConfig().approvalMode,
+    agent: defaultConfig().agent,
+  };
+  const systemPrompt = options.config?.systemPrompt ?? null;
+  settings.approvalMode = options.config?.approvalMode ?? defaultConfig().approvalMode;
+  settings.agent = options.config?.agent ?? defaultConfig().agent;
+  const contextManager = new ContextManager(session, () => policyFromSettings(settings.context));
+  const agent = new AgentController({
+    backend: () => runtime.backend,
+    config: () => ({ ...settings, streaming: streamingSetting }),
+    ...(options.gateway ? { gateway: options.gateway } : {}),
+    now,
+    onUsage: (usage) => session.recordRequest(usage),
+  });
   const env = (): RenderEnv => ({ style, width: getTerminalWidth(output) });
   const println = (text: string): void => {
     output.write(`${text}\n`);
@@ -93,6 +123,10 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     chat: runtime,
     signal,
     streaming: streamingSetting,
+    agent,
+    context: contextManager,
+    settings,
+    systemPrompt,
     version: options.version,
     terminal: {
       interactive,
@@ -112,31 +146,38 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   };
   const notice = (level: "info" | "warn" | "error", text: string): void => println(`${renderNotice(env(), level, text)}\n`);
 
-  /** Writes streamed text with the chat indent, tracking line starts so wrapped output stays tidy. */
-  const makeStreamWriter = (): { write(text: string): void; finish(): void; wrote: boolean } => {
-    let atLineStart = true;
-    const state = {
-      wrote: false,
-      write(text: string): void {
-        const clean = sanitizeForDisplay(text);
-        if (clean === "") return;
-        state.wrote = true;
-        let out = "";
-        for (const ch of clean) {
-          if (atLineStart && ch !== "\n") out += BODY;
-          out += ch;
-          atLineStart = ch === "\n";
+  // Live task progress. Agent events are rendered here; the controller never touches the terminal.
+  let stepWriter: StreamRenderer | null = null;
+  agent.bus.subscribe((e) => {
+    const agentEnv = { style, width: getTerminalWidth(output) };
+    const title = (id: string): string | null => agent.stepTitle(e.taskId, id);
+    if (e.type === "task_created") spinner.start(`Understanding the task${symbolsFor(style.unicode).ellipsis}`);
+    else if (e.type === "task_analyzed") {
+      spinner.stop();
+      if (!e.needsClarification) spinner.start(`Planning${symbolsFor(style.unicode).ellipsis}`);
+    } else if (e.type === "plan_validated" && !e.valid) {
+      spinner.stop();
+      spinner.start(`Asking the model to correct the plan${symbolsFor(style.unicode).ellipsis}`);
+    } else if (e.type === "step_progress") {
+      stepWriter?.push(e.text);
+    } else {
+      stepWriter?.finish();
+      stepWriter = null;
+      const line = renderAgentEvent(agentEnv, e, title);
+      if (line !== null) {
+        spinner.stop();
+        println(line);
+      }
+      if (e.type === "step_started") stepWriter = new StreamRenderer({ write: (t) => void output.write(t), width: () => getTerminalWidth(output), indent: "      " });
+      if (e.type === "task_finished" && (e.status === "completed" || e.status === "incomplete")) {
+        const view = agent.list().find((t) => t.id === e.taskId);
+        if (view) {
+          session.add("user", `[Agent task ${view.id}] ${view.request}`);
+          session.add("assistant", summaryToText(buildTaskSummary(view)));
         }
-        output.write(out);
-      },
-      finish(): void {
-        if (state.wrote && !atLineStart) output.write("\n");
-        atLineStart = true;
-      },
-    };
-    return state;
-  };
-  const BODY = "    ";
+      }
+    }
+  });
 
   async function requestReply(text: string): Promise<void> {
     const backend = runtime.backend;
@@ -149,9 +190,29 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     inflight = controller;
     const view = runtime.view;
     // The new message is sent with the history but only becomes part of the history if the turn completes.
-    const history: ChatMessage[] = [...session.messages.map((m) => ({ role: m.role, content: m.content })), { role: "user", content: text }];
+    let prepared;
+    try {
+      prepared = contextManager.prepare({ text, provider: view.providerId ?? backend.id, model: view.model, systemPrompt });
+    } catch (err) {
+      inflight = null;
+      if (!(err instanceof ContextError)) throw err;
+      notice("error", err.hint ? `${err.message} ${err.hint}` : err.message);
+      println(`  ${style.dim("Your message was not added to the conversation. Press the up arrow to edit and resend it.")}\n`);
+      return;
+    }
+    if (prepared.warn) {
+      contextManager.markWarned(prepared.warn);
+      const pct = Math.round(prepared.budget.percent);
+      notice(
+        "warn",
+        prepared.warn === "compact"
+          ? `The conversation is about ${pct}% of the usable context window (estimated). Use /context for details and /compact to free space. Nothing is removed unless you ask.`
+          : `The conversation is about ${pct}% of the usable context window (estimated). Use /context for details.`,
+      );
+    }
+    const history: ChatMessage[] = prepared.messages;
     const useStream = streamingSetting && backend.supportsStreaming;
-    const writer = makeStreamWriter();
+    const writer = new StreamRenderer({ write: (t) => void output.write(t), width: () => getTerminalWidth(output), indent: "    " });
     let headerShown = false;
     const showHeader = (): void => {
       if (headerShown) return;
@@ -164,9 +225,17 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
       const result = await runTurn(backend, history, {
         signal: controller.signal,
         stream: useStream,
+        idleTimeoutMs: settings.network.requestTimeoutSeconds * 1000,
+        retry: { maxAttempts: settings.network.retry.maxAttempts, baseDelayMs: settings.network.retry.baseDelayMs, maxDelayMs: 30_000 },
         onText: (chunk) => {
           showHeader();
-          writer.write(chunk);
+          writer.push(chunk);
+        },
+        onEvent: (event) => {
+          if (event.type !== "stream_retry") return;
+          spinner.stop();
+          notice("warn", `${event.error.message} Retrying in ${Math.max(1, Math.round(event.delayMs / 1000))}s (attempt ${event.attempt} of ${event.maxAttempts}). Press Ctrl+C to cancel.`);
+          spinner.start(`Retrying${sym.ellipsis}`);
         },
       });
       spinner.stop();
@@ -178,18 +247,22 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
         writer.finish();
         session.add("user", text);
         session.add("assistant", result.text);
-        session.recordRequest(result.usage);
+        session.recordRequest(result.usage, contextManager.lastEstimate());
+        contextManager.recordReported(result.usage);
         runtime.markReplySucceeded();
         const finish = result.finishReason === "length" ? style.gold(style.unicode ? " · stopped at the length limit" : " - stopped at the length limit") : "";
         println(`\n  ${style.ok(sym.ok)} ${style.ok("Response complete")} ${style.dim(`${style.unicode ? "·" : "-"} ${formatUsageLine(result.usage, style.unicode)}`)}${finish}\n`);
       } else if (result.status === "cancelled") {
+        contextManager.recordReported(undefined);
         writer.finish();
         notice("warn", `Request cancelled.${writer.wrote ? " The partial response above was not saved." : ""} Nothing from this turn was added to the conversation.`);
       } else {
+        contextManager.recordReported(undefined);
         writer.finish();
         runtime.markReplyFailed(result.error);
         if (writer.wrote) notice("warn", "The response was cut off and is incomplete. The partial text above was not saved.");
         notice("error", formatProviderError(result.error));
+        if (result.error.code === "context-length-exceeded") notice("info", "Use /context to see the budget and /compact to free space. If your model supports more, raise context.windowSize.");
         println(`  ${style.dim("Your message was not added to the conversation. Press the up arrow to edit and resend it.")}\n`);
       }
     } finally {
@@ -212,6 +285,9 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
         outcome = await executeSlashCommand(parsed, slashContext(controller.signal));
       } finally {
         inflight = null;
+        spinner.stop();
+        stepWriter?.finish();
+        stepWriter = null;
       }
       if (outcome.effect === "exit") {
         exitReason = "command";

@@ -7,6 +7,7 @@ import type { ProviderStatus } from "../providers/registry";
 import type { ModelList, TokenUsage } from "../providers/types";
 import type { UsageSummary } from "../chat/session";
 import type { Style } from "./style";
+import { renderPlan, renderProgress, renderTaskList, renderTaskSummary } from "./agent-renderer";
 import { symbolsFor } from "./symbols";
 
 /** Everything here returns strings; nothing writes to the terminal. */
@@ -78,8 +79,8 @@ function renderHistory(env: RenderEnv, messages: readonly Message[]): string {
   return [`${INDENT}${style.bold(`Session history (${messages.length} ${noun})`)}`, ...rows].join("\n");
 }
 
-function kv(style: Style, key: string, value: string): string {
-  return `${BODY_INDENT}${style.dim(key.padEnd(10))}${value}`;
+function kv(style: Style, key: string, value: string, width = 10): string {
+  return `${BODY_INDENT}${style.dim(key.padEnd(width))}${value}`;
 }
 
 function renderStatus(env: RenderEnv, s: StatusInfo): string {
@@ -186,6 +187,72 @@ function renderUsage(env: RenderEnv, usage: UsageSummary, view: ProviderView): s
     lines.push(kv(style, "Session", `${fmt(usage.totals.inputTokens)} in${dot}${fmt(usage.totals.outputTokens)} out${dot}${fmt(usage.totals.totalTokens)} total`));
   }
   if (usage.reportedRequests < usage.requests) lines.push(`${BODY_INDENT}${style.dim("Some requests did not report usage; totals cover only those that did.")}`);
+  if (usage.estimatedInput.requests > 0) {
+    lines.push(kv(style, "Estimated", `${fmt(usage.estimatedInput.total)} prompt tokens over ${usage.estimatedInput.requests} request${usage.estimatedInput.requests === 1 ? "" : "s"}${dot}zg's own estimate, not provider-reported`));
+  }
+  return lines.join("\n");
+}
+
+function bar(style: Style, percent: number, width = 24): string {
+  const filled = Math.max(0, Math.min(width, Math.round((Math.min(percent, 100) / 100) * width)));
+  const [on, off] = style.unicode ? ["█", "░"] : ["#", "-"];
+  const paint = percent >= 100 ? style.fail : percent >= 85 ? style.gold : style.cyan;
+  return `${paint(on.repeat(filled))}${style.dim(off.repeat(width - filled))}`;
+}
+
+const KIND_LABEL = { estimate: "estimated", calibrated: "estimated, adjusted by the provider's earlier reports", reported: "reported by the provider" } as const;
+
+const kv14 = (style: Style, key: string, value: string): string => kv(style, key, value, 14);
+
+function renderContext(env: RenderEnv, b: Extract<OutputBlock, { kind: "context" }>): string {
+  const { style } = env;
+  const dot = style.unicode ? " · " : " | ";
+  const { status, policy, compaction, usage } = b;
+  const budget = status.budget;
+  const lines = [`${INDENT}${style.bold("Context")}  ${style.dim("(sizes are token counts; the next request is estimated, not exact)")}`];
+  lines.push(kv14(style, "Provider", b.view.providerId === null ? style.dim("not configured") : `${b.view.providerName}${b.view.model ? `${dot}${b.view.model}` : ""}`));
+  lines.push(kv14(style, "Window", `${fmt(budget.windowSize)} tokens${dot}${fmt(budget.replyReserve)} reserved for the reply`));
+  lines.push(kv14(style, "In use", `${bar(style, budget.percent)} ${budget.percent.toFixed(budget.percent < 10 ? 1 : 0)}%  about ${fmt(budget.used)} of ${fmt(budget.usable)}`));
+  lines.push(kv14(style, "Basis", style.dim(KIND_LABEL[budget.kind])));
+  const levelText =
+    budget.level === "ok"
+      ? style.ok("within limits")
+      : budget.level === "warn"
+        ? style.gold(`above the ${policy.warnAtPercent}% warning threshold`)
+        : budget.level === "compact"
+          ? style.gold(`above the ${policy.compactAtPercent}% compaction threshold`)
+          : style.fail("over the limit: new messages will not be sent");
+  lines.push(kv14(style, "Status", levelText));
+  lines.push(kv14(style, "Messages", `${status.messages} active${status.archived > 0 ? `${dot}${status.archived} archived by compaction (not sent)` : ""}${b.hasSystemPrompt ? `${dot}system prompt set` : ""}`));
+  if (status.calibrationRatio !== null) lines.push(kv14(style, "Calibration", style.dim(`estimates scaled x${status.calibrationRatio.toFixed(2)} from ${status.calibrationSamples} reported request${status.calibrationSamples === 1 ? "" : "s"}`)));
+  lines.push(
+    kv14(
+      style,
+      "Reported",
+      usage.last?.inputTokens !== undefined ? `last request used ${fmt(usage.last.inputTokens)} input tokens (provider-reported)` : style.dim("no provider-reported usage yet"),
+    ),
+  );
+  if (compaction) {
+    lines.push(kv14(style, "Compaction", `${compaction.compactions}x${dot}${compaction.compactedMessages} messages${dot}${compaction.methods.map((m) => (m === "ai-summary" ? "AI summary" : "excerpts only")).join(" + ")}${dot}note about ${fmt(status.compactionNoteTokens)} tokens`));
+  } else {
+    lines.push(kv14(style, "Compaction", policy.compactionEnabled ? style.dim("not used in this session") : style.dim("turned off (context.compaction.enabled)")));
+  }
+  if (policy.compactionEnabled && status.plan) lines.push(`${BODY_INDENT}${style.dim(`/compact would target ${status.plan.count} older messages (about ${fmt(status.plan.estimatedTokens)} tokens). Nothing is changed until you run it.`)}`);
+  return lines.join("\n");
+}
+
+function renderCompactPlan(env: RenderEnv, b: Extract<OutputBlock, { kind: "compact-plan" }>): string {
+  const { style } = env;
+  const dot = style.unicode ? " · " : " | ";
+  const lines = [`${INDENT}${style.bold("Compaction preview")}  ${style.dim("(nothing has been changed)")}`];
+  lines.push(kv14(style, "Would compact", `${b.plan.count} oldest messages (about ${fmt(b.plan.estimatedTokens)} tokens, estimated)`));
+  lines.push(kv14(style, "Kept as is", `the most recent ${b.plan.keep} messages, including your latest request`));
+  lines.push(kv14(style, "Original text", "moved to the session archive, not deleted; it is just no longer sent"));
+  lines.push("");
+  lines.push(`${BODY_INDENT}${style.gold("/compact ai")}       ask ${b.view.providerId === null ? "the connected provider's model" : `${b.view.providerName}${b.view.model ? ` (${b.view.model})` : ""}`} to summarise them`);
+  lines.push(`${BODY_INDENT}${style.dim(`${dot}sends those ${b.plan.count} messages to the provider; the summary is AI-written and may omit details`)}`);
+  lines.push(`${BODY_INDENT}${style.gold("/compact excerpt")}  keep only your own earlier messages (shortened if long), no AI involved`);
+  lines.push(`${BODY_INDENT}${style.dim(`${dot}not a summary: the assistant's earlier replies are dropped from what is sent`)}`);
   return lines.join("\n");
 }
 
@@ -208,6 +275,18 @@ export function renderBlock(env: RenderEnv, block: OutputBlock): string {
       return renderModels(env, block.providerName, block.current, block.list);
     case "usage":
       return renderUsage(env, block.usage, block.view);
+    case "context":
+      return renderContext(env, block);
+    case "compact-plan":
+      return renderCompactPlan(env, block);
+    case "task-plan":
+      return renderPlan(env, block.task, block.unavailable, block.approvalMode);
+    case "task-status":
+      return renderProgress(env, block.progress);
+    case "tasks":
+      return renderTaskList(env, block.tasks, block.activeId);
+    case "task-summary":
+      return renderTaskSummary(env, block.summary);
     case "version":
       return [
         `${INDENT}${env.style.bold("ZERO GRAVITY")} ${block.version}`,

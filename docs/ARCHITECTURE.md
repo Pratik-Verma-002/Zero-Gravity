@@ -17,6 +17,7 @@
 | `platform/` | `detect.ts` (OS, Android vs Termux, arch, Node, shell, terminal) and `paths.ts` (per-OS config directory) |
 | `config/` | `schema.ts` (Zod), `keys.ts` (get/set with validation), `manager.ts` (load/save/init) |
 | `chat/` | `chat-loop.ts` (readline loop, incremental streaming), `engine.ts` (`runTurn`: completion rules), `runtime.ts` (session provider/model/connection state), `session.ts` (in-memory session + usage), `message.ts`, `slash-commands.ts` (async; commands return data), `output.ts`, `view.ts`, `backends/mock-backend.ts` (tests only, never wired into the CLI) |
+| `agent/` | Phase 5 agent engine: planning, validation, dependency resolution, execution, permission gate, tool gateway (empty), reporting. See [AGENT.md](AGENT.md) |
 | `ui/` | Banner/startup screen, `renderer.ts` (pure data-to-string), `style.ts` (colour palette), `symbols.ts` (Unicode/ASCII), `spinner.ts`, `terminal.ts` (width, TTY, clear) |
 | `utils/` | Safe atomic filesystem writes, error types, secret redaction |
 | `providers/` | Phase 3. `types.ts` (normalized `StreamEvent`, `ProviderError`...), `backend.ts` (`ChatBackend` + `guardStream`), `registry.ts` (descriptors, status, model catalogs), `secret.ts`, `errors.ts`, `endpoint.ts` (URL/identifier validation), `auth.ts` (env credentials), `http.ts` and `sse.ts` (transport), one folder per adapter (`openai`, `anthropic`, `gemini`, `ollama`, `openai-compatible`) |
@@ -36,10 +37,16 @@ Commands return structured `OutputBlock`s; `ui/renderer.ts` turns them into text
 
 - **One interface.** Everything depends on `ChatBackend { chat(messages, options): AsyncIterable<StreamEvent>; validateConnection(); listModels() }`. Provider wire formats never leave `providers/<name>/`.
 - **Completion contract.** `StreamEvent` is `text | usage | error | done`. A turn is complete only on `done` (`chat/engine.ts`); `guardStream` guarantees exactly one terminal event and turns a stream that just ends into `stream-interrupted`. Partial text is display-only and never stored.
-- **Transport.** `fetch` with `redirect: "manual"`, header timeout, `AbortSignal` cancellation, no retries. Streaming bodies are parsed incrementally (`sse.ts`, NDJSON) and cancelled on exit.
+- **Transport.** `fetch` with `redirect: "manual"`, header timeout, `AbortSignal` cancellation; retries are decided one layer up, in the stream engine. Streaming bodies are parsed incrementally (`sse.ts`, NDJSON) and cancelled on exit.
 - **Credentials.** Read from `env` by `auth.ts` into a `Secret`; revealed only when building a request header. The `fetch` and `env` used are injected through `CliContext`, so unit tests never touch the network or real keys.
 - **State.** `ChatRuntime` holds the provider/model selected for the session (never written to config). Config (`schema.ts`, version 2) holds selection and endpoint settings only.
 - **Adding a provider.** Implement `ChatBackend`, add a `ProviderDescriptor` to `registry.ts`, add its id to `BUILTIN_PROVIDER_IDS`, and test it with `tests/helpers/fake-fetch.ts`.
+
+### Streaming and context (Phase 4)
+
+- `cli/src/streaming/`: `stream-event.ts` (unified events, runtime validation, ordering), `stream-engine.ts` (adapts any `ChatBackend`; idle timeout, cancellation, bounded retry), `stream-controller.ts` (per-attempt abort + timer lifecycle), `stream-errors.ts` (retry policy), `stream-parser.ts` (SSE/NDJSON re-exports). `chat/engine.ts` `runTurn` is a thin wrapper that maps the final event to a result.
+- `cli/src/context/`: `context-builder.ts` (payload + sequence validation), `context-manager.ts` (budget, warnings, calibration, compaction orchestration), `context-policy.ts` / `context-window.ts` (thresholds, budget), `token-counter.ts` (heuristic + calibration), `compaction.ts` (planning, `Compactor` interface, AI and excerpt strategies), `context-errors.ts`.
+- `cli/src/ui/stream-renderer.ts`: incremental, resize-aware wrapping. The session (`chat/session.ts`) owns messages, the compaction note and the archive; provider adapters are unchanged.
 
 ### Extension plan
 

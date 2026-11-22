@@ -6,6 +6,7 @@ export const THEMES = ["default", "mono"] as const;
  * They have no effect until a later phase adds tool execution.
  */
 export const APPROVAL_MODES = ["ask", "auto-edit", "read-only"] as const;
+export type ApprovalMode = (typeof APPROVAL_MODES)[number];
 
 /** Settings for the OpenAI-compatible custom endpoint. Holds the NAME of an env var, never a key. */
 export const CustomEndpointSchema = z
@@ -25,6 +26,74 @@ export const CustomEndpointSchema = z
 export type CustomEndpoint = z.infer<typeof CustomEndpointSchema>;
 
 export const CONFIG_VERSION = 2 as const;
+
+const int = (min: number, max: number) => z.number().int().min(min).max(max);
+
+/**
+ * Context-window settings (Phase 4). Sizes are counts of model tokens. The names avoid the word "token"
+ * on purpose: `zg config set` refuses keys that look like credential settings.
+ * Nothing here is tied to one provider: the window is whatever the user says the model supports.
+ */
+export const ContextSettingsSchema = z
+  .object({
+    /** Context window size to budget against, in tokens. */
+    windowSize: int(1_000, 10_000_000).default(128_000),
+    /** Warn when the conversation reaches this percentage of the usable window. */
+    warnAtPercent: int(1, 99).default(75),
+    /** Tokens kept free for the model's reply. */
+    replyReserve: int(0, 1_000_000).default(4_096),
+    compaction: z
+      .object({
+        enabled: z.boolean().default(true),
+        /** Offer compaction when the conversation reaches this percentage of the usable window. */
+        thresholdPercent: int(1, 99).default(85),
+        /** Messages at the end of the conversation that compaction never touches. */
+        keepRecentMessages: int(2, 200).default(6),
+      })
+      .strict()
+      .default({}),
+  })
+  .strict()
+  .superRefine((c, ctx) => {
+    if (c.warnAtPercent >= c.compaction.thresholdPercent) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["warnAtPercent"], message: "must be lower than compaction.thresholdPercent" });
+    }
+    if (c.replyReserve >= c.windowSize) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["replyReserve"], message: "must be smaller than windowSize" });
+    }
+  });
+
+export type ContextSettings = z.infer<typeof ContextSettingsSchema>;
+
+export const NetworkSettingsSchema = z
+  .object({
+    /** A request fails with a timeout if nothing arrives for this long. */
+    requestTimeoutSeconds: int(5, 3_600).default(120),
+    retry: z
+      .object({
+        /** Total attempts including the first. 1 turns retries off. */
+        maxAttempts: int(1, 10).default(3),
+        baseDelayMs: int(100, 60_000).default(1_000),
+      })
+      .strict()
+      .default({}),
+  })
+  .strict();
+
+export const AgentSettingsSchema = z
+  .object({
+    /** Turn the /task commands on or off. */
+    enabled: z.boolean().default(true),
+    /** Plans with more steps than this are rejected. */
+    maxSteps: int(1, 50).default(15),
+    /** How many times the model may be asked to correct an invalid analysis or plan. */
+    maxPlanRepairs: int(0, 5).default(2),
+  })
+  .strict();
+
+export type AgentSettings = z.infer<typeof AgentSettingsSchema>;
+
+export type NetworkSettings = z.infer<typeof NetworkSettingsSchema>;
 
 const preferenceKey = z.string().regex(/^[a-zA-Z][\w-]{0,39}$/, "invalid preference name");
 const preferenceValue = z.union([z.string().max(200), z.number().finite(), z.boolean()]);
@@ -49,6 +118,11 @@ export const ConfigSchema = z
     customEndpoint: CustomEndpointSchema.nullable().default(null),
     theme: z.enum(THEMES).default("default"),
     streaming: z.boolean().default(true),
+    context: ContextSettingsSchema.default({}),
+    network: NetworkSettingsSchema.default({}),
+    agent: AgentSettingsSchema.default({}),
+    /** Optional standing instructions sent with every request as the system message. */
+    systemPrompt: z.string().min(1).max(4_000).nullable().default(null),
     approvalMode: z.enum(APPROVAL_MODES).default("ask"),
     preferences: z
       .record(preferenceKey, preferenceValue)

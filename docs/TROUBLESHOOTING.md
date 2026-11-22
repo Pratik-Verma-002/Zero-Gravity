@@ -12,7 +12,7 @@ Start with `zg doctor` and `zg auth status`. Neither contacts a provider or prin
 
 **Permission denied (403)**: the key is valid but your account cannot use that model or API.
 
-**Rate limit or quota**: wait, check your plan and billing. zg does not retry automatically.
+**Rate limit or quota**: zg retries up to `network.retry.maxAttempts` times (honouring `Retry-After`), then shows the error. Wait, and check your plan and billing.
 
 **Model not found**: `zg models <provider> --live` or `/models`, then `zg provider use <provider> --model <id>` or `/model <id>`. The bundled lists are static and unverified.
 
@@ -35,3 +35,33 @@ Start with `zg doctor` and `zg auth status`. Neither contacts a provider or prin
 **Garbled symbols**: `ZG_ASCII=1 zg`. **No colour**: `NO_COLOR` is honoured; `FORCE_COLOR=1` forces it.
 
 **Config problems**: `zg config path`, fix the file, or `zg init --force` to reset. A broken file is never overwritten automatically.
+
+**"No data was received from the provider for Ns"**: nothing arrived within `network.requestTimeoutSeconds`. Slow or local models (Ollama loading a model) may need more: `zg config set network.requestTimeoutSeconds 300`.
+
+**"Retrying in Ns (attempt x of y)"**: a temporary failure (rate limit, overloaded service, network). Ctrl+C cancels. Turn retries off with `zg config set network.retry.maxAttempts 1`.
+
+**"The response was cut off and is incomplete"**: the connection dropped mid-reply. The partial text is not saved; resend your message (up arrow). zg does not retry once text has appeared, to avoid duplicated output.
+
+**"This request is estimated at about N tokens, more than ... available. It was not sent."**: your conversation exceeds `context.windowSize` minus `context.replyReserve`. Use `/context`, then `/compact` (preview, then `/compact ai` or `/compact excerpt`), `/clear`, or raise `context.windowSize` if your model has a larger window. The estimate is approximate; see [CONTEXT.md](CONTEXT.md).
+
+**Warning "about N% of the usable context window"**: informational. Nothing is removed unless you run `/compact`.
+
+**`/compact ai` fails**: nothing was changed. Check `/connect`; or use `/compact excerpt`, which needs no AI.
+
+**Output wraps oddly after resizing the window**: wrapping follows the current width from the next word on; text already printed is not reflowed.
+
+**Colours or symbols look wrong**: set `zg config set theme mono`; ASCII symbols are used automatically when Unicode is unavailable.
+
+## Agent tasks (Phase 5)
+
+**"No AI provider is connected ... Nothing was simulated"**: `/task new` needs a configured provider. Use `/provider`.
+
+**A step shows "blocked: needs modify-files, which is not available in this version"**: expected. zg has no file or command tools yet, so those steps cannot run. Reasoning steps do run.
+
+**"No valid plan"**: the model returned plans that failed validation, even after correction. Rephrase the request, raise `agent.maxPlanRepairs`, or try another model.
+
+**"Task T1 is still failed" when starting a new task**: finish or cancel the old one first (`/task cancel`).
+
+**"Retry needs confirmation"**: use `/task retry confirm`.
+
+**Typed commands seem to wait during a step**: commands run one at a time. Press Ctrl+C to pause the running step.

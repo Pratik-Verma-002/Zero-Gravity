@@ -1,3 +1,6 @@
+import { AgentController } from "../src/agent/agent-controller";
+import { ContextManager } from "../src/context/context-manager";
+import { policyFromSettings } from "../src/context/context-policy";
 import { describe, expect, it } from "vitest";
 import { MockBackend } from "../src/chat/backends/mock-backend";
 import { ChatRuntime } from "../src/chat/runtime";
@@ -23,10 +26,13 @@ function runtimeWith(backend: MockBackend | null = new MockBackend(), env: Recor
 
 function ctx(over: Partial<SlashContext> = {}): SlashContext {
   return {
-    session: new ChatSession({ id: "abcdef12-0000", now: () => new Date(2026, 10, 9, 13, 0, 0) }),
     chat: runtimeWith(null),
     signal: new AbortController().signal,
     streaming: true,
+    ...(() => {
+      const session = new ChatSession({ id: "abcdef12-0000", now: () => new Date(2026, 10, 9, 13, 0, 0) });
+      return { session, context: new ContextManager(session, () => policyFromSettings(defaultConfig().context)), agent: new AgentController({ backend: () => null, config: () => defaultConfig() }), settings: { context: defaultConfig().context, network: defaultConfig().network, approvalMode: defaultConfig().approvalMode, agent: defaultConfig().agent }, systemPrompt: null };
+    })(),
     version: "1.2.3",
     terminal: { interactive: false, colorLevel: 0, unicode: true, columns: 80 },
     runtime: { node: "v22.0.0", platform: "TestOS" },

@@ -1,6 +1,17 @@
 import { randomUUID } from "node:crypto";
 import type { TokenUsage } from "../providers/types";
+import type { CompactionMethod } from "../context/compaction";
 import type { Message, MessageRole } from "./message";
+
+/** What replaced older messages after /compact. The removed messages stay in `archive`. */
+export interface CompactionState {
+  /** Labelled text sent as part of the system message in place of the compacted messages. */
+  note: string;
+  methods: readonly CompactionMethod[];
+  compactions: number;
+  compactedMessages: number;
+  lastAt: Date;
+}
 
 export interface SessionOptions {
   /** Injectable clock for deterministic tests. */
@@ -22,6 +33,8 @@ export interface UsageSummary {
   reportedRequests: number;
   last: TokenUsage | null;
   totals: { inputTokens: number; outputTokens: number; totalTokens: number };
+  /** zg's own pre-request ESTIMATE of prompt size. Never mixed into the provider-reported numbers above. */
+  estimatedInput: { requests: number; last: number | null; total: number };
 }
 
 /**
@@ -38,6 +51,9 @@ export class ChatSession {
   #reported = 0;
   #last: TokenUsage | null = null;
   #totals = { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
+  #estimated = { requests: 0, last: null as number | null, total: 0 };
+  #archive: Message[] = [];
+  #compaction: CompactionState | null = null;
 
   constructor(options: SessionOptions = {}) {
     this.#now = options.now ?? (() => new Date());
@@ -68,16 +84,54 @@ export class ChatSession {
     return message;
   }
 
-  /** Remove all messages. The session id and creation time are kept. Returns how many were removed. */
+  /** Messages removed from the active conversation by compaction. Kept so nothing is silently lost. */
+  get archive(): readonly Message[] {
+    return [...this.#archive];
+  }
+
+  get compaction(): CompactionState | null {
+    return this.#compaction ? { ...this.#compaction, methods: [...this.#compaction.methods] } : null;
+  }
+
+  /**
+   * Replace the oldest `count` messages with a compaction note. The removed messages move to the
+   * archive (they stop being sent, but are not deleted). `count` must be a whole number of turns.
+   */
+  applyCompaction(count: number, result: { method: CompactionMethod; note: string }): void {
+    if (!Number.isInteger(count) || count < 2 || count % 2 !== 0 || count > this.#messages.length - 2) {
+      throw new Error("invalid compaction range");
+    }
+    this.#archive.push(...this.#messages.splice(0, count));
+    const prev = this.#compaction;
+    this.#compaction = {
+      note: result.note,
+      methods: prev?.methods.includes(result.method) ? prev.methods : [...(prev?.methods ?? []), result.method],
+      compactions: (prev?.compactions ?? 0) + 1,
+      compactedMessages: (prev?.compactedMessages ?? 0) + count,
+      lastAt: this.#now(),
+    };
+  }
+
+  /** Remove all messages, the compaction note and the archive. The id and creation time are kept. Returns how many active messages were removed. */
   clear(): number {
     const removed = this.#messages.length;
     this.#messages = [];
+    this.#archive = [];
+    this.#compaction = null;
     return removed;
   }
 
-  /** Record a completed request. `usage` is exactly what the provider reported (or undefined). */
-  recordRequest(usage?: TokenUsage): void {
+  /**
+   * Record a completed request. `usage` is exactly what the provider reported (or undefined);
+   * `estimatedInput` is zg's own estimate of the prompt and is stored separately.
+   */
+  recordRequest(usage?: TokenUsage, estimatedInput?: number): void {
     this.#requests += 1;
+    if (estimatedInput !== undefined) {
+      this.#estimated.requests += 1;
+      this.#estimated.last = estimatedInput;
+      this.#estimated.total += estimatedInput;
+    }
     if (!usage) return;
     this.#reported += 1;
     this.#last = { ...usage };
@@ -89,7 +143,7 @@ export class ChatSession {
   }
 
   usageSummary(): UsageSummary {
-    return { requests: this.#requests, reportedRequests: this.#reported, last: this.#last ? { ...this.#last } : null, totals: { ...this.#totals } };
+    return { requests: this.#requests, reportedRequests: this.#reported, last: this.#last ? { ...this.#last } : null, totals: { ...this.#totals }, estimatedInput: { ...this.#estimated } };
   }
 
   counts(): MessageCounts {

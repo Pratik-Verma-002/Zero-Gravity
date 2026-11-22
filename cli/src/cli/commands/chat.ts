@@ -31,7 +31,7 @@ export async function launchChat(ctx: CliContext): Promise<void> {
     notices.push(`Configuration problem: ${reason}. Using defaults. Run \`zg doctor\` for details.`);
   }
 
-  const chat = new ChatRuntime({ config, env: ctx.env, fetch: ctx.fetch });
+  const chat = new ChatRuntime({ config, env: ctx.env, fetch: ctx.fetch, timeoutMs: config.network.requestTimeoutSeconds * 1000 });
   if (config.defaultProvider !== null) {
     try {
       chat.select(config.defaultProvider, config.defaultModel);
@@ -50,6 +50,7 @@ export async function launchChat(ctx: CliContext): Promise<void> {
     style: createStyle(ctx.platform.terminal, config.theme),
     chat,
     streaming: config.streaming,
+    config,
     session: new ChatSession(),
     version: VERSION,
     terminal: ctx.platform.terminal,

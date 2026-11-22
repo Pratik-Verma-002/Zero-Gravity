@@ -1,7 +1,13 @@
 import type { ModelList } from "../providers/types";
 import type { ProviderStatus } from "../providers/registry";
+import type { CompactionPlan } from "../context/compaction";
+import type { ContextStatus } from "../context/context-manager";
+import type { ContextPolicy } from "../context/context-policy";
+import type { ProgressModel } from "../agent/reporting/progress-reporter";
+import type { TaskSummary } from "../agent/reporting/task-summary";
+import type { TaskView } from "../agent/agent-state";
 import type { Message } from "./message";
-import type { MessageCounts, UsageSummary } from "./session";
+import type { CompactionState, MessageCounts, UsageSummary } from "./session";
 import type { ProviderView } from "./view";
 
 /**
@@ -42,4 +48,10 @@ export type OutputBlock =
   | { kind: "provider"; view: ProviderView; providers: readonly ProviderStatus[] }
   | { kind: "models"; providerName: string; current: string | null; list: ModelList }
   | { kind: "usage"; usage: UsageSummary; view: ProviderView }
+  | { kind: "context"; status: ContextStatus; policy: ContextPolicy; compaction: CompactionState | null; usage: UsageSummary; view: ProviderView; hasSystemPrompt: boolean }
+  | { kind: "compact-plan"; plan: CompactionPlan; policy: ContextPolicy; view: ProviderView; compaction: CompactionState | null }
+  | { kind: "task-plan"; task: TaskView; unavailable: readonly string[]; approvalMode: string }
+  | { kind: "task-status"; progress: ProgressModel; task: TaskView }
+  | { kind: "tasks"; tasks: readonly TaskView[]; activeId: string | null }
+  | { kind: "task-summary"; summary: TaskSummary }
   | { kind: "version"; version: string; node: string; platform: string };

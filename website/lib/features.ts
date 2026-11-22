@@ -63,7 +63,13 @@ export const features: Feature[] = [
   {
     slug: "streaming-responses",
     title: "Streaming AI responses",
-    description: "Replies appear as they are generated. A response counts as complete only when the provider signals completion; Ctrl+C cancels without leaving the app, and partial replies are never saved.",
+    description: "Replies appear as they are generated through one unified event engine. A response counts as complete only when the provider signals completion; Ctrl+C cancels without leaving the app, partial replies are never saved, and idle timeouts and bounded retry of transient failures (only before any text is shown) are built in. Tested with scripted fake transports; not yet verified against the live services.",
+    status: "implemented",
+  },
+  {
+    slug: "context-management",
+    title: "Context budgeting and compaction",
+    description: "A configurable context window with a reserved reply budget. Token counts before a request are labelled estimates, kept separate from provider-reported usage; oversized requests are refused, not sent. Compaction is manual (/compact ai or /compact excerpt) and originals are archived, never silently dropped.",
     status: "implemented",
   },
   {
@@ -72,8 +78,14 @@ export const features: Feature[] = [
     description: "Keys are read from environment variables only. They are never printed, logged, stored in the config or sent to any host other than the provider's own endpoint.",
     status: "implemented",
   },
+  {
+    slug: "task-planning",
+    title: "Task planning agent",
+    description: "/task new analyses a request with your configured provider and proposes a validated plan (dependencies, risks, completion criteria). Nothing runs until you approve; reasoning steps run through the provider, with pause, cancel and retry. File and command steps are blocked for now because those tools do not exist yet.",
+    status: "implemented",
+  },
   // Planned: nothing below exists yet.
-  { slug: "coding-agent", title: "AI coding agent", description: "An agent that can read your project and propose changes.", status: "planned" },
+  { slug: "coding-agent", title: "AI coding agent with tools", description: "The planning agent connected to real file and command tools.", status: "planned" },
   { slug: "file-editing", title: "File editing", description: "Reviewable, approval-gated edits to files in your project.", status: "planned" },
   { slug: "terminal-execution", title: "Terminal execution", description: "Running commands only with explicit approval.", status: "planned" },
   { slug: "mcp", title: "MCP integration", description: "Connect external tools through the Model Context Protocol.", status: "planned" },

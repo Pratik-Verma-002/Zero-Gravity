@@ -3,6 +3,7 @@ import { MockBackend } from "../../src/chat/backends/mock-backend";
 import type { ChatBackend } from "../../src/providers/backend";
 import { ChatRuntime } from "../../src/chat/runtime";
 import { defaultConfig, type Config } from "../../src/config/schema";
+import type { ToolGateway } from "../../src/agent/execution/tool-gateway";
 import type { FetchLike } from "../../src/providers/types";
 import { runChat, type ChatExitReason } from "../../src/chat/chat-loop";
 import { ChatSession } from "../../src/chat/session";
@@ -47,6 +48,7 @@ export interface HarnessOptions {
   colorLevel?: 0 | 1 | 2 | 3;
   now?: () => Date;
   notices?: string[];
+  gateway?: ToolGateway;
 }
 
 /** Starts the real chat loop on in-memory streams. Fully deterministic: no TTY, no network, no API keys. */
@@ -82,11 +84,13 @@ export function startChat(options: HarnessOptions = {}): Harness {
     style: createStyle(terminal),
     chat,
     streaming: options.streaming ?? true,
+    config: { ...defaultConfig(), ...options.config },
     session,
     version: "9.9.9",
     terminal,
     runtime: { node: "v22.0.0", platform: "TestOS (x64)" },
     notices: options.notices ?? [],
+    ...(options.gateway ? { gateway: options.gateway } : {}),
     now: options.now ?? (() => new Date(2026, 10, 9, 13, 5, 30)),
   });
   return { input, session, backend, chat, text: () => plain(collected), raw: () => collected, done };

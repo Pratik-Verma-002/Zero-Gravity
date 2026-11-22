@@ -81,9 +81,11 @@ Replies are written to the terminal as they arrive. A response is **complete onl
 - Hidden reasoning (Anthropic thinking blocks, Gemini thought parts) is never displayed.
 - Token usage is shown exactly as the provider reports it. If it is not reported, zg says "token usage not reported".
 
+Phase 4 adds a unified event layer, idle timeouts, bounded retry and a word-wrapping renderer on top of this; see [STREAMING.md](STREAMING.md) for the per-provider compatibility table.
+
 ## Conversation history
 
-Each request sends the full ordered history with roles. Nothing is trimmed silently: if the conversation is too long for the model, you get a clear context-window error and the history is untouched (`/clear` starts over). Slash commands are never sent to a provider and are not part of the history. There is no persistent memory.
+Each request sends the full ordered history with roles. Nothing is trimmed silently: zg estimates the request size first and refuses to send one that exceeds your configured window; `/context` shows the budget and `/compact` frees space only when you ask (see [CONTEXT.md](CONTEXT.md)). If the provider itself rejects a request as too long you get a clear error and the history is untouched (`/clear` starts over). Slash commands are never sent to a provider and are not part of the history. There is no persistent memory.
 
 ## Ollama
 
@@ -138,7 +140,7 @@ All provider failures are normalized to one shape with a plain-language message 
 | Ollama down | How to start or install it |
 | Redirect | "Redirects are not followed so your API key is never sent to another host" |
 
-Chat requests are **never retried automatically** (they are not idempotent). Provider text included in errors is redacted of key-shaped strings and of the exact key value, and truncated.
+Transient failures (rate limit, temporary service error, network failure, idle timeout) are **retried automatically, a bounded number of times, and only before any text was shown** (see [STREAMING.md](STREAMING.md#timeouts-and-retry-implemented); `network.retry.maxAttempts 1` turns it off). Phase 3 never retried; this changed in Phase 4. Tool actions are never retried. Provider text included in errors is redacted of key-shaped strings and of the exact key value, and truncated.
 
 ## Security summary
 
@@ -153,7 +155,8 @@ Chat requests are **never retried automatically** (they are not idempotent). Pro
 | --- | --- |
 | Request shape, streaming, completion rules, errors, cancellation for all five adapters | **Tested** with fake `fetch` responses (automated) |
 | Real HTTP behaviour (incremental streaming, redirect refusal, abort closing the socket, refused connections, timeouts) | **Tested** against a loopback fake server on Ubuntu x64 (automated) |
-| Full chat in a real pseudo-terminal, streaming and Ctrl+C | **Run manually** against a local fake OpenAI-compatible server on Ubuntu x64 |
+| Full chat in a real pseudo-terminal, streaming, Ctrl+C, retry notice, `/context`, `/compact` | **Run manually** against a local fake OpenAI-compatible server on Ubuntu x64 |
+| All five adapters through the Phase 4 stream engine (stream, split bytes, interruption, cancel, 429 retry, 401, idle timeout, key redaction) | **Tested** with scripted fake transports (automated) |
 | OpenAI, Anthropic, Gemini live APIs | **Not tested** (implemented from documented wire formats) |
 | Real Ollama server | **Not tested** (the wire format is exercised only against a fake) |
 | Any real OpenAI-compatible server (LM Studio, vLLM, OpenRouter...) | **Not tested** |

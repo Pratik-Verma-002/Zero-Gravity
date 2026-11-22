@@ -8,6 +8,19 @@ export const SETTABLE_KEYS = [
   "defaultModel",
   "theme",
   "streaming",
+  "systemPrompt",
+  "context.windowSize",
+  "context.warnAtPercent",
+  "context.replyReserve",
+  "context.compaction.enabled",
+  "context.compaction.thresholdPercent",
+  "context.compaction.keepRecentMessages",
+  "network.requestTimeoutSeconds",
+  "network.retry.maxAttempts",
+  "network.retry.baseDelayMs",
+  "agent.enabled",
+  "agent.maxSteps",
+  "agent.maxPlanRepairs",
   "approvalMode",
   "ollamaEndpoint",
   "customEndpoint.url",
@@ -45,8 +58,47 @@ function validate(candidate: unknown): Config {
   return result.data;
 }
 
+type NestedKind = "int" | "boolean";
+const NESTED_KEYS: Readonly<Record<string, NestedKind>> = {
+  "context.windowSize": "int",
+  "context.warnAtPercent": "int",
+  "context.replyReserve": "int",
+  "context.compaction.enabled": "boolean",
+  "context.compaction.thresholdPercent": "int",
+  "context.compaction.keepRecentMessages": "int",
+  "network.requestTimeoutSeconds": "int",
+  "network.retry.maxAttempts": "int",
+  "network.retry.baseDelayMs": "int",
+  "agent.enabled": "boolean",
+  "agent.maxSteps": "int",
+  "agent.maxPlanRepairs": "int",
+};
+
+function parseInteger(raw: string): number {
+  const t = raw.trim().replace(/[_,]/g, "");
+  if (!/^\d+$/.test(t)) throw new ZgError(`expected a whole number, got "${raw}"`);
+  return Number(t);
+}
+
+/** Return a copy of `config` with the dotted path set to `value` (no validation; callers validate). */
+function withPath(config: Config, path: readonly string[], value: unknown): unknown {
+  const root = { ...config } as Record<string, unknown>;
+  let node = root;
+  for (const part of path.slice(0, -1)) {
+    node[part] = { ...((node[part] as Record<string, unknown> | undefined) ?? {}) };
+    node = node[part] as Record<string, unknown>;
+  }
+  node[path[path.length - 1] as string] = value;
+  return root;
+}
+
 /** Read a single key from a config. Throws ZgError for unknown keys. */
 export function getConfigValue(config: Config, key: string): unknown {
+  if (key in NESTED_KEYS) {
+    let node: unknown = config;
+    for (const part of key.split(".")) node = (node as Record<string, unknown> | undefined)?.[part];
+    return node ?? null;
+  }
   if (key.startsWith("preferences.")) {
     return config.preferences[key.slice("preferences.".length)] ?? null;
   }
@@ -86,7 +138,17 @@ export function setConfigValue(config: Config, key: string, raw: string): Config
 
   if (key.startsWith("customEndpoint.")) return setCustomEndpointField(config, key.slice("customEndpoint.".length), raw);
 
+  const kind = NESTED_KEYS[key];
+  if (kind) {
+    const value = kind === "boolean" ? parseBoolean(raw) : parseInteger(raw);
+    return validate(withPath(config, key.split("."), value));
+  }
+
   switch (key) {
+    case "systemPrompt": {
+      if (NULLISH.has(raw.toLowerCase())) return validate({ ...config, systemPrompt: null });
+      return validate({ ...config, systemPrompt: raw });
+    }
     case "ollamaEndpoint": {
       if (NULLISH.has(raw.toLowerCase())) return validate({ ...config, ollamaEndpoint: null });
       const v = validateEndpoint(raw, { allowInsecureHttp: false });

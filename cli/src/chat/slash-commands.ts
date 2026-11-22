@@ -1,3 +1,10 @@
+import { AiSummaryCompactor, ExcerptCompactor, planCompaction } from "../context/compaction";
+import { ContextError } from "../context/context-errors";
+import type { ContextManager } from "../context/context-manager";
+import { policyFromSettings } from "../context/context-policy";
+import type { AgentController } from "../agent/agent-controller";
+import type { AgentSettings, ApprovalMode, ContextSettings, NetworkSettings } from "../config/schema";
+import { agentCommands } from "./agent-commands";
 import { validateModelId } from "../providers/endpoint";
 import { ProviderFailure } from "../providers/errors";
 import { UnknownProviderError } from "../providers/registry";
@@ -20,6 +27,11 @@ export interface SlashContext {
   signal: AbortSignal;
   /** The `streaming` setting for this session. */
   streaming: boolean;
+  context: ContextManager;
+  agent: AgentController;
+  settings: { context: ContextSettings; network: NetworkSettings; approvalMode: ApprovalMode; agent: AgentSettings };
+  /** Standing instructions from config, if any. */
+  systemPrompt: string | null;
   version: string;
   terminal: TerminalSummary;
   runtime: { node: string; platform: string };
@@ -59,6 +71,7 @@ export function formatProviderError(error: ProviderError): string {
 }
 
 function describeFailure(err: unknown): string {
+  if (err instanceof ContextError) return err.hint ? `${err.message} ${err.hint}` : err.message;
   if (err instanceof ProviderFailure) return formatProviderError(err.error);
   if (err instanceof UnknownProviderError) return err.message;
   return err instanceof Error ? err.message : "unexpected error";
@@ -82,9 +95,11 @@ export const defaultCommands: readonly SlashCommand[] = [
   },
   {
     name: "clear",
-    summary: "Clear the screen and reset this conversation",
+    summary: "Clear the screen and reset this conversation (and its tasks)",
     run: (_args, ctx) => {
       const removed = ctx.session.clear();
+      ctx.context.resetWarnings();
+      ctx.agent.reset();
       return {
         effect: "clear-screen",
         blocks: [
@@ -100,8 +115,15 @@ export const defaultCommands: readonly SlashCommand[] = [
   },
   {
     name: "history",
-    summary: "Show this session's messages",
-    run: (_args, ctx) => ({ blocks: [{ kind: "history", messages: ctx.session.messages }] }),
+    summary: "Show this session's messages (/history archive: messages removed by /compact)",
+    run: (args, ctx) => {
+      if (args.trim().toLowerCase() === "archive") {
+        const archived = ctx.session.archive;
+        if (archived.length === 0) return { blocks: [notice("info", "Nothing has been archived. /compact moves older messages here; they are not sent to the provider.")] };
+        return { blocks: [notice("info", `Messages removed from the active conversation by /compact (${archived.length}). They are not sent to the provider.`), { kind: "history", messages: archived }] };
+      }
+      return { blocks: [{ kind: "history", messages: ctx.session.messages }] };
+    },
   },
   {
     name: "status",
@@ -223,8 +245,55 @@ export const defaultCommands: readonly SlashCommand[] = [
     },
   },
   {
+    name: "context",
+    summary: "Show context size, limits and compaction status",
+    run: (_args, ctx) => {
+      const view = ctx.chat.view;
+      const status = ctx.context.status(view.providerId ?? "none", view.model, ctx.systemPrompt);
+      return {
+        blocks: [{ kind: "context", status, policy: policyFromSettings(ctx.settings.context), compaction: ctx.session.compaction, usage: ctx.session.usageSummary(), view, hasSystemPrompt: ctx.systemPrompt !== null }],
+      };
+    },
+  },
+  {
+    name: "compact",
+    summary: "Free context space: /compact (preview), /compact ai, /compact excerpt",
+    run: async (args, ctx) => {
+      const policy = policyFromSettings(ctx.settings.context);
+      const mode = args.trim().toLowerCase();
+      if (!policy.compactionEnabled) return { blocks: [notice("warn", "Compaction is turned off. Turn it on with: zg config set context.compaction.enabled true")] };
+      if (mode === "") {
+        const plan = planCompaction(ctx.session.messages, policy.keepRecentMessages);
+        if (!plan) return { blocks: [notice("info", `Nothing to compact yet: the most recent ${policy.keepRecentMessages} messages are always kept, and there are not enough older ones.`)] };
+        return { blocks: [{ kind: "compact-plan", plan, policy, view: ctx.chat.view, compaction: ctx.session.compaction }] };
+      }
+      if (mode !== "ai" && mode !== "excerpt") return { blocks: [notice("warn", "Usage: /compact (preview), /compact ai, or /compact excerpt.")] };
+      try {
+        let compactor;
+        if (mode === "ai") {
+          const backend = ctx.chat.backend;
+          if (backend === null) return { blocks: [notice("warn", "No provider is connected, so there is no AI model to write a summary. Nothing was changed. Use /provider first, or /compact excerpt (no AI needed).")] };
+          compactor = new AiSummaryCompactor(backend, ctx.settings.network.requestTimeoutSeconds * 1000);
+        } else {
+          compactor = new ExcerptCompactor();
+        }
+        const done = await ctx.context.compact(compactor, ctx.signal);
+        const how = done.method === "ai-summary" ? "Summarised by the AI model (the summary may omit or distort details)" : "Kept your own earlier messages as excerpts (not a summary; assistant replies are no longer sent)";
+        return {
+          blocks: [
+            notice("info", `Compacted ${done.compacted} older messages. ${how}. The most recent ${done.kept} messages are unchanged, and the originals are kept in this session's archive (see /history archive).`),
+          ],
+        };
+      } catch (err) {
+        if (ctx.signal.aborted) return { blocks: [notice("warn", "Compaction cancelled. Nothing was changed.")] };
+        return { blocks: [notice(err instanceof ContextError && err.code === "nothing-to-compact" ? "info" : "error", describeFailure(err))] };
+      }
+    },
+  },
+  ...agentCommands,
+  {
     name: "usage",
-    summary: "Show token usage reported by the provider",
+    summary: "Show token usage (provider-reported, and zg's estimates separately)",
     run: (_args, ctx) => ({ blocks: [{ kind: "usage", usage: ctx.session.usageSummary(), view: ctx.chat.view }] }),
   },
   {

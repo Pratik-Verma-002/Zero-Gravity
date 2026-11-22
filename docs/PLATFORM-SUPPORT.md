@@ -37,3 +37,30 @@ The chat avoids full-screen/alternate-screen modes and raw escape strings (it us
 ## AI providers (Phase 3)
 
 Provider code uses only Node's built-in `fetch`, so there are no platform-specific parts. All five adapters are tested with fake responses and a loopback test server on Ubuntu x64 only. **No live provider (OpenAI, Anthropic, Gemini, a real Ollama server, or a third-party compatible server) has been tested on any platform.** Setting environment variables on Termux, Windows PowerShell, Windows CMD and macOS is documented in [PROVIDERS.md](PROVIDERS.md) but has not been run on those systems.
+
+## Streaming and context (Phase 4)
+
+All Phase 4 code uses only Node built-ins (`fetch`, streams, `AbortController`, `readline`), pure-JavaScript dependencies and no process spawning, native modules or full-screen terminal modes; `tests/portability.test.ts` checks this statically. That is a **code check, not a test on those systems**.
+
+| Platform | Phase 4 status |
+| --- | --- |
+| Ubuntu / Linux x64 | Automated tests and manual pseudo-terminal runs (streaming, Ctrl+C, Ctrl+D, retry, `/context`, `/compact`, 50- and 80-column output) |
+| Android Termux, Debian, Windows PowerShell, Windows CMD, macOS Intel, macOS Apple Silicon | **Not tested** |
+
+### Termux usage
+
+```bash
+pkg install nodejs-lts
+export OPENAI_API_KEY="..."        # or ANTHROPIC_API_KEY / GEMINI_API_KEY; add to ~/.bashrc to keep it
+zg provider use openai
+zg                                  # chat
+```
+
+- Narrow screens are fine: wrapping follows the terminal width. If symbols look broken, `zg config set theme mono`.
+- Use the on-screen keyboard's Ctrl key for Ctrl+C (cancel) and Ctrl+D (exit).
+- For a model on the same phone or LAN, `zg provider use ollama --endpoint http://127.0.0.1:11434`. Allow more time for slow devices: `zg config set network.requestTimeoutSeconds 300`.
+- Android may suspend Termux in the background, which drops the connection; zg reports an interrupted reply and does not save it. Acquire the Termux wakelock for long replies.
+
+## Agent tasks (Phase 5)
+
+The agent code uses only Node built-ins and the existing dependencies, spawns no processes and uses no native modules or full-screen modes; `tests/portability.test.ts` checks this statically. Task output is plain wrapped text with an ASCII fallback. Tested on Linux only (offline, mock providers and a fake local server through a pseudo-terminal). **Not run on Termux, Windows or macOS.**

@@ -153,7 +153,7 @@ describe("chat loop, piped input (non-TTY)", () => {
 
   it("recovers from a provider error and keeps chatting", async () => {
     const failing = new MockBackend({ failWith: providerError("mock", "service-unavailable") });
-    const h = startChat({ backend: failing });
+    const h = startChat({ backend: failing, config: { network: { requestTimeoutSeconds: 120, retry: { maxAttempts: 1, baseDelayMs: 100 } } } });
     h.input.write("one\ntwo\n");
     h.input.end();
     expect(await h.done).toBe("eof");
@@ -356,10 +356,10 @@ describe("chat loop, interactive key handling [SIMULATED terminal]", () => {
   });
 
   it("Ctrl+C mid-stream cancels, keeps the partial text out of history, and the app keeps running", async () => {
-    const backend = new MockBackend({ replies: ["abcdefghijkl"], chunkSize: 3, stallAfterChunks: 2 });
+    const backend = new MockBackend({ replies: ["abc def ghi jkl"], chunkSize: 4, stallAfterChunks: 2 });
     const h = startChat({ interactive: true, backend });
     h.input.write("go\r");
-    await waitFor(() => h.text().includes("abcdef"), "first chunks");
+    await waitFor(() => h.text().includes("abc def"), "first chunks");
     h.input.write("\x03");
     await waitFor(() => h.text().includes("Request cancelled."), "cancel notice");
     expect(h.text()).toContain("partial response above was not saved");
@@ -370,7 +370,7 @@ describe("chat loop, interactive key handling [SIMULATED terminal]", () => {
   });
 
   it("Ctrl+D while a response is streaming abandons it, saves nothing, and releases stdin so the process can exit", async () => {
-    const backend = new MockBackend({ replies: ["abcdefghijkl"], chunkSize: 3, stallAfterChunks: 1 });
+    const backend = new MockBackend({ replies: ["abc def ghi jkl"], chunkSize: 4, stallAfterChunks: 1 });
     const h = startChat({ interactive: true, backend });
     h.input.write("go\r");
     await waitFor(() => h.text().includes("abc"), "first chunk");
