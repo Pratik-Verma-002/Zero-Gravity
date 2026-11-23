@@ -21,6 +21,7 @@ export type AgentEvent =
   | (Base & { type: "step_started"; stepId: string; attempt: number })
   | (Base & { type: "step_progress"; stepId: string; text: string })
   | (Base & { type: "step_approval_requested"; stepId: string; capabilities: readonly string[] })
+  | (Base & { type: "step_review_requested"; stepId: string; preview: string; needsConfirm: boolean })
   | (Base & { type: "step_completed"; stepId: string; result: StepResult })
   | (Base & { type: "step_failed"; stepId: string; error: SafeError })
   | (Base & { type: "step_blocked"; stepId: string; reason: string; blockedBy: readonly string[] })

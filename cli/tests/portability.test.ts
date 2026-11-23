@@ -36,6 +36,15 @@ describe("portability (static checks)", () => {
       expect(`${s.file}: ${/node:fs|from "fs"|node:child_process|node:vm|node:worker_threads|\beval\(|new Function\(|process\.env/.test(s.text)}`).toBe(`${s.file}: false`);
     }
   });
+  it("Phase 6 filesystem code spawns nothing, evals nothing, hardcodes no platform paths and is the only agent-adjacent code touching node:fs", () => {
+    const fsCode = sources.filter((s) => s.file.startsWith("src/filesystem/") || s.file === "src/ui/fs-renderer.ts" || s.file === "src/chat/fs-commands.ts");
+    expect(fsCode.length).toBeGreaterThanOrEqual(18);
+    for (const s of fsCode) {
+      expect(`${s.file}: ${/process\.platform|["']\/(usr|data|etc|tmp|home)\/|C:\\\\|node:child_process|node:vm|node:worker_threads|\beval\(|new Function\(|process\.env|await import\(/.test(s.text)}`).toBe(`${s.file}: false`);
+    }
+    // file contents are never executed or required
+    for (const s of fsCode) expect(`${s.file}: ${/createRequire|(?<![.\w])require\(["'`]/.test(s.text)}`).toBe(`${s.file}: false`);
+  });
   it("network access uses only built-in fetch (no http client libraries) and the shipped code never imports test helpers", () => {
     for (const s of sources) {
       expect(`${s.file}: ${/from "(axios|node-fetch|undici|got|ws)"/.test(s.text)}`).toBe(`${s.file}: false`);

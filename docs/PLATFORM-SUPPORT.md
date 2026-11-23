@@ -61,6 +61,10 @@ zg                                  # chat
 - For a model on the same phone or LAN, `zg provider use ollama --endpoint http://127.0.0.1:11434`. Allow more time for slow devices: `zg config set network.requestTimeoutSeconds 300`.
 - Android may suspend Termux in the background, which drops the connection; zg reports an interrupted reply and does not save it. Acquire the Termux wakelock for long replies.
 
+## File system (Phase 6)
+
+File code uses only `node:fs`, `node:path`, `node:crypto`; no child processes or native modules (`tests/portability.test.ts`). Atomic writes use a temp file and rename in the same folder. Mode/permission preservation is best-effort on Windows. Backups live in the zg data directory. Tested on Linux only (temp directories, pseudo-terminal). **Not run on Termux, Windows or macOS.** See [FILESYSTEM.md](FILESYSTEM.md#termux--android).
+
 ## Agent tasks (Phase 5)
 
 The agent code uses only Node built-ins and the existing dependencies, spawns no processes and uses no native modules or full-screen modes; `tests/portability.test.ts` checks this statically. Task output is plain wrapped text with an ASCII fallback. Tested on Linux only (offline, mock providers and a fake local server through a pseudo-terminal). **Not run on Termux, Windows or macOS.**

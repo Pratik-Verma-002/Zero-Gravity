@@ -81,12 +81,17 @@ export const features: Feature[] = [
   {
     slug: "task-planning",
     title: "Task planning agent",
-    description: "/task new analyses a request with your configured provider and proposes a validated plan (dependencies, risks, completion criteria). Nothing runs until you approve; reasoning steps run through the provider, with pause, cancel and retry. File and command steps are blocked for now because those tools do not exist yet.",
+    description: "/task new analyses a request with your configured provider and proposes a validated plan (dependencies, risks, completion criteria). Nothing runs until you approve; reasoning steps run through the provider, with pause, cancel and retry. Command steps are blocked because no command tool exists yet.",
+    status: "implemented",
+  },
+  {
+    slug: "file-system-editing",
+    title: "File system and code editing",
+    description: "Project discovery, safe reading and search inside one workspace folder, and edits shown as a unified diff that change nothing until you approve. Originals are backed up first and can be restored. Secrets (.env, keys), symlink escapes and path traversal are blocked. Tested on Linux only; not yet on Termux, Windows or macOS.",
     status: "implemented",
   },
   // Planned: nothing below exists yet.
-  { slug: "coding-agent", title: "AI coding agent with tools", description: "The planning agent connected to real file and command tools.", status: "planned" },
-  { slug: "file-editing", title: "File editing", description: "Reviewable, approval-gated edits to files in your project.", status: "planned" },
+  { slug: "coding-agent", title: "AI coding agent with tools", description: "The planning agent connected to command tools (file tools exist since Phase 6).", status: "planned" },
   { slug: "terminal-execution", title: "Terminal execution", description: "Running commands only with explicit approval.", status: "planned" },
   { slug: "mcp", title: "MCP integration", description: "Connect external tools through the Model Context Protocol.", status: "planned" },
   { slug: "skills", title: "Skills", description: "Reusable instruction packs for repeatable workflows.", status: "planned" },

@@ -93,6 +93,44 @@ export const AgentSettingsSchema = z
 
 export type AgentSettings = z.infer<typeof AgentSettingsSchema>;
 
+const readPermission = z.enum(["allow", "deny"]);
+/** Writes can only ever be "ask" or "deny": no setting turns file changes into silent changes. */
+const writePermission = z.enum(["ask", "deny"]);
+
+export const FilesystemSettingsSchema = z
+  .object({
+    /** Explicit workspace folder. When null, the project containing the folder zg was started in is used. */
+    projectRoot: z.string().min(1).max(1_000).nullable().default(null),
+    /** Largest file zg will read or edit in one piece. */
+    maxFileBytes: int(1_024, 5_000_000).default(1_000_000),
+    search: z
+      .object({ maxResults: int(1, 1_000).default(100), maxFilesScanned: int(100, 50_000).default(5_000) })
+      .strict()
+      .default({}),
+    /** Extra directory names to skip (added to the built-in list and .gitignore). */
+    ignoredDirs: z.array(z.string().min(1).max(100)).max(100).default([]),
+    /** Extra .gitignore-style patterns to skip. */
+    ignoredPatterns: z.array(z.string().min(1).max(200)).max(100).default([]),
+    backups: z.boolean().default(true),
+    /** Show a diff and ask before any change (always true in "ask" approval mode). */
+    diffPreview: z.boolean().default(true),
+    permissions: z
+      .object({
+        read: readPermission.default("allow"),
+        search: readPermission.default("allow"),
+        create: writePermission.default("ask"),
+        edit: writePermission.default("ask"),
+        delete: writePermission.default("ask"),
+        rename: writePermission.default("ask"),
+        move: writePermission.default("ask"),
+      })
+      .strict()
+      .default({}),
+  })
+  .strict();
+
+export type FilesystemSettings = z.infer<typeof FilesystemSettingsSchema>;
+
 export type NetworkSettings = z.infer<typeof NetworkSettingsSchema>;
 
 const preferenceKey = z.string().regex(/^[a-zA-Z][\w-]{0,39}$/, "invalid preference name");
@@ -121,6 +159,7 @@ export const ConfigSchema = z
     context: ContextSettingsSchema.default({}),
     network: NetworkSettingsSchema.default({}),
     agent: AgentSettingsSchema.default({}),
+    filesystem: FilesystemSettingsSchema.default({}),
     /** Optional standing instructions sent with every request as the system message. */
     systemPrompt: z.string().min(1).max(4_000).nullable().default(null),
     approvalMode: z.enum(APPROVAL_MODES).default("ask"),

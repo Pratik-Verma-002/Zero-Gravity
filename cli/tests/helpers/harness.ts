@@ -49,6 +49,7 @@ export interface HarnessOptions {
   now?: () => Date;
   notices?: string[];
   gateway?: ToolGateway;
+  workspace?: import("../../src/filesystem/workspace").WorkspaceInput;
 }
 
 /** Starts the real chat loop on in-memory streams. Fully deterministic: no TTY, no network, no API keys. */
@@ -91,6 +92,7 @@ export function startChat(options: HarnessOptions = {}): Harness {
     runtime: { node: "v22.0.0", platform: "TestOS (x64)" },
     notices: options.notices ?? [],
     ...(options.gateway ? { gateway: options.gateway } : {}),
+    ...(options.workspace ? { workspace: options.workspace } : {}),
     now: options.now ?? (() => new Date(2026, 10, 9, 13, 5, 30)),
   });
   return { input, session, backend, chat, text: () => plain(collected), raw: () => collected, done };

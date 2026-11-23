@@ -2,8 +2,8 @@
 
 An independent AI coding terminal. Command: `zg`.
 
-> **Status: Phase 5 (agent engine and task planning), version 0.1.0, awaiting review.**
-> Providers (OpenAI, Anthropic Claude, Google Gemini, Ollama, OpenAI-compatible) stream through a unified event engine with idle timeouts, bounded retry and cancellation. Conversations are budgeted against a configurable context window, with explicit, user-triggered compaction. All of it is tested with automated fakes and a local test server, **not against the live services** (see [docs/STREAMING.md](docs/STREAMING.md#provider-compatibility)). The agent can plan and run reasoning steps, but there is no file editing or command execution yet.
+> **Status: Phase 6 (file system and code editing), version 0.1.0, awaiting review.**
+> Providers (OpenAI, Anthropic Claude, Google Gemini, Ollama, OpenAI-compatible) stream through a unified event engine with idle timeouts, bounded retry and cancellation. Conversations are budgeted against a configurable context window, with explicit, user-triggered compaction. All of it is tested with automated fakes and a local test server, **not against the live services** (see [docs/STREAMING.md](docs/STREAMING.md#provider-compatibility)). The agent can plan tasks, read and search your project and, after you approve a diff, edit files with backups. There is no command execution yet.
 
 ## What works today
 
@@ -48,11 +48,15 @@ Slash commands (case-insensitive, never sent to a provider): `/help`, `/exit`, `
 
 ### Agent tasks (Phase 5)
 
-`/task new <request>` analyses the request with your configured provider and proposes a validated plan; nothing runs until you `/task approve`. Also `/plan`, `/tasks`, `/task status|pause|resume|cancel|retry|revise|reject`. Reasoning steps run through the provider; steps that need file or command tools are **blocked in this version** (those tools do not exist yet), so tasks never change files or run commands. Details: [docs/AGENT.md](docs/AGENT.md).
+`/task new <request>` analyses the request with your configured provider and proposes a validated plan; nothing runs until you `/task approve`. Also `/plan`, `/tasks`, `/task status|pause|resume|cancel|retry|revise|reject`. Reasoning and file-reading steps run for real; file-changing steps show a diff and wait for `/task approve-step`; command steps are **blocked** (no command tool exists yet), so tasks never run commands. Details: [docs/AGENT.md](docs/AGENT.md).
+
+### Files and code editing (Phase 6)
+
+`/project`, `/tree [folder]`, `/read <path> [first-last]`, `/search [name|ext|text] <query>`, `/backups`, `/restore <id> [confirm]`. Agent steps that change files show a **CHANGE PREVIEW** (unified diff); nothing changes until `/task approve-step`. Originals are backed up first. Works only inside one project folder; `.env`, keys and credentials are protected. Details: [docs/FILESYSTEM.md](docs/FILESYSTEM.md).
 
 ### Known limitations
 
-No live-provider testing yet; token counts before a request are heuristic estimates (provider counting endpoints are not used); markdown is shown as plain text; no persistent history or resume; no multi-line input; no tool use, agents, file editing or command execution; bundled model lists are static and unverified; custom endpoints must implement the standard `/chat/completions` format.
+No live-provider testing yet; token counts before a request are heuristic estimates (provider counting endpoints are not used); markdown is shown as plain text; no persistent history or resume; no multi-line input; no command execution; file tools are tested on Linux only; bundled model lists are static and unverified; custom endpoints must implement the standard `/chat/completions` format.
 
 ## Repository layout
 

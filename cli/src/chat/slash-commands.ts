@@ -3,7 +3,9 @@ import { ContextError } from "../context/context-errors";
 import type { ContextManager } from "../context/context-manager";
 import { policyFromSettings } from "../context/context-policy";
 import type { AgentController } from "../agent/agent-controller";
-import type { AgentSettings, ApprovalMode, ContextSettings, NetworkSettings } from "../config/schema";
+import type { Workspace } from "../filesystem/workspace";
+import type { AgentSettings, ApprovalMode, ContextSettings, FilesystemSettings, NetworkSettings } from "../config/schema";
+import { fsCommands } from "./fs-commands";
 import { agentCommands } from "./agent-commands";
 import { validateModelId } from "../providers/endpoint";
 import { ProviderFailure } from "../providers/errors";
@@ -29,7 +31,9 @@ export interface SlashContext {
   streaming: boolean;
   context: ContextManager;
   agent: AgentController;
-  settings: { context: ContextSettings; network: NetworkSettings; approvalMode: ApprovalMode; agent: AgentSettings };
+  /** The project workspace for file access, or null when file access is not set up. */
+  workspace: Workspace | null;
+  settings: { context: ContextSettings; network: NetworkSettings; approvalMode: ApprovalMode; agent: AgentSettings; filesystem: FilesystemSettings };
   /** Standing instructions from config, if any. */
   systemPrompt: string | null;
   version: string;
@@ -291,6 +295,7 @@ export const defaultCommands: readonly SlashCommand[] = [
     },
   },
   ...agentCommands,
+  ...fsCommands,
   {
     name: "usage",
     summary: "Show token usage (provider-reported, and zg's estimates separately)",

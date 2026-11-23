@@ -9,7 +9,7 @@ export type TaskCommand =
   | { name: "new"; request: string }
   | { name: "revise"; feedback: string }
   | { name: "approve"; stepByStep: boolean }
-  | { name: "approve-step" }
+  | { name: "approve-step"; confirm: boolean }
   | { name: "skip-step" }
   | { name: "reject" }
   | { name: "status" }
@@ -23,7 +23,7 @@ export const TASK_USAGE = [
   "/task approve [step-by-step]   approve the plan and run it",
   "/task revise <changes>  ask for a different plan (also use it to answer questions)",
   "/task reject            reject the plan",
-  "/task approve-step | skip-step   decide on a step that changes files or runs a command",
+  "/task approve-step [confirm] | skip-step   apply or decline the prepared changes (confirm is needed to delete files)",
   "/task status | pause | resume | cancel",
   "/task retry [confirm]   run a failed step again",
 ];
@@ -52,7 +52,8 @@ export function parseTaskArgs(args: string): ParsedTask {
       return { ok: false, error: `Unknown option "${rest}". Use /task approve, or /task approve step-by-step.` };
     }
     case "approve-step":
-      return noArgs({ name: "approve-step" });
+      if (rest === "") return { ok: true, command: { name: "approve-step", confirm: false } };
+      return rest.toLowerCase() === "confirm" ? { ok: true, command: { name: "approve-step", confirm: true } } : { ok: false, error: `Unknown option "${rest}". Use /task approve-step, or /task approve-step confirm for steps that delete files.` };
     case "skip-step":
       return noArgs({ name: "skip-step" });
     case "reject":
@@ -123,7 +124,7 @@ async function runTask(args: string, ctx: SlashContext): Promise<CommandOutcome>
       case "approve":
         return { blocks: outcomeBlocks(ctx, await agent.approve({ stepByStep: c.stepByStep }, ctx.signal)) };
       case "approve-step":
-        return { blocks: outcomeBlocks(ctx, await agent.approveStep(ctx.signal)) };
+        return { blocks: outcomeBlocks(ctx, await agent.approveStep({ confirm: c.confirm }, ctx.signal)) };
       case "skip-step":
         return { blocks: outcomeBlocks(ctx, agent.skipStep()) };
       case "reject":

@@ -17,7 +17,8 @@
 | `platform/` | `detect.ts` (OS, Android vs Termux, arch, Node, shell, terminal) and `paths.ts` (per-OS config directory) |
 | `config/` | `schema.ts` (Zod), `keys.ts` (get/set with validation), `manager.ts` (load/save/init) |
 | `chat/` | `chat-loop.ts` (readline loop, incremental streaming), `engine.ts` (`runTurn`: completion rules), `runtime.ts` (session provider/model/connection state), `session.ts` (in-memory session + usage), `message.ts`, `slash-commands.ts` (async; commands return data), `output.ts`, `view.ts`, `backends/mock-backend.ts` (tests only, never wired into the CLI) |
-| `agent/` | Phase 5 agent engine: planning, validation, dependency resolution, execution, permission gate, tool gateway (empty), reporting. See [AGENT.md](AGENT.md) |
+| `agent/` | Phase 5 agent engine: planning, validation, dependency resolution, execution, permission gate, tool gateway interface, `execution/fs-gateway.ts`, reporting. See [AGENT.md](AGENT.md) |
+| `filesystem/` | Phase 6: path validation, ignore rules, scanner, reader, search, edit engine, diff engine, change planner/applier, backups, permissions. See [FILESYSTEM.md](FILESYSTEM.md) |
 | `ui/` | Banner/startup screen, `renderer.ts` (pure data-to-string), `style.ts` (colour palette), `symbols.ts` (Unicode/ASCII), `spinner.ts`, `terminal.ts` (width, TTY, clear) |
 | `utils/` | Safe atomic filesystem writes, error types, secret redaction |
 | `providers/` | Phase 3. `types.ts` (normalized `StreamEvent`, `ProviderError`...), `backend.ts` (`ChatBackend` + `guardStream`), `registry.ts` (descriptors, status, model catalogs), `secret.ts`, `errors.ts`, `endpoint.ts` (URL/identifier validation), `auth.ts` (env credentials), `http.ts` and `sse.ts` (transport), one folder per adapter (`openai`, `anthropic`, `gemini`, `ollama`, `openai-compatible`) |

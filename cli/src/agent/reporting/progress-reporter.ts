@@ -23,6 +23,8 @@ export interface ProgressModel {
   failed: { id: string; title: string; message: string }[];
   blocked: { id: string; title: string; reason: string }[];
   remaining: number;
+  /** Prepared changes waiting for the user's decision (a bounded diff). */
+  review: { stepId: string; preview: string; needsConfirm: boolean } | null;
 }
 
 export const STATUS_LABEL: Record<TaskStatus, string> = {
@@ -56,6 +58,10 @@ export function buildProgress(view: TaskView): ProgressModel {
     total: view.progress.total,
     percent: view.progress.percent,
     rows,
+    review: ((): ProgressModel["review"] => {
+      const r = view.steps.find((s) => s.review && s.status === "ready");
+      return r?.review ? { stepId: r.id, preview: r.review.preview, needsConfirm: r.review.needsConfirm } : null;
+    })(),
     current: cur ? { id: cur.id, title: cur.title } : null,
     failed: view.steps.filter((s) => s.status === "failed").map((s) => ({ id: s.id, title: s.title, message: s.error?.message ?? "failed" })),
     blocked: view.steps.filter((s) => s.status === "blocked").map((s) => ({ id: s.id, title: s.title, reason: s.blockedReason ?? "blocked" })),

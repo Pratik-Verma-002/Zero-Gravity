@@ -2,21 +2,23 @@
 
 `/task` turns a request into a **reviewed plan** and then runs the plan step by step. Everything here is in memory for the current session only (nothing is saved to disk), and uses the AI provider you configured in Phase 3. With no provider connected the commands refuse to start: nothing is simulated.
 
-**Important, read this first.** Phase 5 is the *orchestration* layer. zg has no file-editing or command-running tools yet (those arrive in later phases). So today:
+**Important, read this first.** Since Phase 6 the agent has real **file tools** (read, search, and diff-reviewed edits inside one project folder; see [FILESYSTEM.md](FILESYSTEM.md)). It still has **no command-running tool**:
 
-- Steps that only need the AI to think (analysing, explaining, designing, reviewing text you provided) **run for real** through your provider.
-- Steps that need to read project files, change files or run commands are shown in the plan with a warning and end **blocked** ("not available in this version"). They are never faked, and anything depending on them is blocked too.
-- A task therefore never changes a file or runs a command. The final summary says so.
+- Reasoning steps run through your provider.
+- `read-files` steps read the files they name, then the model analyses them.
+- `modify-files` steps prepare a **change preview**; nothing is written until you type `/task approve-step` (add `confirm` when deleting). Pressing it applies exactly what you reviewed.
+- `run-command` steps are shown with a warning and end **blocked**. Commands are never run, including after edits.
+- Without a workspace, or when approval mode / permissions deny it, file steps are blocked with the reason.
 
 ## Implemented vs planned
 
-| Implemented in Phase 5 | Planned (later phases) |
+| Implemented (Phases 5-6) | Planned (later phases) |
 | --- | --- |
-| Task analysis, plan generation and validation with your provider | Real file read/search tools |
-| Plan approval, rejection, revision, per-step approval | Diff-based file editing |
-| Dependency-ordered execution, failure handling, retry | Approval-gated command execution |
+| Task analysis, plan generation and validation with your provider | Terminal command execution (Phase 7) |
+| Plan approval, rejection, revision, per-step approval | Regex/semantic search |
+| Dependency-ordered execution, failure handling, retry | Hunk-level approval |
 | Pause, resume, cancel, progress display, summaries | Persistent task storage and resuming after restart |
-| `ToolGateway` interface and `PermissionGate` (driven by `approvalMode`) | A real `ToolGateway` implementation |
+| `ToolGateway` interface, `FsToolGateway` (file tools) and `PermissionGate` | Command-capable `ToolGateway` |
 
 ## Commands
 
@@ -29,7 +31,7 @@
 | `/task approve [step-by-step]` | Approves the plan and runs it. Step-by-step pauses after every step. |
 | `/task revise <changes>` | Asks the provider for a different plan; completed steps are kept. Also use it to answer clarifying questions. |
 | `/task reject` | Drops the plan. It can never run afterwards. |
-| `/task approve-step`, `/task skip-step` | Decide on a step that would change files or run a command. |
+| `/task approve-step [confirm]`, `/task skip-step` | Approve (apply the reviewed diff; `confirm` is required for deletions) or skip a step that would change files. |
 | `/task pause`, `/task resume` | Pause at the next step boundary / continue. |
 | `/task cancel` | Cancels the task (also stops a running step). |
 | `/task retry [confirm]` | Re-runs failed steps. Needs `confirm`; shows what will run first. |

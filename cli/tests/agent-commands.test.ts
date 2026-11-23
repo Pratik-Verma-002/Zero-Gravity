@@ -17,7 +17,10 @@ describe("/task argument parsing", () => {
     expect(cmd("answer the parser")).toEqual({ name: "revise", feedback: "the parser" });
     expect(cmd("approve")).toEqual({ name: "approve", stepByStep: false });
     expect(cmd("approve step-by-step")).toEqual({ name: "approve", stepByStep: true });
-    for (const n of ["approve-step", "skip-step", "reject", "pause", "resume", "cancel"]) expect(cmd(n)).toEqual({ name: n });
+    for (const n of ["skip-step", "reject", "pause", "resume", "cancel"]) expect(cmd(n)).toEqual({ name: n });
+    expect(cmd("approve-step")).toEqual({ name: "approve-step", confirm: false });
+    expect(cmd("approve-step confirm")).toEqual({ name: "approve-step", confirm: true });
+    expect(cmd("approve-step now")).toContain("Unknown option");
     expect(cmd("retry")).toEqual({ name: "retry", confirmed: false });
     expect(cmd("retry confirm")).toEqual({ name: "retry", confirmed: true });
     expect(cmd("  STATUS ")).toEqual({ name: "status" });

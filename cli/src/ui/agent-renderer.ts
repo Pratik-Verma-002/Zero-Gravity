@@ -4,6 +4,7 @@ import type { StepStatus } from "../agent/agent-types";
 import type { ProgressModel } from "../agent/reporting/progress-reporter";
 import type { TaskSummary } from "../agent/reporting/task-summary";
 import { sanitizeForDisplay, truncate, wrapText } from "../utils/text";
+import { renderChangePreview } from "./fs-renderer";
 import type { Style } from "./style";
 
 export interface AgentRenderEnv {
@@ -50,6 +51,7 @@ export function renderProgress(env: AgentRenderEnv, p: ProgressModel): string {
     if (r.note) for (const l of wrapText(clean(r.note), env.width - BODY.length - 4)) lines.push(`${BODY}${style.dim(l)}`);
   }
   if (p.rows.length === 0) lines.push(`${INDENT}${style.dim("(no plan yet)")}`);
+  if (p.review) lines.push("", renderChangePreview(env, p.review.preview, p.review.needsConfirm, p.review.stepId));
   return lines.join("\n");
 }
 
@@ -125,7 +127,7 @@ export function renderTaskSummary(env: AgentRenderEnv, s: TaskSummary): string {
     lines.push(`${INDENT}${marker(style, st.status, false)} ${truncate(clean(st.title), w)}  ${style.dim(`${st.id} · ${STATUS_WORD[st.status]}`)}`);
     if (st.note) wrapText(clean(st.note), w).forEach((l) => lines.push(`${BODY}${style.dim(l)}`));
     if (st.excerpt) {
-      lines.push(`${BODY}${style.dim("result (written by the AI model, not verified):")}`);
+      lines.push(`${BODY}${style.dim(st.excerptFromTool ? "result (reported by zero gravity from what it actually did):" : "result (written by the AI model, not verified):")}`);
       for (const l of wrapText(st.excerpt, w).slice(0, 12)) lines.push(`${BODY}${l}`);
     }
   }
@@ -154,6 +156,8 @@ export function renderAgentEvent(env: AgentRenderEnv, e: AgentEvent, title: (ste
       return `${INDENT}${style.gold("||")} paused`;
     case "task_resumed":
       return `${INDENT}${style.cyan(">")} resumed`;
+    case "step_review_requested":
+      return `\n${renderChangePreview(env, e.preview, e.needsConfirm, e.stepId)}`;
     case "plan_approved":
       return `${INDENT}${style.ok(style.unicode ? "✓" : "+")} plan approved${e.stepByStep ? " (step by step)" : ""}`;
     default:

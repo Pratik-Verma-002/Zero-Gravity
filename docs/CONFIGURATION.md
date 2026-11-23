@@ -64,6 +64,22 @@ zg config set systemPrompt "Answer concisely."
 
 See [STREAMING.md](STREAMING.md) and [CONTEXT.md](CONTEXT.md) for behaviour.
 
+## Filesystem (Phase 6)
+
+| Key | Default | Allowed | Notes |
+| --- | --- | --- | --- |
+| `filesystem.projectRoot` | none | existing folder path | Explicit workspace root (never home or `/`-level auto-selection) |
+| `filesystem.maxFileBytes` | 1000000 | 1024 - 5000000 | Larger files are not read or edited |
+| `filesystem.search.maxResults` | 100 | positive | Result cap |
+| `filesystem.search.maxFilesScanned` | 5000 | positive | Scan cap |
+| `filesystem.ignoredDirs` / `ignoredPatterns` | empty | lists | Added to the defaults; `.git`/`node_modules` always ignored |
+| `filesystem.backups` | true | true/false | Backup before changing or deleting |
+| `filesystem.diffPreview` | true | true/false | `false` + `auto-edit` applies edits directly (deletes always confirm) |
+| `filesystem.permissions.read` / `.search` | allow | allow, deny | |
+| `filesystem.permissions.create` / `.edit` / `.delete` / `.rename` / `.move` | ask | ask, deny | Writes can never be silent |
+
+Protections for secrets, symlinks and path containment are code-defined and cannot be disabled by configuration.
+
 ## Migration from version 1
 
 A version 1 file (Phase 1/2) is read as version 2 **in memory**. Every setting is preserved, nothing is rewritten, and `zg` tells you so when chat starts. The file changes on disk only when you explicitly save a setting, at which point it is written as version 2. A file that is invalid, has an unknown version, or contains unknown keys (such as `apiKey`) is rejected with an explanation and is **never overwritten**; `zg provider use` refuses to run until it is fixed.

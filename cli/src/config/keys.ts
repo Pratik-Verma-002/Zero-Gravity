@@ -21,6 +21,13 @@ export const SETTABLE_KEYS = [
   "agent.enabled",
   "agent.maxSteps",
   "agent.maxPlanRepairs",
+  "filesystem.projectRoot",
+  "filesystem.maxFileBytes",
+  "filesystem.search.maxResults",
+  "filesystem.search.maxFilesScanned",
+  "filesystem.backups",
+  "filesystem.diffPreview",
+  "filesystem.permissions.<read|search|create|edit|delete|rename|move>",
   "approvalMode",
   "ollamaEndpoint",
   "customEndpoint.url",
@@ -72,6 +79,11 @@ const NESTED_KEYS: Readonly<Record<string, NestedKind>> = {
   "agent.enabled": "boolean",
   "agent.maxSteps": "int",
   "agent.maxPlanRepairs": "int",
+  "filesystem.maxFileBytes": "int",
+  "filesystem.search.maxResults": "int",
+  "filesystem.search.maxFilesScanned": "int",
+  "filesystem.backups": "boolean",
+  "filesystem.diffPreview": "boolean",
 };
 
 function parseInteger(raw: string): number {
@@ -98,6 +110,12 @@ export function getConfigValue(config: Config, key: string): unknown {
     let node: unknown = config;
     for (const part of key.split(".")) node = (node as Record<string, unknown> | undefined)?.[part];
     return node ?? null;
+  }
+  if (key === "filesystem.projectRoot") return config.filesystem.projectRoot;
+  if (key.startsWith("filesystem.permissions.")) {
+    const v = (config.filesystem.permissions as Record<string, unknown>)[key.slice("filesystem.permissions.".length)];
+    if (v === undefined) throw new ZgError(`unknown config key "${key}"`, { hint: `valid keys: ${SETTABLE_KEYS.join(", ")}` });
+    return v;
   }
   if (key.startsWith("preferences.")) {
     return config.preferences[key.slice("preferences.".length)] ?? null;
@@ -134,6 +152,16 @@ export function setConfigValue(config: Config, key: string, raw: string): Config
   if (key.startsWith("preferences.")) {
     const name = key.slice("preferences.".length);
     return validate({ ...config, preferences: { ...config.preferences, [name]: parsePreference(raw) } });
+  }
+
+  if (key === "filesystem.projectRoot") {
+    if (NULLISH.has(raw.toLowerCase())) return validate(withPath(config, ["filesystem", "projectRoot"], null));
+    return validate(withPath(config, ["filesystem", "projectRoot"], raw));
+  }
+  if (key.startsWith("filesystem.permissions.")) {
+    const name = key.slice("filesystem.permissions.".length);
+    if (!["read", "search", "create", "edit", "delete", "rename", "move"].includes(name)) throw new ZgError(`unknown config key "${key}"`, { hint: `valid keys: ${SETTABLE_KEYS.join(", ")}` });
+    return validate(withPath(config, ["filesystem", "permissions", name], raw.toLowerCase()));
   }
 
   if (key.startsWith("customEndpoint.")) return setCustomEndpointField(config, key.slice("customEndpoint.".length), raw);

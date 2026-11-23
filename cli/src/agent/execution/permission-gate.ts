@@ -15,9 +15,16 @@ export type PermissionDecision = { status: "allowed" } | { status: "needs-approv
  */
 export class PermissionGate {
   readonly #mode: () => ApprovalMode;
+  readonly #reviewed: () => boolean;
 
-  constructor(mode: () => ApprovalMode) {
+  /**
+   * `changesAreReviewed`: the tool layer shows the exact diff and asks before applying anything, so a
+   * file-modifying step may start (it only PREPARES changes) without a blind pre-approval. Commands
+   * are never covered by this and always need their own approval.
+   */
+  constructor(mode: () => ApprovalMode, changesAreReviewed: () => boolean = () => false) {
     this.#mode = mode;
+    this.#reviewed = changesAreReviewed;
   }
 
   check(step: Pick<PlanStep, "capabilities" | "targets">, approved: boolean): PermissionDecision {
@@ -30,7 +37,7 @@ export class PermissionGate {
     if (mode === "read-only") return { status: "denied", reason: "your approval mode is read-only, which does not allow changing files or running commands" };
     const runs = step.capabilities.includes("run-command");
     if (approved) return { status: "allowed" };
-    if (!runs && mode === "auto-edit") return { status: "allowed" };
+    if (!runs && (mode === "auto-edit" || this.#reviewed())) return { status: "allowed" };
     return { status: "needs-approval", why: runs ? "it runs a command" : "it modifies files" };
   }
 }

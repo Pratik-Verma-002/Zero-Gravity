@@ -1,3 +1,4 @@
+import os from "node:os";
 import type { Command } from "commander";
 import { runChat } from "../../chat/chat-loop";
 import { ChatRuntime } from "../../chat/runtime";
@@ -56,6 +57,7 @@ export async function launchChat(ctx: CliContext): Promise<void> {
     terminal: ctx.platform.terminal,
     runtime: { node: ctx.platform.node.version, platform: `${describePlatform(ctx.platform)} (${ctx.platform.rawArch})` },
     notices,
+    workspace: { cwd: process.cwd(), homedir: os.homedir(), dataDir: ctx.configDir },
   });
 }
 

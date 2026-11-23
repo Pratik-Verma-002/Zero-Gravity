@@ -45,6 +45,10 @@ export interface StepState {
   blockedReason?: string;
   /** User approved this specific step (needed for steps that modify files or run commands). */
   approved: boolean;
+  /** The user also gave the stronger confirmation (needed when the step deletes files). */
+  confirmed?: boolean;
+  /** Changes prepared for this step, waiting for the user's decision. The text is a bounded unified diff. */
+  review?: { preview: string; needsConfirm: boolean };
 }
 
 export interface StepView extends Readonly<Omit<StepState, "blockedBy">> {

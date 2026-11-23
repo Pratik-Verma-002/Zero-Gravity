@@ -52,11 +52,15 @@ Start with `zg doctor` and `zg auth status`. Neither contacts a provider or prin
 
 **Colours or symbols look wrong**: set `zg config set theme mono`; ASCII symbols are used automatically when Unicode is unavailable.
 
+## File system (Phase 6)
+
+See the table in [FILESYSTEM.md](FILESYSTEM.md#troubleshooting): no workspace, home folder refused, protected files, stale files, restore conflicts.
+
 ## Agent tasks (Phase 5)
 
 **"No AI provider is connected ... Nothing was simulated"**: `/task new` needs a configured provider. Use `/provider`.
 
-**A step shows "blocked: needs modify-files, which is not available in this version"**: expected. zg has no file or command tools yet, so those steps cannot run. Reasoning steps do run.
+**A step is blocked for `run-command`**: expected, zg has no command tool yet. **A file step is blocked**: no workspace, read-only approval mode, or `filesystem.permissions.*` is `deny`; see [FILESYSTEM.md](FILESYSTEM.md#troubleshooting).
 
 **"No valid plan"**: the model returned plans that failed validation, even after correction. Rephrase the request, raise `agent.maxPlanRepairs`, or try another model.
 

@@ -16,6 +16,10 @@ import { ContextError } from "../context/context-errors";
 import { policyFromSettings } from "../context/context-policy";
 import { defaultConfig, type Config } from "../config/schema";
 import { AgentController } from "../agent/agent-controller";
+import { createProposer } from "../agent/execution/change-proposer";
+import { FsToolGateway } from "../agent/execution/fs-gateway";
+import type { FilesystemManager } from "../filesystem/filesystem-manager";
+import { openWorkspace, type Workspace, type WorkspaceInput } from "../filesystem/workspace";
 import type { ToolGateway } from "../agent/execution/tool-gateway";
 import { buildTaskSummary, summaryToText } from "../agent/reporting/task-summary";
 import { renderAgentEvent } from "../ui/agent-renderer";
@@ -43,7 +47,9 @@ export interface ChatLoopOptions {
   /** The `streaming` setting. False asks providers for one complete response instead of a stream. */
   streaming?: boolean;
   /** Context, network and system-prompt settings. Defaults are used for anything omitted. */
-  config?: Pick<Config, "context" | "network" | "systemPrompt" | "approvalMode" | "agent">;
+  config?: Pick<Config, "context" | "network" | "systemPrompt" | "approvalMode" | "agent"> & Partial<Pick<Config, "filesystem">>;
+  /** Where zg was started. Without it, file access is off (used by tests and embedding). */
+  workspace?: WorkspaceInput;
   /** Tool gateway for agent steps. Phase 5 has none (steps that need tools are reported as blocked). */
   gateway?: ToolGateway;
   session: ChatSession;
@@ -73,15 +79,32 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     network: options.config?.network ?? defaultConfig().network,
     approvalMode: defaultConfig().approvalMode,
     agent: defaultConfig().agent,
+    filesystem: defaultConfig().filesystem,
   };
   const systemPrompt = options.config?.systemPrompt ?? null;
   settings.approvalMode = options.config?.approvalMode ?? defaultConfig().approvalMode;
   settings.agent = options.config?.agent ?? defaultConfig().agent;
+  settings.filesystem = options.config?.filesystem ?? defaultConfig().filesystem;
+  const workspace: Workspace | null = options.workspace ? await openWorkspace(options.workspace, () => settings.filesystem, () => settings.approvalMode, options.now) : null;
   const contextManager = new ContextManager(session, () => policyFromSettings(settings.context));
+  const fsGateway = (manager: FilesystemManager): ToolGateway =>
+    new FsToolGateway({
+      fs: manager,
+      settings: () => settings.filesystem,
+      approvalMode: () => settings.approvalMode,
+      repairs: 1,
+      proposer: createProposer({
+        backend: () => runtime.backend,
+        network: () => settings.network,
+        policy: () => policyFromSettings(settings.context),
+        repairs: () => settings.agent.maxPlanRepairs,
+        onUsage: (usage) => session.recordRequest(usage),
+      }),
+    });
   const agent = new AgentController({
     backend: () => runtime.backend,
     config: () => ({ ...settings, streaming: streamingSetting }),
-    ...(options.gateway ? { gateway: options.gateway } : {}),
+    ...(options.gateway ? { gateway: options.gateway } : workspace?.manager ? { gateway: fsGateway(workspace.manager) } : {}),
     now,
     onUsage: (usage) => session.recordRequest(usage),
   });
@@ -125,6 +148,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     streaming: streamingSetting,
     agent,
     context: contextManager,
+    workspace,
     settings,
     systemPrompt,
     version: options.version,

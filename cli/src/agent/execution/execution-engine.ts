@@ -80,8 +80,16 @@ export class ExecutionEngine {
 
       const missing = this.#deps.runner.unavailable(plan.capabilities);
       if (missing.length > 0) {
-        this.#block(task, id, `needs ${missing.join(", ")}, which is not available in this version`);
+        const denied = this.#deps.gate.check(plan, false);
+        const why = denied.status === "denied" ? `not permitted: ${denied.reason}` : `needs ${missing.join(", ")}, which is not available here (turned off by your settings, or not part of this version)`;
+        this.#block(task, id, why);
         continue;
+      }
+      if (state.review && !state.approved) {
+        // Resumed while changes were waiting for a decision: show them again, run nothing.
+        task.setStatus("awaiting-step-approval");
+        this.#emit(task, { type: "step_review_requested", stepId: id, preview: state.review.preview, needsConfirm: state.review.needsConfirm });
+        return task.status;
       }
       const decision = this.#deps.gate.check(plan, state.approved);
       if (decision.status === "denied") {
@@ -107,6 +115,8 @@ export class ExecutionEngine {
           return r ? [{ id: d, title: task.planStep(d).title, summary: r.summary }] : [];
         }),
         signal: options.signal,
+        approved: state.approved,
+        confirmed: state.confirmed === true,
         onText: (text) => this.#emit(task, { type: "step_progress", stepId: id, text }),
       });
 
@@ -115,6 +125,15 @@ export class ExecutionEngine {
         task.setStepStatus(id, "ready");
         return this.#pause(task);
       }
+      if (outcome.status === "review") {
+        // Prepared, not applied. This was not an attempt at the real work, so it does not count as one.
+        task.setStepStatus(id, "ready");
+        state.attempts = Math.max(0, state.attempts - 1);
+        state.review = { preview: outcome.preview, needsConfirm: outcome.needsConfirm };
+        task.setStatus("awaiting-step-approval");
+        this.#emit(task, { type: "step_review_requested", stepId: id, preview: outcome.preview, needsConfirm: outcome.needsConfirm });
+        return task.status;
+      }
       if (outcome.status === "unavailable") {
         task.setStepStatus(id, "ready");
         this.#block(task, id, outcome.reason);
@@ -122,6 +141,7 @@ export class ExecutionEngine {
       }
       if (outcome.status === "completed") {
         task.setStepStatus(id, "completed").result = outcome.result;
+        delete state.review;
         task.unblockDependents(id);
         this.#emit(task, { type: "step_completed", stepId: id, result: outcome.result });
         if (options.stepByStep) {
@@ -132,6 +152,9 @@ export class ExecutionEngine {
       }
       // failed: stop here, keep everything that completed, and let the user choose what to do next.
       task.setStepStatus(id, "failed").error = outcome.error;
+      delete state.review;
+      state.approved = false;
+      delete state.confirmed;
       this.#emit(task, { type: "step_failed", stepId: id, error: outcome.error });
       for (const dep of task.blockDependents(id, `depends on step ${id}, which failed`)) {
         this.#emit(task, { type: "step_blocked", stepId: dep, reason: `depends on step ${id}, which failed`, blockedBy: [id] });
@@ -172,6 +195,8 @@ export class ExecutionEngine {
 
   #cancel(task: TaskState): TaskStatus {
     for (const sid of task.stepIds) {
+      delete task.step(sid).review;
+      this.#deps.runner.discard?.(task.id, sid);
       const st = task.stepStatus(sid);
       if (st === "pending" || st === "ready" || st === "blocked" || st === "running" || st === "failed") task.setStepStatus(sid, "cancelled");
     }
@@ -191,11 +216,14 @@ export class ExecutionEngine {
   }
 
   /** The user approves the step that is waiting. Does not run it; call `run` afterwards. */
-  approveCurrentStep(task: TaskState): string {
+  approveCurrentStep(task: TaskState, confirmed = false): string {
     const id = task.currentStepId;
     if (task.status !== "awaiting-step-approval" || id === null) throw new AgentError("invalid-state", "No step is waiting for approval.");
     if (!stepNeedsApproval(task.planStep(id))) throw new AgentError("invalid-state", "That step does not need approval.");
-    task.step(id).approved = true;
+    const st = task.step(id);
+    if (st.review?.needsConfirm && !confirmed) throw new AgentError("invalid-state", "This step deletes files, which needs the stronger confirmation.", "Check the preview, then use: /task approve-step confirm");
+    st.approved = true;
+    st.confirmed = confirmed;
     return id;
   }
 
@@ -204,6 +232,8 @@ export class ExecutionEngine {
     const id = task.currentStepId;
     if (task.status !== "awaiting-step-approval" || id === null) throw new AgentError("invalid-state", "No step is waiting for approval.");
     task.setStepStatus(id, "skipped");
+    delete task.step(id).review;
+    this.#deps.runner.discard?.(task.id, id);
     this.#emit(task, { type: "step_skipped", stepId: id, reason });
     for (const dep of task.blockDependents(id, `depends on step ${id}, which was skipped`)) {
       this.#emit(task, { type: "step_blocked", stepId: dep, reason: `depends on step ${id}, which was skipped`, blockedBy: [id] });

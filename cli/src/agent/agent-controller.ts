@@ -66,7 +66,7 @@ export class AgentController {
       streaming: () => cfg().streaming,
       ...(deps.onUsage ? { onUsage: deps.onUsage } : {}),
     });
-    this.#exec = new ExecutionEngine({ runner, gate: new PermissionGate(() => cfg().approvalMode), bus: this.bus });
+    this.#exec = new ExecutionEngine({ runner, gate: new PermissionGate(() => cfg().approvalMode, () => runner.reviewsChanges?.() === true), bus: this.bus });
   }
 
   // ---- queries -------------------------------------------------------------------------------
@@ -204,9 +204,9 @@ export class AgentController {
   }
 
   /** Approve the step that is waiting (one that modifies files or runs a command) and continue. */
-  async approveStep(signal?: AbortSignal): Promise<TaskView> {
+  async approveStep(options: { confirm?: boolean } = {}, signal?: AbortSignal): Promise<TaskView> {
     const task = this.#require();
-    this.#exec.approveCurrentStep(task);
+    this.#exec.approveCurrentStep(task, options.confirm === true);
     return this.#run(task, signal);
   }
 
