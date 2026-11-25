@@ -4,6 +4,7 @@ import type { StepStatus } from "../agent/agent-types";
 import type { ProgressModel } from "../agent/reporting/progress-reporter";
 import type { TaskSummary } from "../agent/reporting/task-summary";
 import { sanitizeForDisplay, truncate, wrapText } from "../utils/text";
+import { renderCommandPreview, renderOutputLine } from "./exec-renderer";
 import { renderChangePreview } from "./fs-renderer";
 import type { Style } from "./style";
 
@@ -51,7 +52,7 @@ export function renderProgress(env: AgentRenderEnv, p: ProgressModel): string {
     if (r.note) for (const l of wrapText(clean(r.note), env.width - BODY.length - 4)) lines.push(`${BODY}${style.dim(l)}`);
   }
   if (p.rows.length === 0) lines.push(`${INDENT}${style.dim("(no plan yet)")}`);
-  if (p.review) lines.push("", renderChangePreview(env, p.review.preview, p.review.needsConfirm, p.review.stepId));
+  if (p.review) lines.push("", p.review.kind === "command" ? renderCommandPreview(env, p.review.preview, p.review.needsConfirm, { stepLabel: p.review.stepId }) : renderChangePreview(env, p.review.preview, p.review.needsConfirm, p.review.stepId));
   return lines.join("\n");
 }
 
@@ -157,7 +158,9 @@ export function renderAgentEvent(env: AgentRenderEnv, e: AgentEvent, title: (ste
     case "task_resumed":
       return `${INDENT}${style.cyan(">")} resumed`;
     case "step_review_requested":
-      return `\n${renderChangePreview(env, e.preview, e.needsConfirm, e.stepId)}`;
+      return `\n${e.kind === "command" ? renderCommandPreview(env, e.preview, e.needsConfirm, { stepLabel: e.stepId }) : renderChangePreview(env, e.preview, e.needsConfirm, e.stepId)}`;
+    case "step_output":
+      return renderOutputLine(env, e.stream, e.text);
     case "plan_approved":
       return `${INDENT}${style.ok(style.unicode ? "✓" : "+")} plan approved${e.stepByStep ? " (step by step)" : ""}`;
     default:

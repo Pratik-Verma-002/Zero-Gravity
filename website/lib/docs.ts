@@ -24,7 +24,7 @@ export const docPages: DocPage[] = [
     title: "Getting started",
     summary: "Install from source and check your setup.",
     blocks: [
-      { type: "p", text: "ZERO GRAVITY is at version 0.1.0 (Phase 6). It ships an interactive terminal chat with streaming AI providers, context budgeting and manual compaction, an agent that plans tasks for your approval, reads and searches your project and edits files only after you approve a diff (it cannot run commands yet) (OpenAI, Anthropic, Gemini, Ollama and OpenAI-compatible endpoints), platform detection, configuration and diagnostics. The providers are tested against local fake servers but have not yet been tested against the live services. There is no command execution yet." },
+      { type: "p", text: "ZERO GRAVITY is at version 0.1.0 (Phase 7). It ships an interactive terminal chat with streaming AI providers, context budgeting and manual compaction, an agent that plans tasks for your approval, reads and searches your project and edits files only after you approve a diff and runs terminal commands only after you approve a preview (OpenAI, Anthropic, Gemini, Ollama and OpenAI-compatible endpoints), platform detection, configuration and diagnostics. The providers are tested against local fake servers but have not yet been tested against the live services. Command execution has only been tested on Linux." },
       { type: "h", text: "1. Install from source" },
       { type: "p", text: "The npm package is not published yet, so install from the repository. You need Node.js 22 or newer." },
       { type: "code", text: sourceInstall },
@@ -73,6 +73,7 @@ export const docPages: DocPage[] = [
           "/task status | approve | approve-step [confirm] | skip-step | revise | reject | pause | resume | cancel | retry: control a task",
           "/project, /tree, /read, /search: explore the project folder (read-only, protected files excluded)",
           "/backups, /restore <id> [confirm]: list and restore backups made before changes",
+          "/exec run <request>, /exec cmd <program args>, /exec approve [confirm], /exec reject, /exec status|cancel|history|clear|help: preview, approve and run terminal commands inside the project folder",
           "/history: show this session's messages",
           "/status: show session, provider, connection and terminal status",
           "/version: show the version",

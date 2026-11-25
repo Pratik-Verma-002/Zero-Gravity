@@ -25,6 +25,8 @@ export interface ToolRequest {
   approved: boolean;
   /** True when the user also gave the stronger confirmation (deleting files). */
   confirmed: boolean;
+  /** Live output of a running command (already cleaned and redacted). */
+  onOutput?: (stream: "stdout" | "stderr" | "status", text: string) => void;
 }
 
 export interface ToolOutcome {
@@ -37,7 +39,7 @@ export interface ToolOutcome {
    * Changes were prepared but NOT applied. The engine shows `preview` and waits for the user's
    * approval; the same request is then sent again with `approved: true`.
    */
-  review?: { preview: string; needsConfirm: boolean };
+  review?: { preview: string; needsConfirm: boolean; kind?: "changes" | "command" };
 }
 
 export interface ToolGateway {
@@ -49,6 +51,8 @@ export interface ToolGateway {
    * applying anything. Then the permission gate does not ask for a blind pre-approval of file changes.
    */
   reviewsChanges?(): boolean;
+  /** True when this gateway shows the exact command and waits for the user's approval before running anything. */
+  reviewsCommands?(): boolean;
   /** Forget changes prepared for a step that was declined or cancelled. */
   discard?(taskId: string, stepId: string): void;
 }

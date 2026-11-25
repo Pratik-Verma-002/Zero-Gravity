@@ -88,7 +88,7 @@ export class ExecutionEngine {
       if (state.review && !state.approved) {
         // Resumed while changes were waiting for a decision: show them again, run nothing.
         task.setStatus("awaiting-step-approval");
-        this.#emit(task, { type: "step_review_requested", stepId: id, preview: state.review.preview, needsConfirm: state.review.needsConfirm });
+        this.#emit(task, { type: "step_review_requested", stepId: id, preview: state.review.preview, needsConfirm: state.review.needsConfirm, ...(state.review.kind ? { kind: state.review.kind } : {}) });
         return task.status;
       }
       const decision = this.#deps.gate.check(plan, state.approved);
@@ -118,20 +118,26 @@ export class ExecutionEngine {
         approved: state.approved,
         confirmed: state.confirmed === true,
         onText: (text) => this.#emit(task, { type: "step_progress", stepId: id, text }),
+        onOutput: (stream, text) => this.#emit(task, { type: "step_output", stepId: id, stream, text }),
       });
 
       if (outcome.status === "aborted") {
         if (task.cancelRequested) return this.#cancel(task);
         task.setStepStatus(id, "ready");
+        // An interrupted step is never silently re-run with its old approval: resuming prepares and asks again.
+        state.approved = false;
+        delete state.confirmed;
+        delete state.review;
+        this.#deps.runner.discard?.(task.id, id);
         return this.#pause(task);
       }
       if (outcome.status === "review") {
         // Prepared, not applied. This was not an attempt at the real work, so it does not count as one.
         task.setStepStatus(id, "ready");
         state.attempts = Math.max(0, state.attempts - 1);
-        state.review = { preview: outcome.preview, needsConfirm: outcome.needsConfirm };
+        state.review = { preview: outcome.preview, needsConfirm: outcome.needsConfirm, ...(outcome.kind ? { kind: outcome.kind } : {}) };
         task.setStatus("awaiting-step-approval");
-        this.#emit(task, { type: "step_review_requested", stepId: id, preview: outcome.preview, needsConfirm: outcome.needsConfirm });
+        this.#emit(task, { type: "step_review_requested", stepId: id, preview: outcome.preview, needsConfirm: outcome.needsConfirm, ...(outcome.kind ? { kind: outcome.kind } : {}) });
         return task.status;
       }
       if (outcome.status === "unavailable") {
@@ -221,7 +227,7 @@ export class ExecutionEngine {
     if (task.status !== "awaiting-step-approval" || id === null) throw new AgentError("invalid-state", "No step is waiting for approval.");
     if (!stepNeedsApproval(task.planStep(id))) throw new AgentError("invalid-state", "That step does not need approval.");
     const st = task.step(id);
-    if (st.review?.needsConfirm && !confirmed) throw new AgentError("invalid-state", "This step deletes files, which needs the stronger confirmation.", "Check the preview, then use: /task approve-step confirm");
+    if (st.review?.needsConfirm && !confirmed) throw new AgentError("invalid-state", st.review.kind === "command" ? "This command is high risk or uses a shell, which needs the stronger confirmation." : "This step deletes files, which needs the stronger confirmation.", "Check the preview, then use: /task approve-step confirm");
     st.approved = true;
     st.confirmed = confirmed;
     return id;

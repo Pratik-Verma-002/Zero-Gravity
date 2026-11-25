@@ -131,6 +131,43 @@ export const FilesystemSettingsSchema = z
 
 export type FilesystemSettings = z.infer<typeof FilesystemSettingsSchema>;
 
+/** Names that can never be passed to a child process, whatever the allowlist says. */
+export const NEVER_PASS_ENV = ["OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY", "OLLAMA_API_KEY"] as const;
+const envName = z
+  .string()
+  .regex(/^[A-Za-z_][A-Za-z0-9_]{0,63}$/, "must be an environment variable NAME")
+  .refine((n) => !/(api[-_]?key|secret|token|passw(or)?d|credential|auth|private)/i.test(n), "names that look like credentials can never be passed to commands")
+  .refine((n) => !/^ZG_/i.test(n) && !(NEVER_PASS_ENV as readonly string[]).includes(n.toUpperCase()), "this variable can never be passed to commands");
+const programName = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$/, "must be a program name such as 'curl' (no paths)");
+
+/**
+ * Command execution. Every key here can only make things stricter or tune limits: there is no setting
+ * that skips approval, disables risk classification or output redaction, or turns off workspace checks.
+ */
+export const ExecutionSettingsSchema = z
+  .object({
+    /** "deny" switches command execution off entirely. Commands can never run without per-command approval. */
+    permission: z.enum(["ask", "deny"]).default("ask"),
+    timeoutSeconds: int(1, 3_600).default(120),
+    maxOutputBytes: int(1_024, 5_000_000).default(200_000),
+    maxConcurrent: int(1, 4).default(1),
+    /** Seconds to wait after a polite stop request before forcing a process to end. */
+    killGraceSeconds: int(1, 30).default(3),
+    /** Shell syntax (pipes, &&, redirects). "deny" refuses it; "ask" allows it only with the stronger confirmation. */
+    shell: z.enum(["deny", "ask"]).default("deny"),
+    /** Also require the stronger confirmation for medium-risk commands. */
+    confirmMedium: z.boolean().default(false),
+    /** Working folder inside the project used when a command does not name one. */
+    defaultCwd: z.string().min(1).max(260).default("."),
+    /** Extra variable NAMES passed to commands (on top of a small safe default list). */
+    envAllowlist: z.array(envName).max(50).default([]),
+    /** Extra program names that are always refused (can only add to the built-in list). */
+    extraBlockedPrograms: z.array(programName).max(100).default([]),
+  })
+  .strict();
+
+export type ExecutionSettings = z.infer<typeof ExecutionSettingsSchema>;
+
 export type NetworkSettings = z.infer<typeof NetworkSettingsSchema>;
 
 const preferenceKey = z.string().regex(/^[a-zA-Z][\w-]{0,39}$/, "invalid preference name");
@@ -160,6 +197,7 @@ export const ConfigSchema = z
     network: NetworkSettingsSchema.default({}),
     agent: AgentSettingsSchema.default({}),
     filesystem: FilesystemSettingsSchema.default({}),
+    execution: ExecutionSettingsSchema.default({}),
     /** Optional standing instructions sent with every request as the system message. */
     systemPrompt: z.string().min(1).max(4_000).nullable().default(null),
     approvalMode: z.enum(APPROVAL_MODES).default("ask"),

@@ -20,6 +20,7 @@
 | `agent/` | Phase 5 agent engine: planning, validation, dependency resolution, execution, permission gate, tool gateway interface, `execution/fs-gateway.ts`, reporting. See [AGENT.md](AGENT.md) |
 | `filesystem/` | Phase 6: path validation, ignore rules, scanner, reader, search, edit engine, diff engine, change planner/applier, backups, permissions. See [FILESYSTEM.md](FILESYSTEM.md) |
 | `ui/` | Banner/startup screen, `renderer.ts` (pure data-to-string), `style.ts` (colour palette), `symbols.ts` (Unicode/ASCII), `spinner.ts`, `terminal.ts` (width, TTY, clear) |
+| `execution/` | Phase 7: command model, parser, risk policy, validator, executable resolver, process manager, cancellation, output collector, engine, session history. See [EXECUTION.md](EXECUTION.md) |
 | `utils/` | Safe atomic filesystem writes, error types, secret redaction |
 | `providers/` | Phase 3. `types.ts` (normalized `StreamEvent`, `ProviderError`...), `backend.ts` (`ChatBackend` + `guardStream`), `registry.ts` (descriptors, status, model catalogs), `secret.ts`, `errors.ts`, `endpoint.ts` (URL/identifier validation), `auth.ts` (env credentials), `http.ts` and `sse.ts` (transport), one folder per adapter (`openai`, `anthropic`, `gemini`, `ollama`, `openai-compatible`) |
 | `tools/`, `memory/` | **Extension points only.** Interfaces and doc comments, no behaviour |

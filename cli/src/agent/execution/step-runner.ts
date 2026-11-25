@@ -17,6 +17,8 @@ export interface StepContext {
   priorResults: readonly { id: string; title: string; summary: string }[];
   signal: AbortSignal;
   onText: (text: string) => void;
+  /** Live command output (only used by command steps). */
+  onOutput?: (stream: "stdout" | "stderr" | "status", text: string) => void;
   /** The user approved this step (from recorded task state). */
   approved?: boolean;
   confirmed?: boolean;
@@ -30,6 +32,7 @@ export interface StepRunner {
   run(ctx: StepContext): Promise<StepOutcome>;
   /** True when changes are shown to the user for approval before they are applied. */
   reviewsChanges?(): boolean;
+  reviewsCommands?(): boolean;
   discard?(taskId: string, stepId: string): void;
 }
 
@@ -106,6 +109,10 @@ export class DefaultStepRunner implements StepRunner {
     return this.#deps.gateway.reviewsChanges?.() === true;
   }
 
+  reviewsCommands(): boolean {
+    return this.#deps.gateway.reviewsCommands?.() === true;
+  }
+
   discard(taskId: string, stepId: string): void {
     this.#deps.gateway.discard?.(taskId, stepId);
   }
@@ -117,11 +124,11 @@ export class DefaultStepRunner implements StepRunner {
     if (missing.length > 0) return { status: "unavailable", reason: `needs ${missing.join(", ")}, which is not available in this version` };
     try {
       const outcome = await this.#deps.gateway.execute(
-        { taskId: ctx.taskId, stepId: ctx.step.id, capabilities: caps, title: ctx.step.title, description: ctx.step.description, targets: ctx.step.targets, request: redactSecrets(ctx.request), priorResults: ctx.priorResults, approved: ctx.approved === true, confirmed: ctx.confirmed === true },
+        { taskId: ctx.taskId, stepId: ctx.step.id, capabilities: caps, title: ctx.step.title, description: ctx.step.description, targets: ctx.step.targets, request: redactSecrets(ctx.request), priorResults: ctx.priorResults, approved: ctx.approved === true, confirmed: ctx.confirmed === true, ...(ctx.onOutput ? { onOutput: ctx.onOutput } : {}) },
         ctx.signal,
       );
       if (ctx.signal.aborted) return { status: "aborted" };
-      if (outcome.review) return { status: "review", preview: outcome.review.preview, needsConfirm: outcome.review.needsConfirm };
+      if (outcome.review) return { status: "review", preview: outcome.review.preview, needsConfirm: outcome.review.needsConfirm, ...(outcome.review.kind ? { kind: outcome.review.kind } : {}) };
       if (!outcome.ok) return { status: "failed", error: safeError("tool-failed", outcome.error ?? "The tool reported a failure.") };
       if (caps.every((c) => c === "read-files") && outcome.summary !== "") {
         // Reading is only the input: the model now works on what was read, and that is the step's result.

@@ -18,8 +18,19 @@ describe("portability (static checks)", () => {
     expect(Object.keys(pkg.dependencies).sort()).toEqual(["chalk", "commander", "zod"]);
   });
   it("source never spawns processes, loads native modules or uses full-screen terminal modes", () => {
-    const forbidden = [/node:child_process|from "child_process"/, /node-pty|node-gyp|\.node["']/, /process\.stdin\.setRawMode/, /\\x1b\[\?1049h|\\u001b\[\?1049h/];
+    const forbidden = [/node-pty|node-gyp|\.node["']/, /process\.stdin\.setRawMode/, /\\x1b\[\?1049h|\\u001b\[\?1049h/];
     for (const s of sources) for (const re of forbidden) expect(`${s.file}: ${re.test(s.text)}`).toBe(`${s.file}: false`);
+  });
+  it("only the process manager and the cancellation helper may use child_process, and never with a shell, exec or sync variants", () => {
+    const allowed = new Set(["src/execution/process-manager.ts", "src/execution/cancellation.ts"]);
+    for (const s of sources) {
+      const uses = /node:child_process|from "child_process"/.test(s.text);
+      expect(`${s.file}: ${uses}`).toBe(`${s.file}: ${allowed.has(s.file)}`);
+    }
+    for (const f of allowed) {
+      const text = (sources.find((x) => x.file === f) as { text: string }).text;
+      expect(`${f}: ${/shell:\s*true|\bexec(File)?(Sync)?\(|\bspawnSync\(|\bfork\(|\beval\(|new Function\(/.test(text)}`).toBe(`${f}: false`);
+    }
   });
   it("Phase 4 modules use no platform-specific paths or globals", () => {
     const phase4 = sources.filter((s) => /^src\/(streaming|context)\//.test(s.file) || s.file === "src/ui/stream-renderer.ts");

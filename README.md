@@ -2,7 +2,7 @@
 
 An independent AI coding terminal. Command: `zg`.
 
-> **Status: Phase 6 (file system and code editing), version 0.1.0, awaiting review.**
+> **Status: Phase 7 (terminal command execution), version 0.1.0, awaiting review.**
 > Providers (OpenAI, Anthropic Claude, Google Gemini, Ollama, OpenAI-compatible) stream through a unified event engine with idle timeouts, bounded retry and cancellation. Conversations are budgeted against a configurable context window, with explicit, user-triggered compaction. All of it is tested with automated fakes and a local test server, **not against the live services** (see [docs/STREAMING.md](docs/STREAMING.md#provider-compatibility)). The agent can plan tasks, read and search your project and, after you approve a diff, edit files with backups. There is no command execution yet.
 
 ## What works today
@@ -48,11 +48,15 @@ Slash commands (case-insensitive, never sent to a provider): `/help`, `/exit`, `
 
 ### Agent tasks (Phase 5)
 
-`/task new <request>` analyses the request with your configured provider and proposes a validated plan; nothing runs until you `/task approve`. Also `/plan`, `/tasks`, `/task status|pause|resume|cancel|retry|revise|reject`. Reasoning and file-reading steps run for real; file-changing steps show a diff and wait for `/task approve-step`; command steps are **blocked** (no command tool exists yet), so tasks never run commands. Details: [docs/AGENT.md](docs/AGENT.md).
+`/task new <request>` analyses the request with your configured provider and proposes a validated plan; nothing runs until you `/task approve`. Also `/plan`, `/tasks`, `/task status|pause|resume|cancel|retry|revise|reject`. Reasoning and file-reading steps run for real; file-changing steps show a diff and wait for `/task approve-step`; command steps show a **command preview** and run only after `/task approve-step`, so tasks never run commands. Details: [docs/AGENT.md](docs/AGENT.md).
 
 ### Files and code editing (Phase 6)
 
 `/project`, `/tree [folder]`, `/read <path> [first-last]`, `/search [name|ext|text] <query>`, `/backups`, `/restore <id> [confirm]`. Agent steps that change files show a **CHANGE PREVIEW** (unified diff); nothing changes until `/task approve-step`. Originals are backed up first. Works only inside one project folder; `.env`, keys and credentials are protected. Details: [docs/FILESYSTEM.md](docs/FILESYSTEM.md).
+
+### Terminal command execution (Phase 7)
+
+`/exec run <request>` (the AI proposes a command), `/exec cmd <program args>` (you type it), `/exec approve [confirm]`, `/exec reject`, `/exec status|cancel|history [n]|clear|help`. Every command is shown as a **COMMAND PREVIEW** with its exact text, folder and risk, and nothing runs until you approve. Programs run directly (no shell) inside the project folder with a minimal environment, bounded output and a timeout; Ctrl+C cancels. It is not a sandbox. Details: [docs/EXECUTION.md](docs/EXECUTION.md).
 
 ### Known limitations
 

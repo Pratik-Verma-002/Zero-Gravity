@@ -58,6 +58,7 @@ export async function launchChat(ctx: CliContext): Promise<void> {
     runtime: { node: ctx.platform.node.version, platform: `${describePlatform(ctx.platform)} (${ctx.platform.rawArch})` },
     notices,
     workspace: { cwd: process.cwd(), homedir: os.homedir(), dataDir: ctx.configDir },
+    exec: { platform: { os: ctx.platform.os, isTermux: ctx.platform.isTermux }, env: ctx.env, customEnvVar: config.customEndpoint?.envVar ?? null },
   });
 }
 

@@ -65,6 +65,10 @@ zg                                  # chat
 
 File code uses only `node:fs`, `node:path`, `node:crypto`; no child processes or native modules (`tests/portability.test.ts`). Atomic writes use a temp file and rename in the same folder. Mode/permission preservation is best-effort on Windows. Backups live in the zg data directory. Tested on Linux only (temp directories, pseudo-terminal). **Not run on Termux, Windows or macOS.** See [FILESYSTEM.md](FILESYSTEM.md#termux--android).
 
+## Command execution (Phase 7)
+
+Written for Linux, macOS, Windows (PowerShell/CMD) and Termux, but **only run on Linux**. Windows `.cmd`/`.bat` handling, `taskkill` tree termination, Termux detection and macOS paths are covered by unit tests with injected platforms ([SIMULATED]), not by real runs. Programs are started directly, never through bash, so the same command works wherever the program exists. On Termux, programs come from `$PREFIX/bin`; zg does not install anything. Needs real-device and CI runs.
+
 ## Agent tasks (Phase 5)
 
 The agent code uses only Node built-ins and the existing dependencies, spawns no processes and uses no native modules or full-screen modes; `tests/portability.test.ts` checks this statically. Task output is plain wrapped text with an ASCII fallback. Tested on Linux only (offline, mock providers and a fake local server through a pseudo-terminal). **Not run on Termux, Windows or macOS.**

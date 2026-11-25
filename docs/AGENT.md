@@ -7,14 +7,14 @@
 - Reasoning steps run through your provider.
 - `read-files` steps read the files they name, then the model analyses them.
 - `modify-files` steps prepare a **change preview**; nothing is written until you type `/task approve-step` (add `confirm` when deleting). Pressing it applies exactly what you reviewed.
-- `run-command` steps are shown with a warning and end **blocked**. Commands are never run, including after edits.
+- `run-command` steps prepare a **command preview** (command, folder, risk). Nothing runs until `/task approve-step` (add `confirm` for high-risk or shell commands). Blocked commands cannot be approved. See [EXECUTION.md](EXECUTION.md).
 - Without a workspace, or when approval mode / permissions deny it, file steps are blocked with the reason.
 
 ## Implemented vs planned
 
 | Implemented (Phases 5-6) | Planned (later phases) |
 | --- | --- |
-| Task analysis, plan generation and validation with your provider | Terminal command execution (Phase 7) |
+| Task analysis, plan generation and validation with your provider | Git integration (Phase 8) |
 | Plan approval, rejection, revision, per-step approval | Regex/semantic search |
 | Dependency-ordered execution, failure handling, retry | Hunk-level approval |
 | Pause, resume, cancel, progress display, summaries | Persistent task storage and resuming after restart |

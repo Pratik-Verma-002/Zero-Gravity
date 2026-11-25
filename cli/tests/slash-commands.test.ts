@@ -31,7 +31,7 @@ function ctx(over: Partial<SlashContext> = {}): SlashContext {
     streaming: true,
     ...(() => {
       const session = new ChatSession({ id: "abcdef12-0000", now: () => new Date(2026, 10, 9, 13, 0, 0) });
-      return { session, context: new ContextManager(session, () => policyFromSettings(defaultConfig().context)), agent: new AgentController({ backend: () => null, config: () => defaultConfig() }), settings: { context: defaultConfig().context, network: defaultConfig().network, approvalMode: defaultConfig().approvalMode, agent: defaultConfig().agent, filesystem: defaultConfig().filesystem }, workspace: null, systemPrompt: null };
+      return { session, context: new ContextManager(session, () => policyFromSettings(defaultConfig().context)), agent: new AgentController({ backend: () => null, config: () => defaultConfig() }), settings: { context: defaultConfig().context, network: defaultConfig().network, approvalMode: defaultConfig().approvalMode, agent: defaultConfig().agent, filesystem: defaultConfig().filesystem, execution: defaultConfig().execution }, workspace: null, exec: null, systemPrompt: null };
     })(),
     version: "1.2.3",
     terminal: { interactive: false, colorLevel: 0, unicode: true, columns: 80 },

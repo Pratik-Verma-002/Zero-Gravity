@@ -81,7 +81,7 @@ export const features: Feature[] = [
   {
     slug: "task-planning",
     title: "Task planning agent",
-    description: "/task new analyses a request with your configured provider and proposes a validated plan (dependencies, risks, completion criteria). Nothing runs until you approve; reasoning steps run through the provider, with pause, cancel and retry. Command steps are blocked because no command tool exists yet.",
+    description: "/task new analyses a request with your configured provider and proposes a validated plan (dependencies, risks, completion criteria). Nothing runs until you approve; reasoning steps run through the provider, with pause, cancel and retry. Command steps show a preview and run only after you approve them.",
     status: "implemented",
   },
   {
@@ -90,9 +90,13 @@ export const features: Feature[] = [
     description: "Project discovery, safe reading and search inside one workspace folder, and edits shown as a unified diff that change nothing until you approve. Originals are backed up first and can be restored. Secrets (.env, keys), symlink escapes and path traversal are blocked. Tested on Linux only; not yet on Termux, Windows or macOS.",
     status: "implemented",
   },
+  {
+    slug: "terminal-execution",
+    title: "Terminal command execution",
+    description: "Commands are shown as a preview with risk and working directory, and run only after you approve. Direct execution without a shell by default, bounded streaming output, timeouts, Ctrl+C cancellation and secret redaction. It is not a sandbox. Tested on Linux only.",
+    status: "implemented",
+  },
   // Planned: nothing below exists yet.
-  { slug: "coding-agent", title: "AI coding agent with tools", description: "The planning agent connected to command tools (file tools exist since Phase 6).", status: "planned" },
-  { slug: "terminal-execution", title: "Terminal execution", description: "Running commands only with explicit approval.", status: "planned" },
   { slug: "mcp", title: "MCP integration", description: "Connect external tools through the Model Context Protocol.", status: "planned" },
   { slug: "skills", title: "Skills", description: "Reusable instruction packs for repeatable workflows.", status: "planned" },
   { slug: "persistent-sessions", title: "Persistent sessions", description: "Save, list and resume conversations across runs.", status: "planned" },

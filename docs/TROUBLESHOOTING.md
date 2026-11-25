@@ -60,7 +60,7 @@ See the table in [FILESYSTEM.md](FILESYSTEM.md#troubleshooting): no workspace, h
 
 **"No AI provider is connected ... Nothing was simulated"**: `/task new` needs a configured provider. Use `/provider`.
 
-**A step is blocked for `run-command`**: expected, zg has no command tool yet. **A file step is blocked**: no workspace, read-only approval mode, or `filesystem.permissions.*` is `deny`; see [FILESYSTEM.md](FILESYSTEM.md#troubleshooting).
+**A command step or `/exec` command is refused or blocked**: see [EXECUTION.md](EXECUTION.md#troubleshooting). **A file step is blocked**: no workspace, read-only approval mode, or `filesystem.permissions.*` is `deny`; see [FILESYSTEM.md](FILESYSTEM.md#troubleshooting).
 
 **"No valid plan"**: the model returned plans that failed validation, even after correction. Rephrase the request, raise `agent.maxPlanRepairs`, or try another model.
 

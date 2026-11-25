@@ -28,6 +28,16 @@ export const SETTABLE_KEYS = [
   "filesystem.backups",
   "filesystem.diffPreview",
   "filesystem.permissions.<read|search|create|edit|delete|rename|move>",
+  "execution.permission",
+  "execution.timeoutSeconds",
+  "execution.maxOutputBytes",
+  "execution.maxConcurrent",
+  "execution.killGraceSeconds",
+  "execution.shell",
+  "execution.confirmMedium",
+  "execution.defaultCwd",
+  "execution.envAllowlist",
+  "execution.extraBlockedPrograms",
   "approvalMode",
   "ollamaEndpoint",
   "customEndpoint.url",
@@ -84,7 +94,14 @@ const NESTED_KEYS: Readonly<Record<string, NestedKind>> = {
   "filesystem.search.maxFilesScanned": "int",
   "filesystem.backups": "boolean",
   "filesystem.diffPreview": "boolean",
+  "execution.timeoutSeconds": "int",
+  "execution.maxOutputBytes": "int",
+  "execution.maxConcurrent": "int",
+  "execution.killGraceSeconds": "int",
+  "execution.confirmMedium": "boolean",
 };
+const EXEC_ENUMS: Readonly<Record<string, readonly string[]>> = { "execution.permission": ["ask", "deny"], "execution.shell": ["deny", "ask"] };
+const EXEC_LISTS = new Set(["execution.envAllowlist", "execution.extraBlockedPrograms"]);
 
 function parseInteger(raw: string): number {
   const t = raw.trim().replace(/[_,]/g, "");
@@ -112,6 +129,7 @@ export function getConfigValue(config: Config, key: string): unknown {
     return node ?? null;
   }
   if (key === "filesystem.projectRoot") return config.filesystem.projectRoot;
+  if (key in EXEC_ENUMS || EXEC_LISTS.has(key) || key === "execution.defaultCwd") return (config.execution as Record<string, unknown>)[key.slice("execution.".length)];
   if (key.startsWith("filesystem.permissions.")) {
     const v = (config.filesystem.permissions as Record<string, unknown>)[key.slice("filesystem.permissions.".length)];
     if (v === undefined) throw new ZgError(`unknown config key "${key}"`, { hint: `valid keys: ${SETTABLE_KEYS.join(", ")}` });
@@ -157,6 +175,12 @@ export function setConfigValue(config: Config, key: string, raw: string): Config
   if (key === "filesystem.projectRoot") {
     if (NULLISH.has(raw.toLowerCase())) return validate(withPath(config, ["filesystem", "projectRoot"], null));
     return validate(withPath(config, ["filesystem", "projectRoot"], raw));
+  }
+  if (key in EXEC_ENUMS) return validate(withPath(config, ["execution", key.slice("execution.".length)], raw.toLowerCase()));
+  if (key === "execution.defaultCwd") return validate(withPath(config, ["execution", "defaultCwd"], raw));
+  if (EXEC_LISTS.has(key)) {
+    const items = NULLISH.has(raw.toLowerCase()) ? [] : raw.split(/[,\s]+/).filter((x) => x !== "");
+    return validate(withPath(config, ["execution", key.slice("execution.".length)], items));
   }
   if (key.startsWith("filesystem.permissions.")) {
     const name = key.slice("filesystem.permissions.".length);

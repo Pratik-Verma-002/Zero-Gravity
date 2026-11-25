@@ -80,6 +80,23 @@ See [STREAMING.md](STREAMING.md) and [CONTEXT.md](CONTEXT.md) for behaviour.
 
 Protections for secrets, symlinks and path containment are code-defined and cannot be disabled by configuration.
 
+## Execution (Phase 7)
+
+| Key | Default | Allowed | Notes |
+| --- | --- | --- | --- |
+| `execution.permission` | ask | ask, deny | `deny` turns command execution off |
+| `execution.timeoutSeconds` | 120 | 1 - 3600 | A command can ask for less, never more |
+| `execution.maxOutputBytes` | 200000 | 1024 - 5000000 | Bounded memory; the start and end are kept |
+| `execution.maxConcurrent` | 1 | 1 - 4 | |
+| `execution.killGraceSeconds` | 3 | 1 - 30 | Polite stop first, then forced |
+| `execution.shell` | deny | deny, ask | `ask` allows pipes, chains and redirects, always with the stronger confirmation |
+| `execution.confirmMedium` | false | true/false | Also require `confirm` for medium-risk commands |
+| `execution.defaultCwd` | `.` | folder inside the project | |
+| `execution.envAllowlist` | empty | variable names | Added to the safe defaults; provider keys, `ZG_*` and credential-looking names are never passed |
+| `execution.extraBlockedPrograms` | empty | program names | Can only add to the built-in block list |
+
+Approval can never be switched off by configuration, and `approvalMode: read-only` always denies commands.
+
 ## Migration from version 1
 
 A version 1 file (Phase 1/2) is read as version 2 **in memory**. Every setting is preserved, nothing is rewritten, and `zg` tells you so when chat starts. The file changes on disk only when you explicitly save a setting, at which point it is written as version 2. A file that is invalid, has an unknown version, or contains unknown keys (such as `apiKey`) is rejected with an explanation and is **never overwritten**; `zg provider use` refuses to run until it is fixed.

@@ -54,5 +54,7 @@ export type OutputBlock =
   | { kind: "task-status"; progress: ProgressModel; task: TaskView }
   | { kind: "tasks"; tasks: readonly TaskView[]; activeId: string | null }
   | { kind: "task-summary"; summary: TaskSummary }
+  | { kind: "raw"; text: string }
+  | { kind: "command-preview"; preview: string; needsConfirm: boolean; manual: boolean }
   | { kind: "fs-view"; title: string; lines: readonly string[]; diff: boolean; footer?: string }
   | { kind: "version"; version: string; node: string; platform: string };

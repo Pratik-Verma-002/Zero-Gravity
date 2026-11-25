@@ -18,6 +18,12 @@ import { defaultConfig, type Config } from "../config/schema";
 import { AgentController } from "../agent/agent-controller";
 import { createProposer } from "../agent/execution/change-proposer";
 import { FsToolGateway } from "../agent/execution/fs-gateway";
+import { CommandToolGateway } from "../agent/execution/command-gateway";
+import { createCommandProposer } from "../agent/execution/command-proposer";
+import { CompositeToolGateway } from "../agent/execution/composite-gateway";
+import { CommandEngine, type PlatformFacts } from "../execution/command-engine";
+import type { ProcessManager } from "../execution/process-manager";
+import { ExecController } from "./exec-session";
 import type { FilesystemManager } from "../filesystem/filesystem-manager";
 import { openWorkspace, type Workspace, type WorkspaceInput } from "../filesystem/workspace";
 import type { ToolGateway } from "../agent/execution/tool-gateway";
@@ -47,9 +53,11 @@ export interface ChatLoopOptions {
   /** The `streaming` setting. False asks providers for one complete response instead of a stream. */
   streaming?: boolean;
   /** Context, network and system-prompt settings. Defaults are used for anything omitted. */
-  config?: Pick<Config, "context" | "network" | "systemPrompt" | "approvalMode" | "agent"> & Partial<Pick<Config, "filesystem">>;
+  config?: Pick<Config, "context" | "network" | "systemPrompt" | "approvalMode" | "agent"> & Partial<Pick<Config, "filesystem" | "execution">>;
   /** Where zg was started. Without it, file access is off (used by tests and embedding). */
   workspace?: WorkspaceInput;
+  /** Command execution facts. Defaults to the real host; tests inject their own. */
+  exec?: { platform?: PlatformFacts; env?: Readonly<Record<string, string | undefined>>; processes?: ProcessManager; customEnvVar?: string | null };
   /** Tool gateway for agent steps. Phase 5 has none (steps that need tools are reported as blocked). */
   gateway?: ToolGateway;
   session: ChatSession;
@@ -80,11 +88,13 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     approvalMode: defaultConfig().approvalMode,
     agent: defaultConfig().agent,
     filesystem: defaultConfig().filesystem,
+    execution: defaultConfig().execution,
   };
   const systemPrompt = options.config?.systemPrompt ?? null;
   settings.approvalMode = options.config?.approvalMode ?? defaultConfig().approvalMode;
   settings.agent = options.config?.agent ?? defaultConfig().agent;
   settings.filesystem = options.config?.filesystem ?? defaultConfig().filesystem;
+  settings.execution = options.config?.execution ?? defaultConfig().execution;
   const workspace: Workspace | null = options.workspace ? await openWorkspace(options.workspace, () => settings.filesystem, () => settings.approvalMode, options.now) : null;
   const contextManager = new ContextManager(session, () => policyFromSettings(settings.context));
   const fsGateway = (manager: FilesystemManager): ToolGateway =>
@@ -101,10 +111,35 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
         onUsage: (usage) => session.recordRequest(usage),
       }),
     });
+  const platformFacts: PlatformFacts = options.exec?.platform ?? hostPlatform();
+  const cmdProposer = createCommandProposer({
+    backend: () => runtime.backend,
+    network: () => settings.network,
+    policy: () => policyFromSettings(settings.context),
+    repairs: () => settings.agent.maxPlanRepairs,
+    onUsage: (usage) => session.recordRequest(usage),
+  });
+  let exec: ExecController | null = null;
+  let commandGateway: ToolGateway | null = null;
+  if (workspace?.manager) {
+    const engine = new CommandEngine({
+      validator: workspace.manager.validator,
+      settings: () => settings.execution,
+      approvalMode: () => settings.approvalMode,
+      platform: platformFacts,
+      env: options.exec?.env ?? process.env,
+      customEnvVar: () => options.exec?.customEnvVar ?? null,
+      ...(options.exec?.processes ? { processes: options.exec.processes } : {}),
+      now,
+    });
+    const parts = { fs: workspace.manager, proposer: cmdProposer, settings: () => settings.execution, platform: platformFacts, repairs: 1 };
+    exec = new ExecController(engine, parts);
+    commandGateway = new CommandToolGateway({ engine, ...parts });
+  }
   const agent = new AgentController({
     backend: () => runtime.backend,
     config: () => ({ ...settings, streaming: streamingSetting }),
-    ...(options.gateway ? { gateway: options.gateway } : workspace?.manager ? { gateway: fsGateway(workspace.manager) } : {}),
+    ...(options.gateway ? { gateway: options.gateway } : workspace?.manager ? { gateway: new CompositeToolGateway({ files: fsGateway(workspace.manager), commands: commandGateway }) } : {}),
     now,
     onUsage: (usage) => session.recordRequest(usage),
   });
@@ -149,6 +184,8 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     agent,
     context: contextManager,
     workspace,
+    exec,
+    live: { write: (t) => println(t), style, width: () => getTerminalWidth(output) },
     settings,
     systemPrompt,
     version: options.version,
@@ -361,4 +398,12 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   if (interactive && exitReason !== "command") output.write("\n");
   println(renderGoodbye(env()));
   return exitReason;
+}
+
+/** What the host looks like to the command engine (Termux is detected separately from other Linux). */
+function hostPlatform(): PlatformFacts {
+  const termux = Boolean(process.env["TERMUX_VERSION"]) || (process.env["PREFIX"]?.includes("com.termux") ?? false);
+  const raw = process.platform as string;
+  const os = termux || raw === "android" ? "android" : raw === "linux" ? "linux" : raw === "darwin" ? "macos" : raw === "win32" ? "windows" : "other";
+  return { os, isTermux: termux };
 }

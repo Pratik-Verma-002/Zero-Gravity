@@ -6,7 +6,7 @@ zg can read, search and change files **inside one explicitly chosen project fold
 
 | Implemented in Phase 6 | Planned (later phases) |
 | --- | --- |
-| Project discovery, tree, safe reading with line ranges, text/name/extension search | Terminal command execution (Phase 7) |
+| Project discovery, tree, safe reading with line ranges, text/name/extension search | Git integration (Phase 8) |
 | Create, edit (5 edit kinds), delete (files only), rename, move | Regex search, symbol/semantic search |
 | Unified diff preview, approval, stale-file detection | Interactive hunk-by-hunk approval |
 | Backups before every change, `/restore` | Backup pruning/expiry commands |

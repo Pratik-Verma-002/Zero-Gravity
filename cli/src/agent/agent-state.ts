@@ -48,7 +48,7 @@ export interface StepState {
   /** The user also gave the stronger confirmation (needed when the step deletes files). */
   confirmed?: boolean;
   /** Changes prepared for this step, waiting for the user's decision. The text is a bounded unified diff. */
-  review?: { preview: string; needsConfirm: boolean };
+  review?: { preview: string; needsConfirm: boolean; kind?: "changes" | "command" };
 }
 
 export interface StepView extends Readonly<Omit<StepState, "blockedBy">> {

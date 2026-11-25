@@ -5,7 +5,7 @@ import { providerError } from "../../src/providers/errors";
 import type { ChatMessage, ProviderError, StreamEvent } from "../../src/providers/types";
 import type { ToolGateway, ToolOutcome, ToolRequest } from "../../src/agent/execution/tool-gateway";
 
-export type CallKind = "analysis" | "plan" | "step" | "proposal" | "other";
+export type CallKind = "analysis" | "plan" | "step" | "proposal" | "command" | "other";
 export interface ScriptedCall {
   kind: CallKind;
   messages: ChatMessage[];
@@ -21,6 +21,7 @@ export function kindOf(messages: readonly ChatMessage[]): CallKind {
   if (sys.includes("create an execution plan")) return "plan";
   if (sys.includes("carrying out ONE step")) return "step";
   if (sys.includes("prepare file changes")) return "proposal";
+  if (sys.includes("propose ONE terminal command")) return "command";
   return "other";
 }
 

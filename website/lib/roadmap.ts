@@ -8,7 +8,7 @@ export interface Phase {
 }
 
 /**
- * Phases 1 to 5 follow the project briefs. Phases 6 to 15 are a PROVISIONAL
+ * Phases 1 to 8 follow the project briefs. Phases 9 to 15 are a PROVISIONAL
  * outline and should be edited to match the real plan. Only change a status
  * to "completed" after the phase has been reviewed and approved.
  */
@@ -18,9 +18,9 @@ export const phases: Phase[] = [
   { number: 3, title: "AI providers", summary: "OpenAI, Anthropic, Gemini, Ollama and OpenAI-compatible endpoints behind one interface, with environment-variable credentials and normalized errors.", status: "completed" },
   { number: 4, title: "Streaming and context management", summary: "Unified streaming engine with timeouts, bounded retry and cancellation; context budgeting, token estimates kept separate from provider-reported usage, and explicit compaction.", status: "completed" },
   { number: 5, title: "Agent engine and task planning", summary: "Task analysis, validated plans, approval, dependency-ordered execution, progress and failure recovery behind a tool interface.", status: "completed" },
-  { number: 6, title: "File system and code editing", summary: "Workspace-confined file reading and search, diff-reviewed edits with backups and restore, wired into the agent behind the permission layer. Awaiting review.", status: "in-progress" },
-  { number: 7, title: "Terminal command execution", summary: "Running commands only after explicit approval.", status: "planned" },
-  { number: 8, title: "Project awareness", summary: "Project indexing and context selection.", status: "planned" },
+  { number: 6, title: "File system and code editing", summary: "Workspace-confined file reading and search, diff-reviewed edits with backups and restore, wired into the agent behind the permission layer.", status: "completed" },
+  { number: 7, title: "Terminal command execution", summary: "Command preview, risk classification, explicit approval, bounded streaming output, timeouts and cancellation, wired into the agent behind the same permission layer. Awaiting review.", status: "in-progress" },
+  { number: 8, title: "Git integration and diff preview", summary: "Repository status, diffs and commit workflow behind approval.", status: "planned" },
   { number: 9, title: "Session persistence", summary: "Save, list and resume sessions.", status: "planned" },
   { number: 10, title: "Project memory", summary: "Long-term project memory and instructions.", status: "planned" },
   { number: 11, title: "Skills", summary: "Reusable instruction packs.", status: "planned" },

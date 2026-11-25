@@ -8,6 +8,7 @@ import type { ModelList, TokenUsage } from "../providers/types";
 import type { UsageSummary } from "../chat/session";
 import type { Style } from "./style";
 import { renderPlan, renderProgress, renderTaskList, renderTaskSummary } from "./agent-renderer";
+import { renderCommandPreview } from "./exec-renderer";
 import { renderFsView } from "./fs-renderer";
 import { symbolsFor } from "./symbols";
 
@@ -286,6 +287,10 @@ export function renderBlock(env: RenderEnv, block: OutputBlock): string {
       return renderProgress(env, block.progress);
     case "tasks":
       return renderTaskList(env, block.tasks, block.activeId);
+    case "raw":
+      return block.text;
+    case "command-preview":
+      return renderCommandPreview(env, block.preview, block.needsConfirm, { manual: block.manual });
     case "fs-view":
       return renderFsView(env, block.title, block.lines, { diff: block.diff, ...(block.footer ? { footer: block.footer } : {}) });
     case "task-summary":
