@@ -8,7 +8,7 @@ export interface Phase {
 }
 
 /**
- * Phases 1 to 9 follow the project briefs. Phases 10 to 14 are a PROVISIONAL
+ * Phases 1 to 10 follow the project briefs. Phases 11 to 14 are a PROVISIONAL
  * outline and should be edited to match the real plan. Only change a status
  * to "completed" after the phase has been reviewed and approved.
  */
@@ -20,10 +20,10 @@ export const phases: Phase[] = [
   { number: 5, title: "Agent engine and task planning", summary: "Task analysis, validated plans, approval, dependency-ordered execution, progress and failure recovery behind a tool interface.", status: "completed" },
   { number: 6, title: "File system and code editing", summary: "Workspace-confined file reading and search, diff-reviewed edits with backups and restore, wired into the agent behind the permission layer.", status: "completed" },
   { number: 7, title: "Terminal command execution", summary: "Command preview, risk classification, explicit approval, bounded streaming output, timeouts and cancellation, wired into the agent behind the same permission layer. Awaiting review.", status: "completed" },
-  { number: 8, title: "Git integration and diff preview", summary: "Real Git status, diffs, diff review, named-file staging, approved commits, branches and conflict inspection, behind the same permission and approval layers. No push, pull or history rewriting.", status: "in-progress" },
-  { number: 9, title: "Memory and session management", summary: "Save, list and resume sessions; project memory and instructions.", status: "planned" },
-  { number: 10, title: "Skills", summary: "Reusable instruction packs.", status: "planned" },
-  { number: 11, title: "MCP integration", summary: "Connect external tool servers.", status: "planned" },
+  { number: 8, title: "Git integration and diff preview", summary: "Real Git status, diffs, diff review, named-file staging, approved commits, branches and conflict inspection, behind the same permission and approval layers. No push, pull or history rewriting.", status: "completed" },
+  { number: 9, title: "Memory and session management", summary: "Local, user-controlled project memory and global preferences; saved, searchable, resumable sessions with retention, redaction, export and import. Memory is off until enabled.", status: "in-progress" },
+  { number: 10, title: "MCP integration", summary: "Connect external tool servers.", status: "planned" },
+  { number: 11, title: "Skills", summary: "Reusable instruction packs.", status: "planned" },
   { number: 12, title: "Permissions and sandboxing", summary: "Fine-grained permissions and safety controls.", status: "planned" },
   { number: 13, title: "Packaging and publishing", summary: "Verified npm release process.", status: "planned" },
   { number: 14, title: "Stabilisation and extensibility", summary: "Plugins, hardening, documentation and a 1.0 release.", status: "planned" },

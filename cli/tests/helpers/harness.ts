@@ -51,6 +51,8 @@ export interface HarnessOptions {
   gateway?: ToolGateway;
   workspace?: import("../../src/filesystem/workspace").WorkspaceInput;
   exec?: import("../../src/chat/chat-loop").ChatLoopOptions["exec"];
+  memory?: import("../../src/chat/chat-loop").ChatLoopOptions["memory"];
+  sessionId?: string;
 }
 
 /** Starts the real chat loop on in-memory streams. Fully deterministic: no TTY, no network, no API keys. */
@@ -77,7 +79,7 @@ export function startChat(options: HarnessOptions = {}): Harness {
     },
   });
   if (backend) chat.select("openai");
-  const session = new ChatSession({ id: "test-session-0001", now: options.now ?? (() => new Date(2026, 10, 9, 13, 5, 0)) });
+  const session = new ChatSession({ id: options.sessionId ?? "test-session-0001", now: options.now ?? (() => new Date(2026, 10, 9, 13, 5, 0)) });
   const terminal = terminalInfo({ colorLevel: options.colorLevel ?? 0, unicode: options.unicode ?? true });
   const done = runChat({
     input,
@@ -95,6 +97,7 @@ export function startChat(options: HarnessOptions = {}): Harness {
     ...(options.gateway ? { gateway: options.gateway } : {}),
     ...(options.workspace ? { workspace: options.workspace } : {}),
     ...(options.exec ? { exec: options.exec } : {}),
+    ...(options.memory ? { memory: options.memory } : {}),
     now: options.now ?? (() => new Date(2026, 10, 9, 13, 5, 30)),
   });
   return { input, session, backend, chat, text: () => plain(collected), raw: () => collected, done };

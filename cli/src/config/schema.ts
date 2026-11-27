@@ -200,6 +200,40 @@ export const GitSettingsSchema = z
 
 export type GitSettings = z.infer<typeof GitSettingsSchema>;
 
+/**
+ * Persistent memory (Phase 9). OFF until the user turns it on. Sensitive-data exclusion cannot be switched off:
+ * the key exists so the policy is visible, and only "true" is accepted.
+ */
+export const MemorySettingsSchema = z
+  .object({
+    enabled: z.boolean().default(false),
+    projectMemory: z.boolean().default(true),
+    globalPreferences: z.boolean().default(true),
+    /** When memory is on, store a short summary of each finished session as a project memory entry. */
+    autoSave: z.boolean().default(false),
+    autoSummarize: z.boolean().default(true),
+    excludeSensitiveData: z.literal(true, { errorMap: () => ({ message: "sensitive-data exclusion cannot be turned off" }) }).default(true),
+    maxEntries: int(10, 2_000).default(500),
+    maxEntryChars: int(50, 2_000).default(1_000),
+  })
+  .strict();
+export type MemorySettings = z.infer<typeof MemorySettingsSchema>;
+
+/** Saved chat sessions (Phase 9). Messages are redacted before they are written. */
+export const SessionSettingsSchema = z
+  .object({
+    autoSave: z.boolean().default(true),
+    autoSummarize: z.boolean().default(true),
+    /** Sessions untouched for this many days are offered for deletion by `zg sessions cleanup`. 0 = keep until deleted. */
+    retentionDays: int(0, 3_650).default(30),
+    /** Ask before deleting (a delete is never silent either way: it always needs an explicit command). */
+    confirmBeforeDelete: z.boolean().default(true),
+    maxMessages: int(10, 20_000).default(2_000),
+    maxSessions: int(1, 5_000).default(200),
+  })
+  .strict();
+export type SessionSettings = z.infer<typeof SessionSettingsSchema>;
+
 export type NetworkSettings = z.infer<typeof NetworkSettingsSchema>;
 
 const preferenceKey = z.string().regex(/^[a-zA-Z][\w-]{0,39}$/, "invalid preference name");
@@ -231,6 +265,8 @@ export const ConfigSchema = z
     filesystem: FilesystemSettingsSchema.default({}),
     execution: ExecutionSettingsSchema.default({}),
     git: GitSettingsSchema.default({}),
+    memory: MemorySettingsSchema.default({}),
+    sessions: SessionSettingsSchema.default({}),
     /** Optional standing instructions sent with every request as the system message. */
     systemPrompt: z.string().min(1).max(4_000).nullable().default(null),
     approvalMode: z.enum(APPROVAL_MODES).default("ask"),

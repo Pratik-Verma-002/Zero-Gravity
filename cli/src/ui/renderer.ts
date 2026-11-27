@@ -311,6 +311,6 @@ export function renderBlock(env: RenderEnv, block: OutputBlock): string {
   }
 }
 
-export function renderGoodbye(env: RenderEnv): string {
-  return `${INDENT}${env.style.dim("Session ended. History was in memory only and has not been saved.")}`;
+export function renderGoodbye(env: RenderEnv, saved: string | null = null): string {
+  return `${INDENT}${env.style.dim(saved ? `Session ended. ${saved}` : "Session ended. History was in memory only and has not been saved.")}`;
 }

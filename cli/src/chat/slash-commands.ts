@@ -9,6 +9,8 @@ import { fsCommands } from "./fs-commands";
 import { execCommands } from "./exec-commands";
 import type { ExecController } from "./exec-session";
 import type { GitController } from "./git-session";
+import type { MemoryController } from "./memory-session";
+import { memoryCommands } from "./memory-commands";
 import { gitCommands } from "./git-commands";
 import type { Style } from "../ui/style";
 import { agentCommands } from "./agent-commands";
@@ -42,6 +44,7 @@ export interface SlashContext {
   exec: ExecController | null;
   /** Git inspection and approved changes, or null when there is no project folder. */
   git: GitController | null;
+  memory: MemoryController | null;
   /** Prints a line immediately (live command output). Absent in tests that only inspect returned blocks. */
   live?: { write: (text: string) => void; style: Style; width: () => number };
   settings: { context: ContextSettings; network: NetworkSettings; approvalMode: ApprovalMode; agent: AgentSettings; filesystem: FilesystemSettings; execution: ExecutionSettings; git: GitSettings };
@@ -309,6 +312,7 @@ export const defaultCommands: readonly SlashCommand[] = [
   ...fsCommands,
   ...execCommands,
   ...gitCommands,
+  ...memoryCommands,
   {
     name: "usage",
     summary: "Show token usage (provider-reported, and zg's estimates separately)",

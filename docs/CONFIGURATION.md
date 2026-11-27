@@ -113,6 +113,25 @@ Approval can never be switched off by configuration, and `approvalMode: read-onl
 
 Approval can never be switched off, and `approvalMode: read-only` always denies Git changes. Push, pull, force and history rewriting do not exist. See [GIT.md](GIT.md).
 
+## Memory and sessions (Phase 9)
+
+| Key | Default | Allowed | Notes |
+| --- | --- | --- | --- |
+| `memory.enabled` | false | true/false | Persistent memory is off until you enable it (`zg memory enable`) |
+| `memory.projectMemory` | true | true/false | Project notes allowed (when memory is on) |
+| `memory.globalPreferences` | true | true/false | Global preferences allowed (when memory is on) |
+| `memory.autoSave` | false | true/false | Also add each finished session's summary to project memory |
+| `memory.autoSummarize` | true | true/false | Reserved for memory summaries; session summaries use `sessions.autoSummarize` |
+| `memory.excludeSensitiveData` | true | **true only** | Cannot be turned off |
+| `memory.maxEntries` / `maxEntryChars` | 500 / 1000 | 10-2000 / 50-2000 | |
+| `sessions.autoSave` | true | true/false | Save conversations locally as you chat; `false` saves nothing |
+| `sessions.autoSummarize` | true | true/false | Summary at the end of a session (sent to your provider when one is connected) |
+| `sessions.retentionDays` | 30 | 0-3650 | Older sessions are offered for deletion by `zg sessions cleanup`; 0 keeps them until you delete them |
+| `sessions.confirmBeforeDelete` | true | true/false | Ask before deleting (a delete is always an explicit command) |
+| `sessions.maxMessages` / `maxSessions` | 2000 / 200 | 10-20000 / 1-5000 | |
+
+Invalid values are rejected with an explanation and the file is not changed. See [MEMORY.md](MEMORY.md), [SESSIONS.md](SESSIONS.md) and [PRIVACY.md](PRIVACY.md).
+
 ## Migration from version 1
 
 A version 1 file (Phase 1/2) is read as version 2 **in memory**. Every setting is preserved, nothing is rewritten, and `zg` tells you so when chat starts. The file changes on disk only when you explicitly save a setting, at which point it is written as version 2. A file that is invalid, has an unknown version, or contains unknown keys (such as `apiKey`) is rejected with an explanation and is **never overwritten**; `zg provider use` refuses to run until it is fixed.

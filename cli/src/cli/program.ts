@@ -6,6 +6,8 @@ import { registerConfig } from "./commands/config";
 import { registerDoctor } from "./commands/doctor";
 import { registerInit } from "./commands/init";
 import { registerProviders } from "./commands/providers";
+import { registerMemory } from "./commands/memory";
+import { registerSessions } from "./commands/sessions";
 
 export function buildProgram(ctx: CliContext = createContext()): Command {
   const program = new Command();
@@ -27,6 +29,8 @@ export function buildProgram(ctx: CliContext = createContext()): Command {
   registerConfig(program, ctx);
   registerChat(program, ctx);
   registerProviders(program, ctx);
+  registerMemory(program, ctx);
+  registerSessions(program, ctx);
 
   // `zg` with no arguments launches the same interactive chat as `zg chat`.
   program.action(async () => {

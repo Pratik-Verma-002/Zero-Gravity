@@ -56,6 +56,18 @@ describe("portability (static checks)", () => {
       expect(`${s.file}: ${/["'`](push|pull|fetch|reset|clean|rebase|merge|checkout|restore|stash)["'`]/.test(s.text) && s.file.startsWith("src/git/git-validation") === false && s.file.includes("git-validation") === false && /args\.push\(\s*["'](push|pull|reset|clean)/.test(s.text)}`).toBe(`${s.file}: false`);
     }
   });
+  it("Phase 9 memory code builds paths only from the data folder it is given, reads no environment, and never touches the network", () => {
+    const mem = sources.filter((s) => s.file.startsWith("src/memory/"));
+    expect(mem.length).toBeGreaterThanOrEqual(10);
+    for (const s of mem) {
+      expect(`${s.file}: ${/process\.platform|process\.env|node:os|homedir\(|["']\/(usr|data|etc|tmp|home)\/|C:\\\\/.test(s.text)}`).toBe(`${s.file}: false`);
+      expect(`${s.file}: ${/node:http|node:https|node:net|node:dgram|\bfetch\(|node:child_process|\beval\(|new Function\(/.test(s.text)}`).toBe(`${s.file}: false`);
+    }
+    for (const f of ["src/chat/memory-session.ts", "src/chat/memory-commands.ts", "src/cli/commands/memory.ts", "src/cli/commands/sessions.ts"]) {
+      const t = (sources.find((x) => x.file === f) as { text: string }).text;
+      expect(`${f}: ${/process\.platform|["']\/(usr|data|etc|tmp|home)\/|C:\\\\/.test(t)}`).toBe(`${f}: false`);
+    }
+  });
   it("Phase 6 filesystem code spawns nothing, evals nothing, hardcodes no platform paths and is the only agent-adjacent code touching node:fs", () => {
     const fsCode = sources.filter((s) => s.file.startsWith("src/filesystem/") || s.file === "src/ui/fs-renderer.ts" || s.file === "src/chat/fs-commands.ts");
     expect(fsCode.length).toBeGreaterThanOrEqual(18);

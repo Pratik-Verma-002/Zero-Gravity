@@ -25,6 +25,11 @@ import { CommandEngine, type PlatformFacts } from "../execution/command-engine";
 import type { ProcessManager } from "../execution/process-manager";
 import { ExecController } from "./exec-session";
 import { GitController } from "./git-session";
+import { MemoryController } from "./memory-session";
+import { MemoryManager } from "../memory/memory-manager";
+import { SessionManager } from "../memory/session-manager";
+import { Layout, MemoryStore, projectIdFor } from "../memory/memory-store";
+import type { OsFamily } from "../platform/detect";
 import { GitManager } from "../git/git-manager";
 import { GitRunner } from "../git/git-runner";
 import { GitToolGateway } from "../agent/execution/git-gateway";
@@ -58,10 +63,12 @@ export interface ChatLoopOptions {
   /** The `streaming` setting. False asks providers for one complete response instead of a stream. */
   streaming?: boolean;
   /** Context, network and system-prompt settings. Defaults are used for anything omitted. */
-  config?: Pick<Config, "context" | "network" | "systemPrompt" | "approvalMode" | "agent"> & Partial<Pick<Config, "filesystem" | "execution" | "git">>;
+  config?: Pick<Config, "context" | "network" | "systemPrompt" | "approvalMode" | "agent"> & Partial<Pick<Config, "filesystem" | "execution" | "git" | "memory" | "sessions">>;
   /** Where zg was started. Without it, file access is off (used by tests and embedding). */
   workspace?: WorkspaceInput;
   /** Command execution facts. Defaults to the real host; tests inject their own. */
+  /** Memory and saved sessions (Phase 9). Without it nothing is saved and /memory and /session say so. */
+  memory?: { dataDir: string; os: OsFamily; /** Overrides the project folder found by the workspace. */ projectRoot?: string; saveSetting?: (key: string, value: boolean) => Promise<void>; /** Session id (or prefix) to resume at start. */ resume?: string | null };
   exec?: { platform?: PlatformFacts; env?: Readonly<Record<string, string | undefined>>; processes?: ProcessManager; customEnvVar?: string | null };
   /** Tool gateway for agent steps. Phase 5 has none (steps that need tools are reported as blocked). */
   gateway?: ToolGateway;
@@ -95,6 +102,8 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     filesystem: defaultConfig().filesystem,
     execution: defaultConfig().execution,
     git: defaultConfig().git,
+    memory: defaultConfig().memory,
+    sessions: defaultConfig().sessions,
   };
   const systemPrompt = options.config?.systemPrompt ?? null;
   settings.approvalMode = options.config?.approvalMode ?? defaultConfig().approvalMode;
@@ -102,6 +111,8 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   settings.filesystem = options.config?.filesystem ?? defaultConfig().filesystem;
   settings.execution = options.config?.execution ?? defaultConfig().execution;
   settings.git = options.config?.git ?? defaultConfig().git;
+  settings.memory = options.config?.memory ?? defaultConfig().memory;
+  settings.sessions = options.config?.sessions ?? defaultConfig().sessions;
   const workspace: Workspace | null = options.workspace ? await openWorkspace(options.workspace, () => settings.filesystem, () => settings.approvalMode, options.now) : null;
   const contextManager = new ContextManager(session, () => policyFromSettings(settings.context));
   const fsGateway = (manager: FilesystemManager): ToolGateway =>
@@ -171,6 +182,27 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     git = new GitController(gitManager, createConflictExplainer(gitAi));
     gitGateway = new GitToolGateway({ git: gitManager, proposer: createGitProposer(gitAi), settings: () => settings.git, repairs: 1 });
   }
+  let memoryCtl: MemoryController | null = null;
+  const background: string[] = [];
+  if (options.memory) {
+    const mo = options.memory;
+    const root = mo.projectRoot ?? workspace?.manager?.root ?? null;
+    const project = root ? await projectIdFor(root, mo.os) : null;
+    const store = new MemoryStore(new Layout(mo.dataDir, mo.os), now);
+    memoryCtl = new MemoryController({
+      memory: new MemoryManager({ store, settings: () => settings.memory, project, now }),
+      sessions: new SessionManager({ store, settings: () => settings.sessions, project, os: mo.os, now }),
+      session,
+      runtime,
+      memorySettings: () => settings.memory,
+      sessionSettings: () => settings.sessions,
+      timeoutMs: () => settings.network.requestTimeoutSeconds * 1000,
+      ...(mo.saveSetting ? { saveSetting: mo.saveSetting } : {}),
+      dataDir: mo.dataDir,
+      onProblem: (t) => background.push(t),
+    });
+  }
+  let effectiveSystem: string | null = systemPrompt;
   const agent = new AgentController({
     backend: () => runtime.backend,
     config: () => ({ ...settings, streaming: streamingSetting }),
@@ -221,9 +253,10 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     workspace,
     exec,
     git,
+    memory: memoryCtl,
     live: { write: (t) => println(t), style, width: () => getTerminalWidth(output) },
     settings,
-    systemPrompt,
+    systemPrompt: effectiveSystem,
     version: options.version,
     terminal: {
       interactive,
@@ -289,7 +322,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     // The new message is sent with the history but only becomes part of the history if the turn completes.
     let prepared;
     try {
-      prepared = contextManager.prepare({ text, provider: view.providerId ?? backend.id, model: view.model, systemPrompt });
+      prepared = contextManager.prepare({ text, provider: view.providerId ?? backend.id, model: view.model, systemPrompt: effectiveSystem });
     } catch (err) {
       inflight = null;
       if (!(err instanceof ContextError)) throw err;
@@ -370,6 +403,8 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
 
   /** Returns true when the loop should end. */
   async function handleLine(raw: string): Promise<boolean> {
+    if (memoryCtl) effectiveSystem = await memoryCtl.systemPrompt(systemPrompt);
+    for (const b of background.splice(0)) notice("warn", b);
     const text = sanitizeForDisplay(raw).trim();
     if (text === "") return false;
 
@@ -405,6 +440,17 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   printStartup();
   for (const text of options.notices ?? []) notice("warn", redactSecrets(text));
 
+  if (memoryCtl) {
+    const mc = memoryCtl;
+    println(`  ${style.dim(`Session ${session.shortId} ${style.unicode ? "·" : "-"} ${mc.saving ? `saved on this computer for ${settings.sessions.retentionDays === 0 ? "as long as you keep it" : `${settings.sessions.retentionDays} days`}` : "not saved"} ${style.unicode ? "·" : "-"} memory ${settings.memory.enabled ? "on" : "off"}`)}\n`);
+    if (options.memory?.resume) {
+      rl.pause(); // piped lines must wait: the loop below is not reading yet
+      const outcome = await executeSlashCommand({ name: "session", args: `resume ${options.memory.resume}` }, slashContext(new AbortController().signal));
+      printBlocks(outcome.blocks);
+      rl.resume();
+    }
+  }
+
   const prompt = (): void => {
     if (interactive) rl.prompt();
   };
@@ -432,7 +478,19 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   }
 
   if (interactive && exitReason !== "command") output.write("\n");
-  println(renderGoodbye(env()));
+  let saved: string | null = null;
+  if (memoryCtl) {
+    const mc = memoryCtl;
+    const wait = mc.hasSaved && settings.sessions.autoSummarize && runtime.backend !== null;
+    if (wait) spinner.start(`Saving the session summary${symbolsFor(style.unicode).ellipsis}`);
+    const fin = await mc.finalize(AbortSignal.timeout(Math.max(5, settings.network.requestTimeoutSeconds) * 1000));
+    spinner.stop();
+    for (const b of background.splice(0)) notice("warn", b);
+    if (fin.note) notice("warn", fin.note);
+    if (mc.hasSaved) saved = `Session ${session.shortId} was saved on this computer${fin.summary ? ` with a ${fin.summary === "ai" ? "summary" : "plain summary"}` : ""}${fin.remembered ? " and added to project memory" : ""}. Continue it later with: zg sessions resume ${session.shortId}`;
+    else saved = settings.sessions.autoSave ? "Nothing was saved (the session had no messages, or there is no project folder)." : "Session saving is off (sessions.autoSave), so nothing was saved.";
+  }
+  println(renderGoodbye(env(), saved));
   return exitReason;
 }
 

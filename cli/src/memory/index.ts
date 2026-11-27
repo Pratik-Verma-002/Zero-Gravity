@@ -1,5 +1,9 @@
-/**
- * EXTENSION POINT (later phases). Nothing here is implemented in Phase 1.
- * Session history and project memory will live behind this module.
- */
-export {};
+export * from "./memory-types";
+export * from "./memory-policy";
+export * from "./memory-migration";
+export * from "./memory-store";
+export * from "./memory-index";
+export * from "./memory-search";
+export * from "./memory-summary";
+export * from "./memory-manager";
+export * from "./session-manager";

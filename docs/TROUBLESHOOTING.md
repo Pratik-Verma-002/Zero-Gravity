@@ -60,6 +60,10 @@ See the table in [FILESYSTEM.md](FILESYSTEM.md#troubleshooting): no workspace, h
 
 See the table in [GIT.md](GIT.md#troubleshooting): Git missing or too old, not a repository, dubious ownership, identity, stale previews, dirty-tree switches.
 
+## Memory and sessions (Phase 9)
+
+See the table in [PRIVACY.md](PRIVACY.md#troubleshooting): memory off, secrets refused, wrong project, newer file format, set-aside damaged files, unwritable data folder, `--yes` without a terminal.
+
 ## Agent tasks (Phase 5)
 
 **"No AI provider is connected ... Nothing was simulated"**: `/task new` needs a configured provider. Use `/provider`.

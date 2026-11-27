@@ -12,6 +12,8 @@
 
 - `git-read` steps read real repository status, diffs and recent commits and the model analyses them. `git-change` steps (stage, unstage, commit, create/switch branch) show a **GIT CHANGE PREVIEW** or **COMMIT PREVIEW** and run only after `/task approve-step`, even in auto-edit mode. A step is either `git-read` or `git-change` and cannot be mixed with file or command capabilities. See [GIT.md](GIT.md).
 
+- Saved sessions (Phase 9) restore the conversation, **not** running tasks: task plans and approvals are in memory only and are not restored on resume. Finished tasks appear in the conversation as their summary and are saved with it. See [SESSIONS.md](SESSIONS.md).
+
 ## Implemented vs planned
 
 | Implemented (Phases 5-8) | Planned (later phases) |
@@ -19,7 +21,7 @@
 | Task analysis, plan generation and validation with your provider | Memory and session management (Phase 9) |
 | Plan approval, rejection, revision, per-step approval | Regex/semantic search |
 | Dependency-ordered execution, failure handling, retry | Hunk-level approval |
-| Pause, resume, cancel, progress display, summaries | Persistent task storage and resuming after restart |
+| Pause, resume, cancel, progress display, summaries | Persistent task storage and resuming tasks after restart (conversations resume since Phase 9; tasks do not) |
 | `ToolGateway` interface, `FsToolGateway` (file tools) and `PermissionGate` | Command-capable `ToolGateway` |
 
 ## Commands

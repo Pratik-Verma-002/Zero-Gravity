@@ -73,6 +73,10 @@ Written for Linux, macOS, Windows (PowerShell/CMD) and Termux, but **only run on
 
 Uses the real `git` (2.31+) started directly, never through a shell, so it behaves the same on Linux, macOS, Windows and Termux (`pkg install git`). Hardening uses `/dev/null` or `NUL` for the hooks path by platform. Git code uses no `node:fs`, `process.env` or `child_process` (`tests/portability.test.ts`). Tested on Linux with real temporary repositories only. **Not run on Windows, macOS or Termux.** See [GIT.md](GIT.md#platform-notes-and-termux).
 
+## Memory and sessions (Phase 9)
+
+The data folder comes from the existing platform logic (`ZG_CONFIG_DIR`, `$XDG_CONFIG_HOME` or `~/.config` on Linux and Termux, `~/Library/Application Support` on macOS, `%APPDATA%` on Windows); memory code takes that folder as an argument and joins paths with the target platform's own rules (`tests/memory-core.test.ts` checks Windows, macOS and Termux layouts as pure strings; `tests/portability.test.ts` checks no hard-coded paths, environment or network use). Project identity compares Windows paths case-insensitively. No editor or full-screen mode is needed, so it works in Termux. Run for real on **Linux only**; Windows, macOS and Termux are **not run**. See [PRIVACY.md](PRIVACY.md#termux-android).
+
 ## Agent tasks (Phase 5)
 
 The agent code uses only Node built-ins and the existing dependencies, spawns no processes and uses no native modules or full-screen modes; `tests/portability.test.ts` checks this statically. Task output is plain wrapped text with an ASCII fallback. Tested on Linux only (offline, mock providers and a fake local server through a pseudo-terminal). **Not run on Termux, Windows or macOS.**

@@ -42,7 +42,7 @@ export interface UsageSummary {
  * Nothing is persisted: persistence and resume belong to a later phase.
  */
 export class ChatSession {
-  readonly id: string;
+  #id: string;
   readonly createdAt: Date;
   readonly #now: () => Date;
   #messages: Message[] = [];
@@ -52,13 +52,38 @@ export class ChatSession {
   #last: TokenUsage | null = null;
   #totals = { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
   #estimated = { requests: 0, last: null as number | null, total: 0 };
+  #listeners: ((m: Message) => void)[] = [];
   #archive: Message[] = [];
   #compaction: CompactionState | null = null;
 
   constructor(options: SessionOptions = {}) {
     this.#now = options.now ?? (() => new Date());
-    this.id = options.id ?? randomUUID();
+    this.#id = options.id ?? randomUUID();
     this.createdAt = this.#now();
+  }
+
+  get id(): string {
+    return this.#id;
+  }
+
+  /** Called after every message added with add(). Used to save the session; a listener's failure never breaks the chat. */
+  onMessage(listener: (m: Message) => void): void {
+    this.#listeners.push(listener);
+  }
+
+  /**
+   * Replace this conversation with an earlier one (resume) or an empty one (new session). Listeners are NOT
+   * called for restored messages: they are already saved. `compaction` puts the oldest `count` restored messages
+   * into the archive behind a note, exactly like /compact does.
+   */
+  restore(input: { id: string; messages: readonly { seq: number; role: MessageRole; content: string; timestamp: Date }[]; compaction?: { count: number; note: string; method: CompactionMethod } }): void {
+    this.#id = input.id;
+    this.#messages = input.messages.map((m) => Object.freeze({ seq: m.seq, role: m.role, content: m.content, timestamp: m.timestamp }));
+    this.#seq = input.messages.reduce((n, m) => Math.max(n, m.seq), 0);
+    this.#archive = [];
+    this.#compaction = null;
+    const c = input.compaction;
+    if (c && c.count >= 2 && c.count % 2 === 0 && c.count <= this.#messages.length - 2) this.applyCompaction(c.count, { method: c.method, note: c.note });
   }
 
   /** First 8 characters of the id, for compact display. */
@@ -81,6 +106,13 @@ export class ChatSession {
       timestamp: this.#now(),
     });
     this.#messages.push(message);
+    for (const l of this.#listeners) {
+      try {
+        l(message);
+      } catch {
+        /* saving must never break the conversation */
+      }
+    }
     return message;
   }
 

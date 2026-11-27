@@ -24,8 +24,8 @@ export const features: Feature[] = [
   },
   {
     slug: "in-memory-sessions",
-    title: "In-memory sessions",
-    description: "Each run has a unique session id, creation time and ordered message history. Nothing is saved to disk.",
+    title: "Session history",
+    description: "Each run has a unique session id, creation time and ordered message history.",
     status: "implemented",
   },
   {
@@ -102,10 +102,15 @@ export const features: Feature[] = [
     description: "Real Git status, diffs, history, branches and conflict inspection. Staging of named files, commits and branch changes are shown as a preview and run only after you approve. No push, pull, force-push, reset or history rewriting. Tested on Linux only.",
     status: "implemented",
   },
+  {
+    slug: "memory-sessions",
+    title: "Memory and saved sessions",
+    description: "Chats are saved locally (turn off any time) and can be listed, searched, exported and resumed in the same project. Persistent project memory and global preferences are off until you enable them; secrets are never stored (detection is pattern-based, not perfect). Nothing is deleted without confirmation. Tested on Linux only.",
+    status: "implemented",
+  },
   // Planned: nothing below exists yet.
   { slug: "mcp", title: "MCP integration", description: "Connect external tools through the Model Context Protocol.", status: "planned" },
   { slug: "skills", title: "Skills", description: "Reusable instruction packs for repeatable workflows.", status: "planned" },
-  { slug: "persistent-sessions", title: "Persistent sessions", description: "Save, list and resume conversations across runs.", status: "planned" },
   {
     slug: "verified-platforms",
     title: "Verified cross-platform support",

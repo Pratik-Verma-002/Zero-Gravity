@@ -2,7 +2,7 @@
 
 An independent AI coding terminal. Command: `zg`.
 
-> **Status: Phase 8 (Git integration and diff preview), version 0.1.0, awaiting review.**
+> **Status: Phase 9 (memory and session management), version 0.1.0, awaiting review.**
 > Providers (OpenAI, Anthropic Claude, Google Gemini, Ollama, OpenAI-compatible) stream through a unified event engine with idle timeouts, bounded retry and cancellation. Conversations are budgeted against a configurable context window, with explicit, user-triggered compaction. All of it is tested with automated fakes and a local test server, **not against the live services** (see [docs/STREAMING.md](docs/STREAMING.md#provider-compatibility)). The agent can plan tasks, read and search your project and, after you approve a diff, edit files with backups. There is no command execution yet.
 
 ## What works today
@@ -36,7 +36,7 @@ Shell instructions for Termux, Ubuntu/Linux, macOS, PowerShell and CMD are in [d
 
 ## Interactive chat
 
-Slash commands (case-insensitive, never sent to a provider): `/help`, `/exit`, `/quit`, `/clear`, `/history`, `/status`, `/version`, `/provider [id]`, `/model [id]`, `/models`, `/connect`, `/disconnect`, `/usage`, `/context`, `/compact [ai|excerpt]`, `/plan`, `/tasks`, `/task ...`.
+Slash commands (case-insensitive, never sent to a provider; `/memory`, `/session` and `/sessions` are described under Memory below): `/help`, `/exit`, `/quit`, `/clear`, `/history`, `/status`, `/version`, `/provider [id]`, `/model [id]`, `/models`, `/connect`, `/disconnect`, `/usage`, `/context`, `/compact [ai|excerpt]`, `/plan`, `/tasks`, `/task ...`.
 
 - **Streaming:** replies appear as they arrive. A reply is complete only when the provider says so; the chat then prints "Response complete" and the token usage the provider reported.
 - **Recovery:** idle timeout (`network.requestTimeoutSeconds`), and automatic bounded retry of transient failures before any text is shown (`network.retry.*`). See [docs/STREAMING.md](docs/STREAMING.md).
@@ -62,9 +62,13 @@ Slash commands (case-insensitive, never sent to a provider): `/help`, `/exit`, `
 
 `/git status|diff [staged|commit <rev>|a..b]|branches|log [n]|show <rev>|remotes|conflicts [explain|resolve <file>]|review|restore <file>` read the real repository. `/git stage|unstage <file...>`, `/git commit [message]`, `/git branch|switch <name>` show a **GIT CHANGE PREVIEW** or **COMMIT PREVIEW** and run only after `/git approve`. Named files only (never `add -A`), no amend, no push/pull, no reset/clean, credentials hidden. Details: [docs/GIT.md](docs/GIT.md).
 
+### Memory and saved sessions (Phase 9)
+
+`zg memory [status|list|search|show|add|edit|delete|clear|enable|disable]` and `zg sessions [list|show|resume|search|rename|export|import|delete|cleanup]`; in the chat `/memory …`, `/session …`, `/sessions`. **Persistent memory is off until you enable it**; notes are per project (plus optional global preferences), stored locally, and never include detected secrets. Chats are saved locally by default (`sessions.autoSave`, 30-day retention that only *offers* deletion, summaries at the end) and can be resumed in the same project only. Nothing is deleted without confirmation. Details: [docs/MEMORY.md](docs/MEMORY.md), [docs/SESSIONS.md](docs/SESSIONS.md), [docs/PRIVACY.md](docs/PRIVACY.md).
+
 ### Known limitations
 
-No live-provider testing yet; token counts before a request are heuristic estimates (provider counting endpoints are not used); markdown is shown as plain text; no persistent history or resume; no multi-line input; file, command and Git tools are tested on Linux only; bundled model lists are static and unverified; custom endpoints must implement the standard `/chat/completions` format.
+No live-provider testing yet; token counts before a request are heuristic estimates (provider counting endpoints are not used); markdown is shown as plain text; sensitive-data detection is pattern-based and not perfect; saved files are not encrypted; running agent tasks are not saved or resumed; no multi-line input; file, command and Git tools are tested on Linux only; bundled model lists are static and unverified; custom endpoints must implement the standard `/chat/completions` format.
 
 ## Repository layout
 
