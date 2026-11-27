@@ -96,6 +96,12 @@ export const features: Feature[] = [
     description: "Commands are shown as a preview with risk and working directory, and run only after you approve. Direct execution without a shell by default, bounded streaming output, timeouts, Ctrl+C cancellation and secret redaction. It is not a sandbox. Tested on Linux only.",
     status: "implemented",
   },
+  {
+    slug: "git-integration",
+    title: "Git integration and diff review",
+    description: "Real Git status, diffs, history, branches and conflict inspection. Staging of named files, commits and branch changes are shown as a preview and run only after you approve. No push, pull, force-push, reset or history rewriting. Tested on Linux only.",
+    status: "implemented",
+  },
   // Planned: nothing below exists yet.
   { slug: "mcp", title: "MCP integration", description: "Connect external tools through the Model Context Protocol.", status: "planned" },
   { slug: "skills", title: "Skills", description: "Reusable instruction packs for repeatable workflows.", status: "planned" },

@@ -24,7 +24,7 @@ export interface ProgressModel {
   blocked: { id: string; title: string; reason: string }[];
   remaining: number;
   /** Prepared changes waiting for the user's decision (a bounded diff). */
-  review: { stepId: string; preview: string; needsConfirm: boolean; kind?: "changes" | "command" } | null;
+  review: { stepId: string; preview: string; needsConfirm: boolean; kind?: "changes" | "command" | "git" } | null;
 }
 
 export const STATUS_LABEL: Record<TaskStatus, string> = {

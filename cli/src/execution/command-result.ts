@@ -1,4 +1,4 @@
-import type { CommandRisk } from "./command-types";
+import type { CommandRisk, CommandSource } from "./command-types";
 import type { RunStatus } from "./process-manager";
 import type { Termination } from "./cancellation";
 
@@ -18,7 +18,9 @@ export interface CommandResult {
   outputTruncated: boolean;
   omittedBytes: number;
   startedAt: string;
-  source: "agent" | "typed" | "ai-proposed";
+  source: CommandSource;
+  /** Only for Git inspection: standard output exactly as written (untrusted; clean it before showing). */
+  stdoutRaw?: string;
 }
 
 export const STATUS_WORD: Record<RunStatus, string> = {

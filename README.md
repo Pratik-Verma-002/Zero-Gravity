@@ -2,7 +2,7 @@
 
 An independent AI coding terminal. Command: `zg`.
 
-> **Status: Phase 7 (terminal command execution), version 0.1.0, awaiting review.**
+> **Status: Phase 8 (Git integration and diff preview), version 0.1.0, awaiting review.**
 > Providers (OpenAI, Anthropic Claude, Google Gemini, Ollama, OpenAI-compatible) stream through a unified event engine with idle timeouts, bounded retry and cancellation. Conversations are budgeted against a configurable context window, with explicit, user-triggered compaction. All of it is tested with automated fakes and a local test server, **not against the live services** (see [docs/STREAMING.md](docs/STREAMING.md#provider-compatibility)). The agent can plan tasks, read and search your project and, after you approve a diff, edit files with backups. There is no command execution yet.
 
 ## What works today
@@ -58,9 +58,13 @@ Slash commands (case-insensitive, never sent to a provider): `/help`, `/exit`, `
 
 `/exec run <request>` (the AI proposes a command), `/exec cmd <program args>` (you type it), `/exec approve [confirm]`, `/exec reject`, `/exec status|cancel|history [n]|clear|help`. Every command is shown as a **COMMAND PREVIEW** with its exact text, folder and risk, and nothing runs until you approve. Programs run directly (no shell) inside the project folder with a minimal environment, bounded output and a timeout; Ctrl+C cancels. It is not a sandbox. Details: [docs/EXECUTION.md](docs/EXECUTION.md).
 
+### Git integration (Phase 8)
+
+`/git status|diff [staged|commit <rev>|a..b]|branches|log [n]|show <rev>|remotes|conflicts [explain|resolve <file>]|review|restore <file>` read the real repository. `/git stage|unstage <file...>`, `/git commit [message]`, `/git branch|switch <name>` show a **GIT CHANGE PREVIEW** or **COMMIT PREVIEW** and run only after `/git approve`. Named files only (never `add -A`), no amend, no push/pull, no reset/clean, credentials hidden. Details: [docs/GIT.md](docs/GIT.md).
+
 ### Known limitations
 
-No live-provider testing yet; token counts before a request are heuristic estimates (provider counting endpoints are not used); markdown is shown as plain text; no persistent history or resume; no multi-line input; no command execution; file tools are tested on Linux only; bundled model lists are static and unverified; custom endpoints must implement the standard `/chat/completions` format.
+No live-provider testing yet; token counts before a request are heuristic estimates (provider counting endpoints are not used); markdown is shown as plain text; no persistent history or resume; no multi-line input; file, command and Git tools are tested on Linux only; bundled model lists are static and unverified; custom endpoints must implement the standard `/chat/completions` format.
 
 ## Repository layout
 

@@ -6,7 +6,7 @@ zg can run a terminal command for you, but only after you have seen exactly what
 
 | Implemented (Phase 7) | Planned (later phases) |
 | --- | --- |
-| Command preview, risk classification, approval, direct execution, streaming output, timeouts, cancellation, history | Git integration and diff preview (Phase 8) |
+| Command preview, risk classification, approval, direct execution, streaming output, timeouts, cancellation, history | Memory and session management (Phase 9) |
 | `/exec` commands and agent `run-command` steps | Real sandboxing (containers, OS-level confinement) |
 | Opt-in shell mode with stronger confirmation | Inspecting scripts and `package.json` scripts before running them |
 

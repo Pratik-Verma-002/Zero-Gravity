@@ -56,6 +56,10 @@ Start with `zg doctor` and `zg auth status`. Neither contacts a provider or prin
 
 See the table in [FILESYSTEM.md](FILESYSTEM.md#troubleshooting): no workspace, home folder refused, protected files, stale files, restore conflicts.
 
+## Git (Phase 8)
+
+See the table in [GIT.md](GIT.md#troubleshooting): Git missing or too old, not a repository, dubious ownership, identity, stale previews, dirty-tree switches.
+
 ## Agent tasks (Phase 5)
 
 **"No AI provider is connected ... Nothing was simulated"**: `/task new` needs a configured provider. Use `/provider`.

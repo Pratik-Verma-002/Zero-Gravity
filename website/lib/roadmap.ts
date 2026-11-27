@@ -8,7 +8,7 @@ export interface Phase {
 }
 
 /**
- * Phases 1 to 8 follow the project briefs. Phases 9 to 15 are a PROVISIONAL
+ * Phases 1 to 9 follow the project briefs. Phases 10 to 14 are a PROVISIONAL
  * outline and should be edited to match the real plan. Only change a status
  * to "completed" after the phase has been reviewed and approved.
  */
@@ -19,13 +19,12 @@ export const phases: Phase[] = [
   { number: 4, title: "Streaming and context management", summary: "Unified streaming engine with timeouts, bounded retry and cancellation; context budgeting, token estimates kept separate from provider-reported usage, and explicit compaction.", status: "completed" },
   { number: 5, title: "Agent engine and task planning", summary: "Task analysis, validated plans, approval, dependency-ordered execution, progress and failure recovery behind a tool interface.", status: "completed" },
   { number: 6, title: "File system and code editing", summary: "Workspace-confined file reading and search, diff-reviewed edits with backups and restore, wired into the agent behind the permission layer.", status: "completed" },
-  { number: 7, title: "Terminal command execution", summary: "Command preview, risk classification, explicit approval, bounded streaming output, timeouts and cancellation, wired into the agent behind the same permission layer. Awaiting review.", status: "in-progress" },
-  { number: 8, title: "Git integration and diff preview", summary: "Repository status, diffs and commit workflow behind approval.", status: "planned" },
-  { number: 9, title: "Session persistence", summary: "Save, list and resume sessions.", status: "planned" },
-  { number: 10, title: "Project memory", summary: "Long-term project memory and instructions.", status: "planned" },
-  { number: 11, title: "Skills", summary: "Reusable instruction packs.", status: "planned" },
-  { number: 12, title: "MCP integration", summary: "Connect external tool servers.", status: "planned" },
-  { number: 13, title: "Permissions and sandboxing", summary: "Fine-grained permissions and safety controls.", status: "planned" },
-  { number: 14, title: "Packaging and publishing", summary: "Verified npm release process.", status: "planned" },
-  { number: 15, title: "Stabilisation and extensibility", summary: "Plugins, hardening, documentation and a 1.0 release.", status: "planned" },
+  { number: 7, title: "Terminal command execution", summary: "Command preview, risk classification, explicit approval, bounded streaming output, timeouts and cancellation, wired into the agent behind the same permission layer. Awaiting review.", status: "completed" },
+  { number: 8, title: "Git integration and diff preview", summary: "Real Git status, diffs, diff review, named-file staging, approved commits, branches and conflict inspection, behind the same permission and approval layers. No push, pull or history rewriting.", status: "in-progress" },
+  { number: 9, title: "Memory and session management", summary: "Save, list and resume sessions; project memory and instructions.", status: "planned" },
+  { number: 10, title: "Skills", summary: "Reusable instruction packs.", status: "planned" },
+  { number: 11, title: "MCP integration", summary: "Connect external tool servers.", status: "planned" },
+  { number: 12, title: "Permissions and sandboxing", summary: "Fine-grained permissions and safety controls.", status: "planned" },
+  { number: 13, title: "Packaging and publishing", summary: "Verified npm release process.", status: "planned" },
+  { number: 14, title: "Stabilisation and extensibility", summary: "Plugins, hardening, documentation and a 1.0 release.", status: "planned" },
 ];

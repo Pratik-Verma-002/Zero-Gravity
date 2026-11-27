@@ -7,7 +7,7 @@ import { z } from "zod";
  */
 export type CommandSpec = { kind: "direct"; program: string; args: string[] } | { kind: "shell"; line: string };
 
-export type CommandSource = "agent" | "typed" | "ai-proposed";
+export type CommandSource = "agent" | "typed" | "ai-proposed" | "git";
 
 export interface CommandRequest {
   spec: CommandSpec;

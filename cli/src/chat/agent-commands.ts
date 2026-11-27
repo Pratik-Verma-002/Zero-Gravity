@@ -79,7 +79,7 @@ function planBlock(ctx: SlashContext, view: TaskView): OutputBlock {
 }
 
 /** Blocks that describe where a task ended up after a command, and what the user can do next. */
-function outcomeBlocks(ctx: SlashContext, view: TaskView): OutputBlock[] {
+export function outcomeBlocks(ctx: SlashContext, view: TaskView): OutputBlock[] {
   const status = { kind: "task-status", progress: buildProgress(view), task: view } satisfies OutputBlock;
   switch (view.status) {
     case "awaiting-approval":
@@ -89,7 +89,7 @@ function outcomeBlocks(ctx: SlashContext, view: TaskView): OutputBlock[] {
     case "awaiting-step-approval": {
       const id = view.currentStepId;
       const step = view.steps.find((s) => s.id === id);
-      return [status, notice("warn", `Step ${id ?? "?"}${step ? ` (${step.title})` : ""} needs your approval${step?.capabilities.includes("run-command") ? " because it would run a command" : " because it would change files"}. Use /task approve-step to allow it, or /task skip-step to skip it.`)];
+      return [status, notice("warn", `Step ${id ?? "?"}${step ? ` (${step.title})` : ""} needs your approval${step?.capabilities.includes("run-command") ? " because it would run a command" : step?.capabilities.includes("git-change") ? " because it would change the Git repository" : " because it would change files"}. Use /task approve-step to allow it, or /task skip-step to skip it.`)];
     }
     case "paused":
       return [status, notice("info", "Task paused. Finished steps are kept. Use /task resume to continue or /task cancel to stop.")];

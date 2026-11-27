@@ -35,15 +35,16 @@ export function buildTaskSummary(view: TaskView): TaskSummary {
   const p = view.progress;
   const steps: SummaryStep[] = view.steps.map((s) => {
     const note = s.status === "failed" ? s.error?.message : s.status === "blocked" ? s.blockedReason : s.status === "skipped" ? "skipped by you" : undefined;
-    return { id: s.id, title: s.title, status: s.status, ...(s.result ? { excerpt: boundText(s.result.summary, EXCERPT).text, ...((s.capabilities.includes("modify-files") || s.capabilities.includes("run-command")) && s.result.kind === "tool" ? { excerptFromTool: true } : {}) } : {}), ...(note ? { note } : {}) };
+    return { id: s.id, title: s.title, status: s.status, ...(s.result ? { excerpt: boundText(s.result.summary, EXCERPT).text, ...((s.capabilities.includes("modify-files") || s.capabilities.includes("run-command") || s.capabilities.includes("git-change")) && s.result.kind === "tool" ? { excerptFromTool: true } : {}) } : {}), ...(note ? { note } : {}) };
   });
   const notes: string[] = [];
   const done = view.steps.filter((s) => s.status === "completed");
   const changed = done.filter((s) => s.capabilities.includes("modify-files")).length;
   const ran = done.filter((s) => s.capabilities.includes("run-command")).length;
+  const gitChanged = done.filter((s) => s.capabilities.includes("git-change")).length;
   const read = done.filter((s) => s.capabilities.includes("read-files") && !s.capabilities.includes("modify-files")).length;
-  if (changed === 0 && ran === 0) notes.push("No files were changed and no commands were run by this task.");
-  else notes.push(`${[changed ? `${changed} step(s) applied file changes` : "", ran ? `${ran} step(s) ran commands` : ""].filter(Boolean).join(" and ")}; the exact details are in their results above.`);
+  if (changed === 0 && ran === 0 && gitChanged === 0) notes.push("No files were changed and no commands were run by this task.");
+  else notes.push(`${[changed ? `${changed} step(s) applied file changes` : "", ran ? `${ran} step(s) ran commands` : "", gitChanged ? `${gitChanged} step(s) changed the Git repository` : ""].filter(Boolean).join(" and ")}; the exact details are in their results above.`);
   if (read > 0) notes.push(`${read} step(s) read project files.`);
   if (p.blocked > 0) notes.push(`${p.blocked} step(s) could not run because they are blocked.`);
   if (view.failureNote) notes.push(view.failureNote);

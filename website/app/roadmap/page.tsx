@@ -4,7 +4,7 @@ import { phases, type PhaseStatus } from "@/lib/roadmap";
 
 export const metadata: Metadata = {
   title: "Roadmap",
-  description: "The 15 planned development phases of ZERO GRAVITY.",
+  description: "The 14 planned development phases of ZERO GRAVITY.",
   alternates: { canonical: "/roadmap" },
   openGraph: { url: "/roadmap", title: "Roadmap · ZERO GRAVITY" },
 };
@@ -32,8 +32,8 @@ export default function RoadmapPage() {
     <div className="space-y-10">
       <PageHeader
         eyebrow="Roadmap"
-        title="15 phases"
-        intro="Phases 1 to 6 are complete and Phase 7 is awaiting review. Phases after 8 are an outline and may change."
+        title="14 phases"
+        intro="Phases 1 to 7 are complete and Phase 8 is awaiting review. Phases after 9 are an outline and may change."
       />
       <ol className="relative space-y-4 border-l border-line pl-6 sm:pl-8">
         {phases.map((p) => (

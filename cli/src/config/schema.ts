@@ -168,6 +168,38 @@ export const ExecutionSettingsSchema = z
 
 export type ExecutionSettings = z.infer<typeof ExecutionSettingsSchema>;
 
+/**
+ * Git integration. Reading is always safe; every change (staging, committing, creating or switching
+ * branches) needs the user's approval of an exact preview. "deny" switches an operation off. No key here
+ * can skip an approval, allow force/destructive operations, or turn off URL and secret protection.
+ */
+export const GitSettingsSchema = z
+  .object({
+    /** "deny" switches the whole Git integration off. */
+    permission: z.enum(["ask", "deny"]).default("ask"),
+    /** Staging and unstaging (always previewed and approved when not denied). */
+    staging: z.enum(["ask", "deny"]).default("ask"),
+    /** Creating commits (always previewed and approved when not denied). */
+    commit: z.enum(["ask", "deny"]).default("ask"),
+    /** Creating and switching branches (always approved when not denied). */
+    branches: z.enum(["ask", "deny"]).default("ask"),
+    /** Default number of commits listed by /git log. */
+    logLimit: int(1, 200).default(20),
+    /** Files listed by /git status before the list is cut short. */
+    statusMaxFiles: int(10, 5_000).default(300),
+    diffMaxLines: int(50, 50_000).default(800),
+    diffMaxFiles: int(1, 500).default(60),
+    /** Largest diff read from Git (bytes). Larger output is cut with a notice. */
+    diffMaxBytes: int(10_000, 5_000_000).default(1_000_000),
+    conflictMaxRegions: int(1, 100).default(20),
+    conflictPreviewLines: int(1, 100).default(12),
+    /** Let the AI suggest commit messages from the staged diff (the diff is sent to your provider). */
+    suggestCommitMessage: z.boolean().default(true),
+  })
+  .strict();
+
+export type GitSettings = z.infer<typeof GitSettingsSchema>;
+
 export type NetworkSettings = z.infer<typeof NetworkSettingsSchema>;
 
 const preferenceKey = z.string().regex(/^[a-zA-Z][\w-]{0,39}$/, "invalid preference name");
@@ -198,6 +230,7 @@ export const ConfigSchema = z
     agent: AgentSettingsSchema.default({}),
     filesystem: FilesystemSettingsSchema.default({}),
     execution: ExecutionSettingsSchema.default({}),
+    git: GitSettingsSchema.default({}),
     /** Optional standing instructions sent with every request as the system message. */
     systemPrompt: z.string().min(1).max(4_000).nullable().default(null),
     approvalMode: z.enum(APPROVAL_MODES).default("ask"),

@@ -10,11 +10,13 @@
 - `run-command` steps prepare a **command preview** (command, folder, risk). Nothing runs until `/task approve-step` (add `confirm` for high-risk or shell commands). Blocked commands cannot be approved. See [EXECUTION.md](EXECUTION.md).
 - Without a workspace, or when approval mode / permissions deny it, file steps are blocked with the reason.
 
+- `git-read` steps read real repository status, diffs and recent commits and the model analyses them. `git-change` steps (stage, unstage, commit, create/switch branch) show a **GIT CHANGE PREVIEW** or **COMMIT PREVIEW** and run only after `/task approve-step`, even in auto-edit mode. A step is either `git-read` or `git-change` and cannot be mixed with file or command capabilities. See [GIT.md](GIT.md).
+
 ## Implemented vs planned
 
-| Implemented (Phases 5-6) | Planned (later phases) |
+| Implemented (Phases 5-8) | Planned (later phases) |
 | --- | --- |
-| Task analysis, plan generation and validation with your provider | Git integration (Phase 8) |
+| Task analysis, plan generation and validation with your provider | Memory and session management (Phase 9) |
 | Plan approval, rejection, revision, per-step approval | Regex/semantic search |
 | Dependency-ordered execution, failure handling, retry | Hunk-level approval |
 | Pause, resume, cancel, progress display, summaries | Persistent task storage and resuming after restart |

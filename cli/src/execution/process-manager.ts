@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { ExecutionError } from "./errors/execution-errors";
 import { terminateTree, type Termination } from "./cancellation";
-import type { OutputCollector } from "./output-stream";
+import type { OutputSink } from "./output-stream";
 
 export interface SpawnPlan {
   file: string;
@@ -27,7 +27,7 @@ export interface RunOptions {
   timeoutMs: number;
   graceMs: number;
   signal?: AbortSignal;
-  collector: OutputCollector;
+  collector: OutputSink;
   windows: boolean;
   /** Environment used only to find taskkill on Windows. */
   parentEnv: Readonly<Record<string, string | undefined>>;

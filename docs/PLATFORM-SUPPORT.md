@@ -69,6 +69,10 @@ File code uses only `node:fs`, `node:path`, `node:crypto`; no child processes or
 
 Written for Linux, macOS, Windows (PowerShell/CMD) and Termux, but **only run on Linux**. Windows `.cmd`/`.bat` handling, `taskkill` tree termination, Termux detection and macOS paths are covered by unit tests with injected platforms ([SIMULATED]), not by real runs. Programs are started directly, never through bash, so the same command works wherever the program exists. On Termux, programs come from `$PREFIX/bin`; zg does not install anything. Needs real-device and CI runs.
 
+## Git (Phase 8)
+
+Uses the real `git` (2.31+) started directly, never through a shell, so it behaves the same on Linux, macOS, Windows and Termux (`pkg install git`). Hardening uses `/dev/null` or `NUL` for the hooks path by platform. Git code uses no `node:fs`, `process.env` or `child_process` (`tests/portability.test.ts`). Tested on Linux with real temporary repositories only. **Not run on Windows, macOS or Termux.** See [GIT.md](GIT.md#platform-notes-and-termux).
+
 ## Agent tasks (Phase 5)
 
 The agent code uses only Node built-ins and the existing dependencies, spawns no processes and uses no native modules or full-screen modes; `tests/portability.test.ts` checks this statically. Task output is plain wrapped text with an ASCII fallback. Tested on Linux only (offline, mock providers and a fake local server through a pseudo-terminal). **Not run on Termux, Windows or macOS.**

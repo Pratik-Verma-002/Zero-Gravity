@@ -10,7 +10,7 @@ export interface ValidateOptions {
 const GENERIC_CRITERIA = new Set(["done", "finished", "complete", "completed", "works", "it works", "ok", "okay", "success", "step done", "step completed", "task done", "n/a", "none", "tbd", "todo"]);
 const VERIFY_WORDS = /\b(verif\w*|test\w*|check\w*|review\w*|validat\w*|confirm\w*|lint\w*|build\w*)\b/i;
 const RISK_ORDER: Record<RiskLevel, number> = { low: 0, medium: 1, high: 2 };
-const RISK_FLOOR: Partial<Record<Capability, RiskLevel>> = { "modify-files": "medium", "run-command": "high" };
+const RISK_FLOOR: Partial<Record<Capability, RiskLevel>> = { "modify-files": "medium", "run-command": "high", "git-change": "medium" };
 
 function weakCriterion(criterion: string, step: PlanStep): boolean {
   const norm = criterion.trim().toLowerCase().replace(/[.!\s]+$/g, "");
@@ -59,7 +59,7 @@ export function validatePlan(input: Plan, options: ValidateOptions): ValidationR
       const problem = checkTargetPath(t);
       if (problem) err("unsafe-target", `Step "${s.id}" targets an unsafe path (${problem}).`, s.id);
     }
-    if (READ_ONLY_CATEGORIES.includes(options.category) && (s.capabilities.includes("modify-files") || s.capabilities.includes("run-command"))) {
+    if (READ_ONLY_CATEGORIES.includes(options.category) && (s.capabilities.includes("modify-files") || s.capabilities.includes("run-command") || s.capabilities.includes("git-change"))) {
       err("read-only-task-modifies", `Step "${s.id}" would modify files or run commands, but "${options.category}" tasks are read-only.`, s.id);
     }
     // Safe normalisation: a step that can change things is never "low" risk.

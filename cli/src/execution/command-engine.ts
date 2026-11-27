@@ -10,7 +10,7 @@ import { prepareCommand, type PreparedCommand } from "./command-validator";
 import { ExecutionError } from "./errors/execution-errors";
 import { cmdScriptInvocation } from "./executable-resolver";
 import { buildChildEnv, secretValuesToHide } from "./execution-env";
-import { OutputCollector, type OutputLine } from "./output-stream";
+import { OutputCollector, RawStdoutCollector, type OutputLine } from "./output-stream";
 import { ProcessManager, type ActiveProcess, type SpawnPlan } from "./process-manager";
 
 export interface PlatformFacts {
@@ -37,6 +37,24 @@ export interface ExecuteOptions {
   onOutput?: (line: OutputLine) => void;
   onHeartbeat?: (elapsedMs: number) => void;
   heartbeatMs?: number;
+  /** Fixed, validated variables for the Git module (see checkedExtraEnv). */
+  extraEnv?: Readonly<Record<string, string>>;
+  /** Raises or lowers the output cap for this run (the Git module sizes it for diffs). */
+  maxOutputBytes?: number;
+  /** Keep standard output exactly as written (for machine-readable Git output); see CommandResult.stdoutRaw. */
+  rawStdout?: boolean;
+}
+
+const ALLOWED_EXTRA_ENV = /^(GIT_CONFIG_COUNT|GIT_CONFIG_(KEY|VALUE)_\d{1,2}|GIT_OPTIONAL_LOCKS|GIT_TERMINAL_PROMPT|GIT_LITERAL_PATHSPECS|LC_ALL)$/;
+
+/** Only a short fixed list of harmless Git/locale variables may be added to a command's environment. */
+function checkedExtraEnv(extra: Readonly<Record<string, string>> | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(extra ?? {})) {
+    if (!ALLOWED_EXTRA_ENV.test(k) || typeof v !== "string" || v.length > 500 || v.includes("\0")) throw new ExecutionError("invalid-command", `The environment variable ${k} cannot be set for a command.`);
+    out[k] = v;
+  }
+  return out;
 }
 
 /**
@@ -72,6 +90,13 @@ export class CommandEngine {
     const parsed = parseUserCommand(line, this.flavor);
     if (!parsed.ok) throw new ExecutionError("invalid-command", parsed.error);
     return this.prepare({ spec: parsed.spec, cwd, purpose: "Typed by you", expectedEffect: "As written", source: "typed" }, parsed.warnings, parsed.blocked);
+  }
+
+  /** Prepare a read-only Git inspection: it works in every approval mode, because it cannot change anything. */
+  async prepareRead(request: CommandRequest): Promise<PreparedCommand> {
+    if (this.#d.platform.os === "other") throw new ExecutionError("unsupported-platform", "Command execution is not supported on this operating system.");
+    if (this.#d.settings().permission === "deny") throw new ExecutionError("denied", "Running commands is turned off (execution.permission is deny).");
+    return prepareCommand(this.#validatorDeps(), request);
   }
 
   async prepare(request: CommandRequest, warnings: readonly string[] = [], parserBlocked: readonly string[] = []): Promise<PreparedCommand> {
@@ -116,12 +141,49 @@ export class CommandEngine {
       throw new ExecutionError("stale", "The project or the program changed since you reviewed this command, so it was not run.", "Ask for the command again to review it afresh.");
     }
     this.#executed.add(prepared.id);
+    return this.#start(prepared, opts, true);
+  }
 
+  /**
+   * Read-only Git inspection: the single place a command runs without a per-command approval. It accepts
+   * only commands that the Git module prepared (source "git"), that run the git program directly and that
+   * the risk policy rates LOW (it only reads repository data). Anything else needs `execute` and an approval.
+   */
+  async executeReadOnly(prepared: PreparedCommand, opts: ExecuteOptions = {}): Promise<CommandResult> {
+    if (this.#d.platform.os === "other") throw new ExecutionError("unsupported-platform", "Command execution is not supported on this operating system.");
+    if (this.#d.settings().permission === "deny") throw new ExecutionError("denied", "Running commands is turned off (execution.permission is deny).");
+    const spec = prepared.request.spec;
+    const program = spec.kind === "direct" ? spec.program.replace(/\.(exe|cmd|bat)$/i, "").toLowerCase() : "";
+    if (prepared.request.source !== "git" || program !== "git") throw new ExecutionError("not-approved", "Only read-only Git inspection can run without approval.");
+    if (prepared.assessment.risk !== "low" || prepared.assessment.needsConfirm || prepared.assessment.usesShell) throw new ExecutionError("not-approved", "Only low-risk, read-only commands can run without approval.");
+    const fresh = await prepareCommand(this.#validatorDeps(), prepared.request);
+    if (fresh.fingerprint !== prepared.fingerprint || fresh.assessment.risk !== "low") throw new ExecutionError("stale", "The project or the program changed, so the command was not run.");
+    return this.#start(prepared, opts, false);
+  }
+
+  #validatorDeps(): Parameters<typeof prepareCommand>[0] {
+    return {
+      validator: this.#d.validator,
+      settings: this.#d.settings,
+      flavor: this.flavor,
+      windows: this.#d.platform.os === "windows",
+      env: this.#d.env,
+      customEnvVar: this.#d.customEnvVar ?? (() => null),
+      warnings: [],
+      parserBlocked: [],
+    };
+  }
+
+  async #start(prepared: PreparedCommand, opts: ExecuteOptions, record: boolean): Promise<CommandResult> {
+    const settings = this.#d.settings();
     const win = this.#d.platform.os === "windows";
     const customVar = this.#d.customEnvVar?.() ?? null;
-    const childEnv = buildChildEnv(this.#d.env, { windows: win, allowlist: settings.envAllowlist, denyNames: [customVar] }).env;
+    const childEnv: Record<string, string> = { ...buildChildEnv(this.#d.env, { windows: win, allowlist: settings.envAllowlist, denyNames: [customVar] }).env, ...checkedExtraEnv(opts.extraEnv) };
     const plan = this.#plan(prepared, childEnv, win);
-    const collector = new OutputCollector({ maxBytes: settings.maxOutputBytes, hidden: secretValuesToHide(this.#d.env, [customVar]), ...(opts.onOutput ? { onLine: opts.onOutput } : {}) });
+    const hidden = secretValuesToHide(this.#d.env, [customVar]);
+    const maxBytes = opts.maxOutputBytes ?? settings.maxOutputBytes;
+    const raw = opts.rawStdout === true ? new RawStdoutCollector({ maxBytes, hidden }) : null;
+    const collector = raw ?? new OutputCollector({ maxBytes, hidden, ...(opts.onOutput ? { onLine: opts.onOutput } : {}) });
     const startedAt = (this.#d.now ?? (() => new Date()))();
     opts.onStart?.(prepared);
     const run = await this.#processes
@@ -139,7 +201,7 @@ export class CommandEngine {
         if (err instanceof ExecutionError && err.code === "too-many-processes") this.#executed.delete(prepared.id);
         throw err;
       });
-    const snap = collector.snapshot();
+    const snap = raw ? { text: raw.snapshot().stderr, truncated: raw.snapshot().truncated, omittedBytes: 0 } : (collector as OutputCollector).snapshot();
     const result: CommandResult = {
       id: prepared.id,
       command: redactSecrets(prepared.display),
@@ -155,9 +217,10 @@ export class CommandEngine {
       outputTruncated: snap.truncated,
       omittedBytes: snap.omittedBytes,
       startedAt: startedAt.toISOString(),
-      source: prepared.request.source as CommandSource,
+      source: prepared.request.source,
+      ...(raw ? { stdoutRaw: raw.snapshot().stdout } : {}),
     };
-    this.session.record(result);
+    if (record) this.session.record(result);
     return result;
   }
 

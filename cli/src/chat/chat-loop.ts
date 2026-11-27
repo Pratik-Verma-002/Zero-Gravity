@@ -24,6 +24,11 @@ import { CompositeToolGateway } from "../agent/execution/composite-gateway";
 import { CommandEngine, type PlatformFacts } from "../execution/command-engine";
 import type { ProcessManager } from "../execution/process-manager";
 import { ExecController } from "./exec-session";
+import { GitController } from "./git-session";
+import { GitManager } from "../git/git-manager";
+import { GitRunner } from "../git/git-runner";
+import { GitToolGateway } from "../agent/execution/git-gateway";
+import { createCommitSuggester, createConflictExplainer, createGitProposer } from "../agent/execution/git-proposer";
 import type { FilesystemManager } from "../filesystem/filesystem-manager";
 import { openWorkspace, type Workspace, type WorkspaceInput } from "../filesystem/workspace";
 import type { ToolGateway } from "../agent/execution/tool-gateway";
@@ -53,7 +58,7 @@ export interface ChatLoopOptions {
   /** The `streaming` setting. False asks providers for one complete response instead of a stream. */
   streaming?: boolean;
   /** Context, network and system-prompt settings. Defaults are used for anything omitted. */
-  config?: Pick<Config, "context" | "network" | "systemPrompt" | "approvalMode" | "agent"> & Partial<Pick<Config, "filesystem" | "execution">>;
+  config?: Pick<Config, "context" | "network" | "systemPrompt" | "approvalMode" | "agent"> & Partial<Pick<Config, "filesystem" | "execution" | "git">>;
   /** Where zg was started. Without it, file access is off (used by tests and embedding). */
   workspace?: WorkspaceInput;
   /** Command execution facts. Defaults to the real host; tests inject their own. */
@@ -89,12 +94,14 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     agent: defaultConfig().agent,
     filesystem: defaultConfig().filesystem,
     execution: defaultConfig().execution,
+    git: defaultConfig().git,
   };
   const systemPrompt = options.config?.systemPrompt ?? null;
   settings.approvalMode = options.config?.approvalMode ?? defaultConfig().approvalMode;
   settings.agent = options.config?.agent ?? defaultConfig().agent;
   settings.filesystem = options.config?.filesystem ?? defaultConfig().filesystem;
   settings.execution = options.config?.execution ?? defaultConfig().execution;
+  settings.git = options.config?.git ?? defaultConfig().git;
   const workspace: Workspace | null = options.workspace ? await openWorkspace(options.workspace, () => settings.filesystem, () => settings.approvalMode, options.now) : null;
   const contextManager = new ContextManager(session, () => policyFromSettings(settings.context));
   const fsGateway = (manager: FilesystemManager): ToolGateway =>
@@ -121,6 +128,8 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   });
   let exec: ExecController | null = null;
   let commandGateway: ToolGateway | null = null;
+  let git: GitController | null = null;
+  let gitGateway: ToolGateway | null = null;
   if (workspace?.manager) {
     const engine = new CommandEngine({
       validator: workspace.manager.validator,
@@ -135,11 +144,37 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     const parts = { fs: workspace.manager, proposer: cmdProposer, settings: () => settings.execution, platform: platformFacts, repairs: 1 };
     exec = new ExecController(engine, parts);
     commandGateway = new CommandToolGateway({ engine, ...parts });
+    const fsm = workspace.manager;
+    const gitAi = {
+      backend: () => runtime.backend,
+      network: () => settings.network,
+      policy: () => policyFromSettings(settings.context),
+      repairs: () => settings.agent.maxPlanRepairs,
+      onUsage: (usage: Parameters<typeof session.recordRequest>[0]) => session.recordRequest(usage),
+    };
+    const gitManager = new GitManager({
+      runner: new GitRunner({ engine, settings: () => settings.git, windows: platformFacts.os === "windows" }),
+      settings: () => settings.git,
+      approvalMode: () => settings.approvalMode,
+      projectRoot: fsm.root,
+      readFile: async (p) => (await fsm.readForModel(p)).content,
+      fileHash: async (p) => {
+        try {
+          return (await fsm.readForModel(p)).hash;
+        } catch {
+          return null;
+        }
+      },
+      suggester: createCommitSuggester(gitAi),
+    });
+    fsm.setApplyHooks(gitManager.hooks());
+    git = new GitController(gitManager, createConflictExplainer(gitAi));
+    gitGateway = new GitToolGateway({ git: gitManager, proposer: createGitProposer(gitAi), settings: () => settings.git, repairs: 1 });
   }
   const agent = new AgentController({
     backend: () => runtime.backend,
     config: () => ({ ...settings, streaming: streamingSetting }),
-    ...(options.gateway ? { gateway: options.gateway } : workspace?.manager ? { gateway: new CompositeToolGateway({ files: fsGateway(workspace.manager), commands: commandGateway }) } : {}),
+    ...(options.gateway ? { gateway: options.gateway } : workspace?.manager ? { gateway: new CompositeToolGateway({ files: fsGateway(workspace.manager), commands: commandGateway, git: gitGateway }) } : {}),
     now,
     onUsage: (usage) => session.recordRequest(usage),
   });
@@ -185,6 +220,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     context: contextManager,
     workspace,
     exec,
+    git,
     live: { write: (t) => println(t), style, width: () => getTerminalWidth(output) },
     settings,
     systemPrompt,

@@ -35,6 +35,13 @@ export function cleanLine(raw: string, hidden: readonly string[]): string {
   return out;
 }
 
+/** What the process manager needs from an output collector. */
+export interface OutputSink {
+  push(stream: OutputStreamName, chunk: Buffer): void;
+  flush(stream?: OutputStreamName): void;
+  end(): void;
+}
+
 export interface CollectorOptions {
   maxBytes: number;
   /** Values (provider keys) that must never appear, whatever the program prints. */
@@ -47,7 +54,7 @@ export interface CollectorOptions {
  * half of the budget are kept and the middle is dropped (errors usually come last). Live display stops
  * at the budget with one notice, but the process is always drained so it never blocks on a full pipe.
  */
-export class OutputCollector {
+export class OutputCollector implements OutputSink {
   readonly #opts: CollectorOptions;
   readonly #decoders: Record<OutputStreamName, StringDecoder> = { stdout: new StringDecoder("utf8"), stderr: new StringDecoder("utf8") };
   readonly #partial: Record<OutputStreamName, string> = { stdout: "", stderr: "" };
@@ -131,5 +138,61 @@ export class OutputCollector {
     if (this.#omitted > 0) lines.push({ stream: "stderr", text: `[... ${this.#omitted} bytes of output omitted ...]` });
     lines.push(...this.#tail);
     return { lines, text: lines.map((l) => l.text).join("\n"), truncated: this.#omitted > 0, omittedBytes: this.#omitted, totalBytes: this.#total };
+  }
+}
+
+export interface RawSnapshot {
+  /** Standard output exactly as the program wrote it (UTF-8 decoded), cut at `maxBytes`. */
+  stdout: string;
+  truncated: boolean;
+  totalBytes: number;
+  /** Standard error as clean, redacted lines. */
+  stderr: string;
+}
+
+/**
+ * Collector for machine-readable output (Git's porcelain formats, unified diffs): standard output is kept
+ * exactly as written, up to a byte limit, while standard error is cleaned and redacted like normal output.
+ * Callers must treat the text as untrusted and clean it before showing it (see git-text).
+ */
+export class RawStdoutCollector implements OutputSink {
+  readonly #max: number;
+  readonly #decoder = new StringDecoder("utf8");
+  readonly #err: OutputCollector;
+  #out = "";
+  #kept = 0;
+  #total = 0;
+  #truncated = false;
+
+  constructor(opts: { maxBytes: number; hidden?: readonly string[] }) {
+    this.#max = opts.maxBytes;
+    this.#err = new OutputCollector({ maxBytes: 16_384, ...(opts.hidden ? { hidden: opts.hidden } : {}) });
+  }
+
+  push(stream: OutputStreamName, chunk: Buffer): void {
+    if (stream === "stderr") return this.#err.push("stderr", chunk);
+    this.#total += chunk.length;
+    if (this.#kept >= this.#max) {
+      this.#truncated = true;
+      return;
+    }
+    const room = this.#max - this.#kept;
+    const part = chunk.length > room ? chunk.subarray(0, room) : chunk;
+    if (chunk.length > room) this.#truncated = true;
+    this.#kept += part.length;
+    this.#out += this.#decoder.write(part);
+  }
+
+  flush(stream?: OutputStreamName): void {
+    if (stream !== "stdout") this.#err.flush("stderr");
+  }
+
+  end(): void {
+    this.#out += this.#decoder.end();
+    this.#err.end();
+  }
+
+  snapshot(): RawSnapshot {
+    return { stdout: this.#out, truncated: this.#truncated, totalBytes: this.#total, stderr: this.#err.snapshot().text };
   }
 }

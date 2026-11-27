@@ -4,10 +4,12 @@ import type { ContextManager } from "../context/context-manager";
 import { policyFromSettings } from "../context/context-policy";
 import type { AgentController } from "../agent/agent-controller";
 import type { Workspace } from "../filesystem/workspace";
-import type { AgentSettings, ApprovalMode, ContextSettings, ExecutionSettings, FilesystemSettings, NetworkSettings } from "../config/schema";
+import type { AgentSettings, ApprovalMode, ContextSettings, ExecutionSettings, FilesystemSettings, GitSettings, NetworkSettings } from "../config/schema";
 import { fsCommands } from "./fs-commands";
 import { execCommands } from "./exec-commands";
 import type { ExecController } from "./exec-session";
+import type { GitController } from "./git-session";
+import { gitCommands } from "./git-commands";
 import type { Style } from "../ui/style";
 import { agentCommands } from "./agent-commands";
 import { validateModelId } from "../providers/endpoint";
@@ -38,9 +40,11 @@ export interface SlashContext {
   workspace: Workspace | null;
   /** Command execution (preview, approval, run), or null when there is no project folder. */
   exec: ExecController | null;
+  /** Git inspection and approved changes, or null when there is no project folder. */
+  git: GitController | null;
   /** Prints a line immediately (live command output). Absent in tests that only inspect returned blocks. */
   live?: { write: (text: string) => void; style: Style; width: () => number };
-  settings: { context: ContextSettings; network: NetworkSettings; approvalMode: ApprovalMode; agent: AgentSettings; filesystem: FilesystemSettings; execution: ExecutionSettings };
+  settings: { context: ContextSettings; network: NetworkSettings; approvalMode: ApprovalMode; agent: AgentSettings; filesystem: FilesystemSettings; execution: ExecutionSettings; git: GitSettings };
   /** Standing instructions from config, if any. */
   systemPrompt: string | null;
   version: string;
@@ -304,6 +308,7 @@ export const defaultCommands: readonly SlashCommand[] = [
   ...agentCommands,
   ...fsCommands,
   ...execCommands,
+  ...gitCommands,
   {
     name: "usage",
     summary: "Show token usage (provider-reported, and zg's estimates separately)",

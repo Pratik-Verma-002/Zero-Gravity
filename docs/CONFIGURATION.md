@@ -97,6 +97,22 @@ Protections for secrets, symlinks and path containment are code-defined and cann
 
 Approval can never be switched off by configuration, and `approvalMode: read-only` always denies commands.
 
+## Git (Phase 8)
+
+| Key | Default | Allowed | Notes |
+| --- | --- | --- | --- |
+| `git.permission` | ask | ask, deny | `deny` turns the Git integration off |
+| `git.staging` | ask | ask, deny | Staging and unstaging, always previewed and approved |
+| `git.commit` | ask | ask, deny | Commits, always previewed and approved |
+| `git.branches` | ask | ask, deny | Create and switch, always approved |
+| `git.logLimit` | 20 | 1 - 200 | Commits listed by `/git log` |
+| `git.statusMaxFiles` | 300 | 10 - 5000 | Files listed before the list is cut |
+| `git.diffMaxLines` / `diffMaxFiles` / `diffMaxBytes` | 800 / 60 / 1000000 | bounded | Larger diffs are cut with a notice |
+| `git.conflictMaxRegions` / `conflictPreviewLines` | 20 / 12 | bounded | Conflict inspection limits |
+| `git.suggestCommitMessage` | true | true/false | Sends the staged diff to your provider |
+
+Approval can never be switched off, and `approvalMode: read-only` always denies Git changes. Push, pull, force and history rewriting do not exist. See [GIT.md](GIT.md).
+
 ## Migration from version 1
 
 A version 1 file (Phase 1/2) is read as version 2 **in memory**. Every setting is preserved, nothing is rewritten, and `zg` tells you so when chat starts. The file changes on disk only when you explicitly save a setting, at which point it is written as version 2. A file that is invalid, has an unknown version, or contains unknown keys (such as `apiKey`) is rejected with an explanation and is **never overwritten**; `zg provider use` refuses to run until it is fixed.

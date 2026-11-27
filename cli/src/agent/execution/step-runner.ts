@@ -33,6 +33,7 @@ export interface StepRunner {
   /** True when changes are shown to the user for approval before they are applied. */
   reviewsChanges?(): boolean;
   reviewsCommands?(): boolean;
+  reviewsGit?(): boolean;
   discard?(taskId: string, stepId: string): void;
 }
 
@@ -113,6 +114,10 @@ export class DefaultStepRunner implements StepRunner {
     return this.#deps.gateway.reviewsCommands?.() === true;
   }
 
+  reviewsGit(): boolean {
+    return this.#deps.gateway.reviewsGit?.() === true;
+  }
+
   discard(taskId: string, stepId: string): void {
     this.#deps.gateway.discard?.(taskId, stepId);
   }
@@ -130,7 +135,7 @@ export class DefaultStepRunner implements StepRunner {
       if (ctx.signal.aborted) return { status: "aborted" };
       if (outcome.review) return { status: "review", preview: outcome.review.preview, needsConfirm: outcome.review.needsConfirm, ...(outcome.review.kind ? { kind: outcome.review.kind } : {}) };
       if (!outcome.ok) return { status: "failed", error: safeError("tool-failed", outcome.error ?? "The tool reported a failure.") };
-      if (caps.every((c) => c === "read-files") && outcome.summary !== "") {
+      if (caps.every((c) => c === "read-files" || c === "git-read") && outcome.summary !== "") {
         // Reading is only the input: the model now works on what was read, and that is the step's result.
         const analysed = await this.#reasoning({ ...ctx, toolOutput: outcome.summary });
         if (analysed.status === "completed") return { status: "completed", result: { ...analysed.result, kind: "tool" } };

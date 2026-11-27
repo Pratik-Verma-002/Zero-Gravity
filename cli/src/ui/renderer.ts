@@ -10,6 +10,7 @@ import type { Style } from "./style";
 import { renderPlan, renderProgress, renderTaskList, renderTaskSummary } from "./agent-renderer";
 import { renderCommandPreview } from "./exec-renderer";
 import { renderFsView } from "./fs-renderer";
+import { renderGitOperation, renderGitResult, renderGitView } from "./git-renderer";
 import { symbolsFor } from "./symbols";
 
 /** Everything here returns strings; nothing writes to the terminal. */
@@ -291,6 +292,12 @@ export function renderBlock(env: RenderEnv, block: OutputBlock): string {
       return block.text;
     case "command-preview":
       return renderCommandPreview(env, block.preview, block.needsConfirm, { manual: block.manual });
+    case "git-view":
+      return renderGitView(env, block.view);
+    case "git-operation":
+      return renderGitOperation(env, block.preview, { manual: block.manual });
+    case "git-result":
+      return renderGitResult(env, block.title, block.lines);
     case "fs-view":
       return renderFsView(env, block.title, block.lines, { diff: block.diff, ...(block.footer ? { footer: block.footer } : {}) });
     case "task-summary":

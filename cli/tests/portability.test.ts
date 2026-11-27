@@ -47,6 +47,15 @@ describe("portability (static checks)", () => {
       expect(`${s.file}: ${/node:fs|from "fs"|node:child_process|node:vm|node:worker_threads|\beval\(|new Function\(|process\.env/.test(s.text)}`).toBe(`${s.file}: false`);
     }
   });
+  it("Phase 8 git code uses no filesystem, process environment, child_process, dynamic code or platform paths", () => {
+    const g = sources.filter((s) => s.file.startsWith("src/git/") || s.file === "src/ui/git-renderer.ts" || s.file === "src/chat/git-commands.ts" || s.file === "src/chat/git-session.ts");
+    expect(g.length).toBeGreaterThanOrEqual(20);
+    for (const s of g) {
+      expect(`${s.file}: ${/process\.platform|["']\/(usr|data|etc|tmp|home)\/|C:\\\\|node:os/.test(s.text)}`).toBe(`${s.file}: false`);
+      expect(`${s.file}: ${/node:fs|from "fs"|node:child_process|node:vm|node:worker_threads|\beval\(|new Function\(|process\.env/.test(s.text)}`).toBe(`${s.file}: false`);
+      expect(`${s.file}: ${/["'`](push|pull|fetch|reset|clean|rebase|merge|checkout|restore|stash)["'`]/.test(s.text) && s.file.startsWith("src/git/git-validation") === false && s.file.includes("git-validation") === false && /args\.push\(\s*["'](push|pull|reset|clean)/.test(s.text)}`).toBe(`${s.file}: false`);
+    }
+  });
   it("Phase 6 filesystem code spawns nothing, evals nothing, hardcodes no platform paths and is the only agent-adjacent code touching node:fs", () => {
     const fsCode = sources.filter((s) => s.file.startsWith("src/filesystem/") || s.file === "src/ui/fs-renderer.ts" || s.file === "src/chat/fs-commands.ts");
     expect(fsCode.length).toBeGreaterThanOrEqual(18);

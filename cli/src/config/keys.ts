@@ -38,6 +38,18 @@ export const SETTABLE_KEYS = [
   "execution.defaultCwd",
   "execution.envAllowlist",
   "execution.extraBlockedPrograms",
+  "git.permission",
+  "git.staging",
+  "git.commit",
+  "git.branches",
+  "git.logLimit",
+  "git.statusMaxFiles",
+  "git.diffMaxLines",
+  "git.diffMaxFiles",
+  "git.diffMaxBytes",
+  "git.conflictMaxRegions",
+  "git.conflictPreviewLines",
+  "git.suggestCommitMessage",
   "approvalMode",
   "ollamaEndpoint",
   "customEndpoint.url",
@@ -99,7 +111,16 @@ const NESTED_KEYS: Readonly<Record<string, NestedKind>> = {
   "execution.maxConcurrent": "int",
   "execution.killGraceSeconds": "int",
   "execution.confirmMedium": "boolean",
+  "git.logLimit": "int",
+  "git.statusMaxFiles": "int",
+  "git.diffMaxLines": "int",
+  "git.diffMaxFiles": "int",
+  "git.diffMaxBytes": "int",
+  "git.conflictMaxRegions": "int",
+  "git.conflictPreviewLines": "int",
+  "git.suggestCommitMessage": "boolean",
 };
+const GIT_ENUMS = new Set(["git.permission", "git.staging", "git.commit", "git.branches"]);
 const EXEC_ENUMS: Readonly<Record<string, readonly string[]>> = { "execution.permission": ["ask", "deny"], "execution.shell": ["deny", "ask"] };
 const EXEC_LISTS = new Set(["execution.envAllowlist", "execution.extraBlockedPrograms"]);
 
@@ -130,6 +151,7 @@ export function getConfigValue(config: Config, key: string): unknown {
   }
   if (key === "filesystem.projectRoot") return config.filesystem.projectRoot;
   if (key in EXEC_ENUMS || EXEC_LISTS.has(key) || key === "execution.defaultCwd") return (config.execution as Record<string, unknown>)[key.slice("execution.".length)];
+  if (GIT_ENUMS.has(key)) return (config.git as Record<string, unknown>)[key.slice("git.".length)];
   if (key.startsWith("filesystem.permissions.")) {
     const v = (config.filesystem.permissions as Record<string, unknown>)[key.slice("filesystem.permissions.".length)];
     if (v === undefined) throw new ZgError(`unknown config key "${key}"`, { hint: `valid keys: ${SETTABLE_KEYS.join(", ")}` });
@@ -177,6 +199,7 @@ export function setConfigValue(config: Config, key: string, raw: string): Config
     return validate(withPath(config, ["filesystem", "projectRoot"], raw));
   }
   if (key in EXEC_ENUMS) return validate(withPath(config, ["execution", key.slice("execution.".length)], raw.toLowerCase()));
+  if (GIT_ENUMS.has(key)) return validate(withPath(config, ["git", key.slice("git.".length)], raw.toLowerCase()));
   if (key === "execution.defaultCwd") return validate(withPath(config, ["execution", "defaultCwd"], raw));
   if (EXEC_LISTS.has(key)) {
     const items = NULLISH.has(raw.toLowerCase()) ? [] : raw.split(/[,\s]+/).filter((x) => x !== "");

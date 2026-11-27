@@ -49,6 +49,9 @@ export function planSystem(available: readonly Capability[], maxSteps: number): 
     available.includes("read-files") || available.includes("modify-files")
       ? "File access works on the user's project: a step that reads files lists them in targets (read-files); a step that creates, edits, deletes or moves files lists EVERY such path in targets (modify-files), one step per logical change. The user reviews an exact diff and must approve before anything is changed. Deleting files is rarely needed: only when the request asks for it."
       : "",
+    available.includes("git-read") || available.includes("git-change")
+      ? "Git works on the user's repository: a step with git-read inspects status, changed files, diffs and recent history (read-only, safe). A step with git-change stages named files, creates a commit, or creates/switches a branch; each is its own step, and the user must approve an exact preview before anything happens. Use separate steps: review changes (git-read), stage the files (git-change), then commit (git-change). Never plan to stage everything, push, pull, force, reset, delete branches or rewrite history, and never combine git capabilities with read-files, modify-files or run-command in one step."
+      : "",
     `risk is one of: ${RISK_LEVELS.join(", ")}. Anything that changes files is at least medium; anything that runs a command is high.`,
     "targets are project-relative file paths a step intends to touch. Never use absolute paths, '..', or secret files such as .env, keys or credentials.",
     "Do NOT put shell commands, code to execute, or tool-call syntax in any field. Describe goals, not commands.",

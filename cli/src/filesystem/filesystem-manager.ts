@@ -51,6 +51,7 @@ export class FilesystemManager {
   readonly backups: BackupManager;
   readonly #settings: () => FilesystemSettings;
   readonly #now: () => Date;
+  #hooks: { before?: (paths: string[]) => Promise<void>; after?: (paths: string[]) => void } | null = null;
 
   private constructor(v: PathValidator, opts: FsManagerOptions) {
     this.root = v.root;
@@ -118,8 +119,25 @@ export class FilesystemManager {
     return planChangeSet({ v: this.validator, perms: this.permissions, settings: this.#settings, now: this.#now, newId: () => `cs-${randomBytes(4).toString("hex")}` }, rawOperations);
   }
 
-  apply(set: ChangeSet, approval: UserApproval): Promise<ApplyResult> {
-    return applyChangeSet({ v: this.validator, perms: this.permissions, settings: this.#settings, backups: this.backups, now: this.#now }, set, approval);
+  /** Lets another module (Git review) learn which files an approved edit touched. Failures in hooks never block an edit. */
+  setApplyHooks(hooks: { before?: (paths: string[]) => Promise<void>; after?: (paths: string[]) => void } | null): void {
+    this.#hooks = hooks;
+  }
+
+  async apply(set: ChangeSet, approval: UserApproval): Promise<ApplyResult> {
+    const touched = set.changes.flatMap((c) => (c.kind === "rename" || c.kind === "move" ? [c.path, c.from] : [c.path]));
+    try {
+      await this.#hooks?.before?.(touched);
+    } catch {
+      /* labelling only */
+    }
+    const result = await applyChangeSet({ v: this.validator, perms: this.permissions, settings: this.#settings, backups: this.backups, now: this.#now }, set, approval);
+    try {
+      this.#hooks?.after?.(result.applied.flatMap((a) => (a.from ? [a.path, a.from] : [a.path])));
+    } catch {
+      /* labelling only */
+    }
+    return result;
   }
 
   /**

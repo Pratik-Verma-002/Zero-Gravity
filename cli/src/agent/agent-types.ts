@@ -27,7 +27,7 @@ export const READ_ONLY_CATEGORIES: readonly TaskCategory[] = ["analyze-project",
  * AI model works only from the request and earlier step results. Capabilities are executed only
  * through the ToolGateway (and only after the PermissionGate agrees); the agent never runs anything itself.
  */
-export const CAPABILITIES = ["read-files", "modify-files", "run-command"] as const;
+export const CAPABILITIES = ["read-files", "modify-files", "run-command", "git-read", "git-change"] as const;
 export type Capability = (typeof CAPABILITIES)[number];
 
 export const RISK_LEVELS = ["low", "medium", "high"] as const;
@@ -65,7 +65,7 @@ export const PlanStepSchema = z.object({
   expectedResult: text(3, 500),
   risk: z.enum(RISK_LEVELS),
   completionCriteria: z.array(text(1, 300)).min(1).max(8),
-  capabilities: z.array(z.enum(CAPABILITIES)).max(3).default([]),
+  capabilities: z.array(z.enum(CAPABILITIES)).max(5).default([]),
   /** Project-relative paths the step intends to touch. Validated separately (no traversal, no protected files). */
   targets: z.array(text(1, 260)).max(20).default([]),
 });
@@ -142,5 +142,5 @@ export interface StepResult {
 export type CapabilitySet = ReadonlySet<Capability>;
 
 export function stepNeedsApproval(step: Pick<PlanStep, "capabilities">): boolean {
-  return step.capabilities.includes("modify-files") || step.capabilities.includes("run-command");
+  return step.capabilities.includes("modify-files") || step.capabilities.includes("run-command") || step.capabilities.includes("git-change");
 }
