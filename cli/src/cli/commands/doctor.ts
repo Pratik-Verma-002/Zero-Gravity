@@ -20,6 +20,7 @@ export function registerDoctor(program: Command, ctx: CliContext): void {
     .action(async (opts: { json?: boolean }) => {
       const report = await runDiagnostics(ctx.platform, ctx.configDir);
       report.checks.push(await providerCheck(ctx));
+      report.checks.push(...(await mcpChecks(ctx)));
 
       if (opts.json) {
         ctx.stdout(redactSecrets(JSON.stringify(report, null, 2)));
@@ -51,6 +52,19 @@ export function registerDoctor(program: Command, ctx: CliContext): void {
 
       if (!report.ok) process.exitCode = 1;
     });
+}
+
+/** Local-only MCP summary: off, or a short line per server and the catalog check. Never connects, never shows a credential. */
+async function mcpChecks(ctx: CliContext): Promise<Check[]> {
+  try {
+    const { openMcpEnv } = await import("../mcp-context");
+    const env = await openMcpEnv(ctx);
+    const cat = env.svc.catalogDoctor()[0];
+    const servers = env.svc.settings.enabled ? await env.svc.doctor() : [];
+    return env.svc.settings.enabled ? [...servers, ...(cat ? [cat] : [])] : [{ id: "mcp", label: "MCP", status: "info", detail: "off", hint: "turn on with: zg config set mcp.enabled true" }];
+  } catch {
+    return [{ id: "mcp", label: "MCP", status: "info", detail: "unknown (config file could not be read)" }];
+  }
 }
 
 /** Local-only: reports whether the default provider is configured and a key is present. Never contacts a provider. */

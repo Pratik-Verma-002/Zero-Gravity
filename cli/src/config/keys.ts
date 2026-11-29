@@ -64,6 +64,12 @@ export const SETTABLE_KEYS = [
   "sessions.confirmBeforeDelete",
   "sessions.maxMessages",
   "sessions.maxSessions",
+  "mcp.enabled",
+  "mcp.connectTimeoutSeconds",
+  "mcp.requestTimeoutSeconds",
+  "mcp.maxResultBytes",
+  "mcp.maxResourceBytes",
+  "mcp.maxToolsPerServer",
   "approvalMode",
   "ollamaEndpoint",
   "customEndpoint.url",
@@ -147,6 +153,12 @@ const NESTED_KEYS: Readonly<Record<string, NestedKind>> = {
   "sessions.confirmBeforeDelete": "boolean",
   "sessions.maxMessages": "int",
   "sessions.maxSessions": "int",
+  "mcp.enabled": "boolean",
+  "mcp.connectTimeoutSeconds": "int",
+  "mcp.requestTimeoutSeconds": "int",
+  "mcp.maxResultBytes": "int",
+  "mcp.maxResourceBytes": "int",
+  "mcp.maxToolsPerServer": "int",
 };
 const GIT_ENUMS = new Set(["git.permission", "git.staging", "git.commit", "git.branches"]);
 const EXEC_ENUMS: Readonly<Record<string, readonly string[]>> = { "execution.permission": ["ask", "deny"], "execution.shell": ["deny", "ask"] };

@@ -132,6 +132,18 @@ Approval can never be switched off, and `approvalMode: read-only` always denies 
 
 Invalid values are rejected with an explanation and the file is not changed. See [MEMORY.md](MEMORY.md), [SESSIONS.md](SESSIONS.md) and [PRIVACY.md](PRIVACY.md).
 
+## MCP (Phase 10)
+
+| Key | Default | Allowed | Notes |
+| --- | --- | --- | --- |
+| `mcp.enabled` | false | true/false | MCP is off until enabled; nothing is started or contacted while off |
+| `mcp.connectTimeoutSeconds` | 30 | 1-300 | Connect + initialize |
+| `mcp.requestTimeoutSeconds` | 60 | 1-3600 | Per request |
+| `mcp.maxResultBytes` | 100000 | bounded | Tool results are truncated beyond this |
+| `mcp.maxResourceBytes` | 1000000 | bounded | Resource reads larger than this are refused |
+| `mcp.maxToolsPerServer` | 200 | bounded | Extra tools are ignored |
+| `mcp.servers.<name>` | none | see [MCP.md](MCP.md) | Managed with `zg mcp add` / `zg integrations connect`; holds variable NAMES only, never values |
+
 ## Migration from version 1
 
 A version 1 file (Phase 1/2) is read as version 2 **in memory**. Every setting is preserved, nothing is rewritten, and `zg` tells you so when chat starts. The file changes on disk only when you explicitly save a setting, at which point it is written as version 2. A file that is invalid, has an unknown version, or contains unknown keys (such as `apiKey`) is rejected with an explanation and is **never overwritten**; `zg provider use` refuses to run until it is fixed.

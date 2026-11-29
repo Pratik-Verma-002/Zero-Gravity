@@ -35,7 +35,7 @@ export function buildTaskSummary(view: TaskView): TaskSummary {
   const p = view.progress;
   const steps: SummaryStep[] = view.steps.map((s) => {
     const note = s.status === "failed" ? s.error?.message : s.status === "blocked" ? s.blockedReason : s.status === "skipped" ? "skipped by you" : undefined;
-    return { id: s.id, title: s.title, status: s.status, ...(s.result ? { excerpt: boundText(s.result.summary, EXCERPT).text, ...((s.capabilities.includes("modify-files") || s.capabilities.includes("run-command") || s.capabilities.includes("git-change")) && s.result.kind === "tool" ? { excerptFromTool: true } : {}) } : {}), ...(note ? { note } : {}) };
+    return { id: s.id, title: s.title, status: s.status, ...(s.result ? { excerpt: boundText(s.result.summary, EXCERPT).text, ...((s.capabilities.includes("modify-files") || s.capabilities.includes("run-command") || s.capabilities.includes("git-change") || s.capabilities.includes("mcp-call")) && s.result.kind === "tool" ? { excerptFromTool: true } : {}) } : {}), ...(note ? { note } : {}) };
   });
   const notes: string[] = [];
   const done = view.steps.filter((s) => s.status === "completed");

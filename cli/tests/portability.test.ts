@@ -13,9 +13,9 @@ const sources = walk(path.join(root, "src")).map((f) => ({ file: path.relative(r
 
 /** Static checks that protect Termux/Windows/macOS compatibility. They do not replace running on those systems. */
 describe("portability (static checks)", () => {
-  it("runtime dependencies stay pure JavaScript: commander, zod, chalk only (no native addons, no provider SDKs)", () => {
+  it("runtime dependencies stay pure JavaScript: chalk, commander, zod and the official MCP SDK only (no native addons, no provider SDKs)", () => {
     const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as { dependencies: Record<string, string> };
-    expect(Object.keys(pkg.dependencies).sort()).toEqual(["chalk", "commander", "zod"]);
+    expect(Object.keys(pkg.dependencies).sort()).toEqual(["@modelcontextprotocol/sdk", "chalk", "commander", "zod"]);
   });
   it("source never spawns processes, loads native modules or uses full-screen terminal modes", () => {
     const forbidden = [/node-pty|node-gyp|\.node["']/, /process\.stdin\.setRawMode/, /\\x1b\[\?1049h|\\u001b\[\?1049h/];
@@ -76,6 +76,17 @@ describe("portability (static checks)", () => {
     }
     // file contents are never executed or required
     for (const s of fsCode) expect(`${s.file}: ${/createRequire|(?<![.\w])require\(["'`]/.test(s.text)}`).toBe(`${s.file}: false`);
+  });
+  it("Phase 10 MCP code spawns nothing itself, evals nothing, reads no process environment, and never uses the deprecated SSE transport", () => {
+    const mcp = sources.filter((s) => s.file.startsWith("src/mcp/") || s.file === "src/chat/mcp-commands.ts" || s.file === "src/ui/mcp-renderer.ts");
+    expect(mcp.length).toBeGreaterThanOrEqual(25);
+    for (const s of mcp) {
+      expect(`${s.file}: ${/node:child_process|from "child_process"|node:vm|node:worker_threads|\beval\(|new Function\(|process\.env|process\.platform|(?<![.\w])exec(Sync)?\(/.test(s.text)}`).toBe(`${s.file}: false`);
+      expect(`${s.file}: ${/SSEClientTransport|client\/sse|sse\.js|shell:\s*true/.test(s.text)}`).toBe(`${s.file}: false`);
+      expect(`${s.file}: ${/["']\/(usr|data|etc|tmp|home)\/|C:\\\\/.test(s.text)}`).toBe(`${s.file}: false`);
+    }
+    const sdk = sources.filter((s) => s.text.includes("@modelcontextprotocol/sdk")).map((s) => s.file);
+    for (const f of sdk) expect(`${f}: ${f.startsWith("src/mcp/")}`).toBe(`${f}: true`);
   });
   it("network access uses only built-in fetch (no http client libraries) and the shipped code never imports test helpers", () => {
     for (const s of sources) {

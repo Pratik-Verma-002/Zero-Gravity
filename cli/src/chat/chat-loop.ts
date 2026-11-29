@@ -25,6 +25,10 @@ import { CommandEngine, type PlatformFacts } from "../execution/command-engine";
 import type { ProcessManager } from "../execution/process-manager";
 import { ExecController } from "./exec-session";
 import { GitController } from "./git-session";
+import { McpService } from "../mcp/service";
+import { McpToolGateway } from "../agent/execution/mcp-gateway";
+import { createMcpProposer } from "../agent/execution/mcp-proposer";
+import type { McpSettings } from "../config/schema";
 import { MemoryController } from "./memory-session";
 import { MemoryManager } from "../memory/memory-manager";
 import { SessionManager } from "../memory/session-manager";
@@ -63,12 +67,14 @@ export interface ChatLoopOptions {
   /** The `streaming` setting. False asks providers for one complete response instead of a stream. */
   streaming?: boolean;
   /** Context, network and system-prompt settings. Defaults are used for anything omitted. */
-  config?: Pick<Config, "context" | "network" | "systemPrompt" | "approvalMode" | "agent"> & Partial<Pick<Config, "filesystem" | "execution" | "git" | "memory" | "sessions">>;
+  config?: Pick<Config, "context" | "network" | "systemPrompt" | "approvalMode" | "agent"> & Partial<Pick<Config, "filesystem" | "execution" | "git" | "memory" | "sessions" | "mcp">>;
   /** Where zg was started. Without it, file access is off (used by tests and embedding). */
   workspace?: WorkspaceInput;
   /** Command execution facts. Defaults to the real host; tests inject their own. */
   /** Memory and saved sessions (Phase 9). Without it nothing is saved and /memory and /session say so. */
   memory?: { dataDir: string; os: OsFamily; /** Overrides the project folder found by the workspace. */ projectRoot?: string; saveSetting?: (key: string, value: boolean) => Promise<void>; /** Session id (or prefix) to resume at start. */ resume?: string | null };
+  /** MCP servers and integrations (Phase 10). Without it /mcp and /integrations say MCP is not set up. */
+  mcp?: { dataDir: string; os: OsFamily; isTermux?: boolean; env: Readonly<Record<string, string | undefined>>; projectRoot?: string | null; /** Persists new MCP settings to the config file. */ save?: (next: McpSettings) => Promise<void> };
   exec?: { platform?: PlatformFacts; env?: Readonly<Record<string, string | undefined>>; processes?: ProcessManager; customEnvVar?: string | null };
   /** Tool gateway for agent steps. Phase 5 has none (steps that need tools are reported as blocked). */
   gateway?: ToolGateway;
@@ -104,6 +110,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     git: defaultConfig().git,
     memory: defaultConfig().memory,
     sessions: defaultConfig().sessions,
+    mcp: defaultConfig().mcp,
   };
   const systemPrompt = options.config?.systemPrompt ?? null;
   settings.approvalMode = options.config?.approvalMode ?? defaultConfig().approvalMode;
@@ -113,6 +120,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   settings.git = options.config?.git ?? defaultConfig().git;
   settings.memory = options.config?.memory ?? defaultConfig().memory;
   settings.sessions = options.config?.sessions ?? defaultConfig().sessions;
+  settings.mcp = options.config?.mcp ?? defaultConfig().mcp;
   const workspace: Workspace | null = options.workspace ? await openWorkspace(options.workspace, () => settings.filesystem, () => settings.approvalMode, options.now) : null;
   const contextManager = new ContextManager(session, () => policyFromSettings(settings.context));
   const fsGateway = (manager: FilesystemManager): ToolGateway =>
@@ -182,6 +190,36 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     git = new GitController(gitManager, createConflictExplainer(gitAi));
     gitGateway = new GitToolGateway({ git: gitManager, proposer: createGitProposer(gitAi), settings: () => settings.git, repairs: 1 });
   }
+  let mcpService: McpService | null = null;
+  let mcpGateway: ToolGateway | null = null;
+  if (options.mcp) {
+    const mo = options.mcp;
+    mcpService = new McpService({
+      settings: () => settings.mcp,
+      update: async (next) => {
+        if (mo.save) await mo.save(next);
+        settings.mcp = next; // the live session sees the change at once
+      },
+      configDir: mo.dataDir,
+      env: mo.env,
+      windows: mo.os === "windows",
+      termux: mo.isTermux ?? mo.os === "android",
+      projectRoot: () => mo.projectRoot ?? workspace?.manager?.root ?? null,
+      now,
+    });
+    mcpGateway = new McpToolGateway({
+      mcp: mcpService.manager,
+      approvalMode: () => settings.approvalMode,
+      repairs: 1,
+      proposer: createMcpProposer({
+        backend: () => runtime.backend,
+        network: () => settings.network,
+        policy: () => policyFromSettings(settings.context),
+        repairs: () => settings.agent.maxPlanRepairs,
+        onUsage: (usage) => session.recordRequest(usage),
+      }),
+    });
+  }
   let memoryCtl: MemoryController | null = null;
   const background: string[] = [];
   if (options.memory) {
@@ -206,7 +244,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   const agent = new AgentController({
     backend: () => runtime.backend,
     config: () => ({ ...settings, streaming: streamingSetting }),
-    ...(options.gateway ? { gateway: options.gateway } : workspace?.manager ? { gateway: new CompositeToolGateway({ files: fsGateway(workspace.manager), commands: commandGateway, git: gitGateway }) } : {}),
+    ...(options.gateway ? { gateway: options.gateway } : workspace?.manager || mcpGateway ? { gateway: new CompositeToolGateway({ files: workspace?.manager ? fsGateway(workspace.manager) : null, commands: commandGateway, git: gitGateway, mcp: mcpGateway }) } : {}),
     now,
     onUsage: (usage) => session.recordRequest(usage),
   });
@@ -254,6 +292,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     exec,
     git,
     memory: memoryCtl,
+    mcp: mcpService,
     live: { write: (t) => println(t), style, width: () => getTerminalWidth(output) },
     settings,
     systemPrompt: effectiveSystem,
@@ -472,6 +511,8 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   } finally {
     spinner.stop();
     rl.close();
+    // Servers zg started are stopped when the chat ends (only the ones it started itself).
+    await mcpService?.manager.shutdown();
     // Make sure nothing keeps the process alive: a TTY stdin left flowing (for example after Ctrl+D
     // arrives while a response is streaming) would otherwise stop Node from exiting.
     options.input.pause?.();

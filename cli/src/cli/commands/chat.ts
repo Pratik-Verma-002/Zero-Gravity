@@ -68,6 +68,16 @@ export async function launchChat(ctx: CliContext, opts: { resume?: string } = {}
         await ctx.manager.save(setConfigValue(current, key, String(value)));
       },
     },
+    mcp: {
+      dataDir: ctx.configDir,
+      os: ctx.platform.os,
+      isTermux: ctx.platform.isTermux,
+      env: ctx.env,
+      save: async (next) => {
+        const { config: current } = await ctx.manager.load();
+        await ctx.manager.save({ ...current, mcp: next });
+      },
+    },
     exec: { platform: { os: ctx.platform.os, isTermux: ctx.platform.isTermux }, env: ctx.env, customEnvVar: config.customEndpoint?.envVar ?? null },
   });
 }

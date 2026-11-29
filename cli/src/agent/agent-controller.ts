@@ -66,7 +66,7 @@ export class AgentController {
       streaming: () => cfg().streaming,
       ...(deps.onUsage ? { onUsage: deps.onUsage } : {}),
     });
-    this.#exec = new ExecutionEngine({ runner, gate: new PermissionGate(() => cfg().approvalMode, () => runner.reviewsChanges?.() === true, () => runner.reviewsCommands?.() === true, () => runner.reviewsGit?.() === true), bus: this.bus });
+    this.#exec = new ExecutionEngine({ runner, gate: new PermissionGate(() => cfg().approvalMode, () => runner.reviewsChanges?.() === true, () => runner.reviewsCommands?.() === true, () => runner.reviewsGit?.() === true, () => runner.reviewsMcp?.() === true), bus: this.bus });
   }
 
   // ---- queries -------------------------------------------------------------------------------

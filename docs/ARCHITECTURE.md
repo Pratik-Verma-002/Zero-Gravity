@@ -68,5 +68,9 @@ Next.js App Router, TypeScript, Tailwind CSS v4. Fully static content: no API ro
 
 ## Dependencies
 
-CLI runtime: `commander`, `zod`, `chalk` (unchanged in Phase 3; no provider SDKs). Everything else is dev tooling (`typescript`, `tsup`, `vitest`, `eslint`, `tsx`).
+CLI runtime: `commander`, `zod`, `chalk`, and (Phase 10) the official `@modelcontextprotocol/sdk` (MIT); no provider SDKs. Everything else is dev tooling (`typescript`, `tsup`, `vitest`, `eslint`, `tsx`).
 Website runtime: `next`, `react`, `react-dom`. Styling via `tailwindcss` and `@tailwindcss/postcss`.
+
+## MCP layer (Phase 10)
+
+`cli/src/mcp/` wraps the official SDK: `transport` (argv-only stdio spawn with a small safe environment, Streamable HTTP with same-origin redirects), `client` (one connection), `manager` (connect/refresh/disconnect, no duplicate launches, no auto-reconnect), `permissions` (name-based risk, annotations can only raise it), `tool-adapter` (schema validation, result normalisation), `auth` (OAuth loopback + state check, owner-only token store), `resource-manager`, `prompt-manager`, `service` (shared by CLI and chat) and `catalog/` (18 integrations). The agent reaches it through the `mcp-call` capability and `McpToolGateway` (`agent/execution/mcp-gateway.ts`), modelled on the Git gateway: propose, validate, classify, preview, `/task approve-step`, call once. Only `src/mcp/` imports the SDK.

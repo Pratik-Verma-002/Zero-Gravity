@@ -64,6 +64,20 @@ See the table in [GIT.md](GIT.md#troubleshooting): Git missing or too old, not a
 
 See the table in [PRIVACY.md](PRIVACY.md#troubleshooting): memory off, secrets refused, wrong project, newer file format, set-aside damaged files, unwritable data folder, `--yes` without a terminal.
 
+## MCP and integrations (Phase 10)
+
+| Message | Meaning / fix |
+| --- | --- |
+| "MCP is turned off" | `zg config set mcp.enabled true` |
+| "added but NOT connected" | Saved, but auth or initialize failed; read the reason, fix, then `zg mcp connect <server>` |
+| "The environment variable X is not set" | `export X=...` in your shell; zg never stores the value |
+| "command not found" | Use an absolute path, or install it (Termux: `pkg install nodejs`) |
+| "state check failed" | A sign-in answer did not match the request and was ignored; run connect again |
+| Vercel/Netlify refuse | Those services limit which clients may connect; zg may be refused (not a zg bug) |
+| Tool "blocked" | Policy is `deny`, approval mode is read-only, or the tool is not read-classified |
+
+`zg mcp doctor`, `zg integrations doctor` and `zg doctor` print names and states, never values.
+
 ## Agent tasks (Phase 5)
 
 **"No AI provider is connected ... Nothing was simulated"**: `/task new` needs a configured provider. Use `/provider`.

@@ -234,6 +234,67 @@ export const SessionSettingsSchema = z
   .strict();
 export type SessionSettings = z.infer<typeof SessionSettingsSchema>;
 
+/** Names: server ids are used in tool ids ("server.tool"), so no dots. */
+export const mcpServerName = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,39}$/, "server names use lowercase letters, digits, '-' or '_' (max 40)");
+const mcpEnvName = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,63}$/, "must be an environment variable NAME");
+
+/**
+ * One MCP server (Phase 10). Credentials are NEVER stored here: `env` maps a variable the server expects to the NAME of a
+ * variable in your own environment, and `credentialEnv` names the variable holding a bearer token for HTTP servers.
+ */
+export const McpServerSchema = z
+  .object({
+    transport: z.enum(["stdio", "http"]),
+    command: z.string().min(1).max(500).optional(),
+    args: z.array(z.string().max(1_000)).max(50).default([]),
+    url: z.string().min(1).max(2_000).optional(),
+    enabled: z.boolean().default(true),
+    /** child variable name -> NAME of a variable in the user's environment (never a value). */
+    env: z.record(mcpEnvName, mcpEnvName).default({}),
+    /** HTTP: how the server authenticates. "env" sends the variable named in `credentialEnv` as a bearer header. */
+    authMethod: z.enum(["none", "env", "oauth"]).default("none"),
+    credentialEnv: mcpEnvName.optional(),
+    /** Catalog entry this server was created from (informational). */
+    integration: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/).optional(),
+    /** Only usable from this project folder (absolute path). Absent = usable everywhere. */
+    projectPath: z.string().min(1).max(1_000).optional(),
+    /** Per-tool decisions. Absent = ask every time. "deny" hides and blocks a tool. */
+    toolPolicy: z.record(z.string().min(1).max(128), z.enum(["ask", "allow", "deny"])).default({}),
+    /** Capabilities the user switched off for the AI (resources and prompts are never given to the AI automatically). */
+    allowResources: z.boolean().default(true),
+    allowPrompts: z.boolean().default(true),
+  })
+  .strict()
+  .superRefine((v, ctx) => {
+    if (v.transport === "stdio" && !v.command) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["command"], message: "a stdio server needs a command" });
+    if (v.transport === "stdio" && v.url) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["url"], message: "a stdio server has no url" });
+    if (v.transport === "http" && !v.url) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["url"], message: "an http server needs a url" });
+    if (v.transport === "http" && v.command) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["command"], message: "an http server has no command" });
+    if (v.authMethod === "env" && !v.credentialEnv) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["credentialEnv"], message: "authMethod env needs credentialEnv (the NAME of a variable)" });
+    if (v.transport === "stdio" && v.authMethod === "oauth") ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["authMethod"], message: "OAuth is for http servers only" });
+  });
+export type McpServerConfig = z.infer<typeof McpServerSchema>;
+
+/**
+ * MCP integration (Phase 10). OFF until the user turns it on. Servers are untrusted: nothing here can skip the approval
+ * of a tool call, the secret/path protections, or the size limits.
+ */
+export const McpSettingsSchema = z
+  .object({
+    enabled: z.boolean().default(false),
+    servers: z
+      .record(mcpServerName, McpServerSchema)
+      .default({})
+      .refine((v) => Object.keys(v).length <= 50, "at most 50 servers"),
+    connectTimeoutSeconds: int(1, 300).default(30),
+    requestTimeoutSeconds: int(1, 3_600).default(60),
+    maxResultBytes: int(1_024, 5_000_000).default(100_000),
+    maxResourceBytes: int(1_024, 20_000_000).default(1_000_000),
+    maxToolsPerServer: int(1, 1_000).default(200),
+  })
+  .strict();
+export type McpSettings = z.infer<typeof McpSettingsSchema>;
+
 export type NetworkSettings = z.infer<typeof NetworkSettingsSchema>;
 
 const preferenceKey = z.string().regex(/^[a-zA-Z][\w-]{0,39}$/, "invalid preference name");
@@ -267,6 +328,7 @@ export const ConfigSchema = z
     git: GitSettingsSchema.default({}),
     memory: MemorySettingsSchema.default({}),
     sessions: SessionSettingsSchema.default({}),
+    mcp: McpSettingsSchema.default({}),
     /** Optional standing instructions sent with every request as the system message. */
     systemPrompt: z.string().min(1).max(4_000).nullable().default(null),
     approvalMode: z.enum(APPROVAL_MODES).default("ask"),

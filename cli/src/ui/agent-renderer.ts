@@ -7,6 +7,7 @@ import { sanitizeForDisplay, truncate, wrapText } from "../utils/text";
 import { renderCommandPreview, renderOutputLine } from "./exec-renderer";
 import { renderChangePreview } from "./fs-renderer";
 import { renderGitOperation } from "./git-renderer";
+import { renderMcpCall } from "./mcp-renderer";
 import type { Style } from "./style";
 
 export interface AgentRenderEnv {
@@ -53,7 +54,7 @@ export function renderProgress(env: AgentRenderEnv, p: ProgressModel): string {
     if (r.note) for (const l of wrapText(clean(r.note), env.width - BODY.length - 4)) lines.push(`${BODY}${style.dim(l)}`);
   }
   if (p.rows.length === 0) lines.push(`${INDENT}${style.dim("(no plan yet)")}`);
-  if (p.review) lines.push("", p.review.kind === "git" ? renderGitOperation(env, p.review.preview, { stepLabel: p.review.stepId }) : p.review.kind === "command" ? renderCommandPreview(env, p.review.preview, p.review.needsConfirm, { stepLabel: p.review.stepId }) : renderChangePreview(env, p.review.preview, p.review.needsConfirm, p.review.stepId));
+  if (p.review) lines.push("", p.review.kind === "mcp" ? renderMcpCall(env, p.review.preview, p.review.needsConfirm, { stepLabel: p.review.stepId }) : p.review.kind === "git" ? renderGitOperation(env, p.review.preview, { stepLabel: p.review.stepId }) : p.review.kind === "command" ? renderCommandPreview(env, p.review.preview, p.review.needsConfirm, { stepLabel: p.review.stepId }) : renderChangePreview(env, p.review.preview, p.review.needsConfirm, p.review.stepId));
   return lines.join("\n");
 }
 
@@ -93,7 +94,7 @@ export function renderPlan(env: AgentRenderEnv, task: TaskView, unavailable: rea
     if (s.dependsOn.length > 0) lines.push(`${BODY}${style.dim(`after: ${s.dependsOn.join(", ")}`)}`);
     lines.push(`${BODY}${style.dim(`done when: ${s.completionCriteria.map(clean).join("; ")}`)}`);
     if (s.targets.length > 0) lines.push(`${BODY}${style.dim(`files: ${s.targets.join(", ")}`)}`);
-    if (s.capabilities.includes("modify-files") || s.capabilities.includes("run-command") || s.capabilities.includes("git-change")) mayChange.push(s.id);
+    if (s.capabilities.includes("modify-files") || s.capabilities.includes("run-command") || s.capabilities.includes("git-change") || s.capabilities.includes("mcp-call")) mayChange.push(s.id);
     if (s.capabilities.some((c) => unavailable.includes(c))) willBlock.push(s.id);
   });
   lines.push("");
@@ -159,7 +160,7 @@ export function renderAgentEvent(env: AgentRenderEnv, e: AgentEvent, title: (ste
     case "task_resumed":
       return `${INDENT}${style.cyan(">")} resumed`;
     case "step_review_requested":
-      return `\n${e.kind === "git" ? renderGitOperation(env, e.preview, { stepLabel: e.stepId }) : e.kind === "command" ? renderCommandPreview(env, e.preview, e.needsConfirm, { stepLabel: e.stepId }) : renderChangePreview(env, e.preview, e.needsConfirm, e.stepId)}`;
+      return `\n${e.kind === "mcp" ? renderMcpCall(env, e.preview, e.needsConfirm, { stepLabel: e.stepId }) : e.kind === "git" ? renderGitOperation(env, e.preview, { stepLabel: e.stepId }) : e.kind === "command" ? renderCommandPreview(env, e.preview, e.needsConfirm, { stepLabel: e.stepId }) : renderChangePreview(env, e.preview, e.needsConfirm, e.stepId)}`;
     case "step_output":
       return renderOutputLine(env, e.stream, e.text);
     case "plan_approved":

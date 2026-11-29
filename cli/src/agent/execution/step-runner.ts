@@ -34,6 +34,7 @@ export interface StepRunner {
   reviewsChanges?(): boolean;
   reviewsCommands?(): boolean;
   reviewsGit?(): boolean;
+  reviewsMcp?(): boolean;
   discard?(taskId: string, stepId: string): void;
 }
 
@@ -116,6 +117,10 @@ export class DefaultStepRunner implements StepRunner {
 
   reviewsGit(): boolean {
     return this.#deps.gateway.reviewsGit?.() === true;
+  }
+
+  reviewsMcp(): boolean {
+    return this.#deps.gateway.reviewsMcp?.() === true;
   }
 
   discard(taskId: string, stepId: string): void {

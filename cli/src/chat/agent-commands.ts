@@ -89,7 +89,7 @@ export function outcomeBlocks(ctx: SlashContext, view: TaskView): OutputBlock[] 
     case "awaiting-step-approval": {
       const id = view.currentStepId;
       const step = view.steps.find((s) => s.id === id);
-      return [status, notice("warn", `Step ${id ?? "?"}${step ? ` (${step.title})` : ""} needs your approval${step?.capabilities.includes("run-command") ? " because it would run a command" : step?.capabilities.includes("git-change") ? " because it would change the Git repository" : " because it would change files"}. Use /task approve-step to allow it, or /task skip-step to skip it.`)];
+      return [status, notice("warn", `Step ${id ?? "?"}${step ? ` (${step.title})` : ""} needs your approval${step?.capabilities.includes("run-command") ? " because it would run a command" : step?.capabilities.includes("mcp-call") ? " because it would call a tool of an external service" : step?.capabilities.includes("git-change") ? " because it would change the Git repository" : " because it would change files"}. Use /task approve-step to allow it, or /task skip-step to skip it.`)];
     }
     case "paused":
       return [status, notice("info", "Task paused. Finished steps are kept. Use /task resume to continue or /task cancel to stop.")];

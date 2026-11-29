@@ -2,7 +2,7 @@
 
 An independent AI coding terminal. Command: `zg`.
 
-> **Status: Phase 9 (memory and session management), version 0.1.0, awaiting review.**
+> **Status: Phase 10 (MCP integration), version 0.1.0, awaiting review.**
 > Providers (OpenAI, Anthropic Claude, Google Gemini, Ollama, OpenAI-compatible) stream through a unified event engine with idle timeouts, bounded retry and cancellation. Conversations are budgeted against a configurable context window, with explicit, user-triggered compaction. All of it is tested with automated fakes and a local test server, **not against the live services** (see [docs/STREAMING.md](docs/STREAMING.md#provider-compatibility)). The agent can plan tasks, read and search your project and, after you approve a diff, edit files with backups. There is no command execution yet.
 
 ## What works today
@@ -65,6 +65,10 @@ Slash commands (case-insensitive, never sent to a provider; `/memory`, `/session
 ### Memory and saved sessions (Phase 9)
 
 `zg memory [status|list|search|show|add|edit|delete|clear|enable|disable]` and `zg sessions [list|show|resume|search|rename|export|import|delete|cleanup]`; in the chat `/memory …`, `/session …`, `/sessions`. **Persistent memory is off until you enable it**; notes are per project (plus optional global preferences), stored locally, and never include detected secrets. Chats are saved locally by default (`sessions.autoSave`, 30-day retention that only *offers* deletion, summaries at the end) and can be resumed in the same project only. Nothing is deleted without confirmation. Details: [docs/MEMORY.md](docs/MEMORY.md), [docs/SESSIONS.md](docs/SESSIONS.md), [docs/PRIVACY.md](docs/PRIVACY.md).
+
+### MCP integration (Phase 10)
+
+`zg mcp …` and `zg integrations …`; in the chat `/mcp …` and `/integrations …`. **Off until `zg config set mcp.enabled true`.** Uses the official `@modelcontextprotocol/sdk` (stdio and Streamable HTTP, no deprecated SSE). Credentials are never stored in config: only the *name* of an environment variable, or an OAuth token in an owner-only file. Agent tool calls appear as `server.tool`, are validated, risk-classified and need `/task approve-step`. The catalog lists GitHub, GitLab, Bitbucket, Firebase, Supabase, PostgreSQL, MySQL, MongoDB, SQLite, Vercel, Cloudflare, Netlify, AWS, Playwright, Sentry, Linear, Google Drive and Slack with an honest status (several are "details unverified", "restricted" or "community-dependent", and zg ships no config for those). Tested against local mock servers only. Details: [docs/MCP.md](docs/MCP.md), [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
 
 ### Known limitations
 

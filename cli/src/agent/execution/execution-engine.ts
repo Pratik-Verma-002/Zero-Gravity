@@ -227,7 +227,7 @@ export class ExecutionEngine {
     if (task.status !== "awaiting-step-approval" || id === null) throw new AgentError("invalid-state", "No step is waiting for approval.");
     if (!stepNeedsApproval(task.planStep(id))) throw new AgentError("invalid-state", "That step does not need approval.");
     const st = task.step(id);
-    if (st.review?.needsConfirm && !confirmed) throw new AgentError("invalid-state", st.review.kind === "command" ? "This command is high risk or uses a shell, which needs the stronger confirmation." : st.review.kind === "git" ? "This Git operation needs the stronger confirmation." : "This step deletes files, which needs the stronger confirmation.", "Check the preview, then use: /task approve-step confirm");
+    if (st.review?.needsConfirm && !confirmed) throw new AgentError("invalid-state", st.review.kind === "command" ? "This command is high risk or uses a shell, which needs the stronger confirmation." : st.review.kind === "git" ? "This Git operation needs the stronger confirmation." : st.review.kind === "mcp" ? "This external tool may delete or destroy data, which needs the stronger confirmation." : "This step deletes files, which needs the stronger confirmation.", "Check the preview, then use: /task approve-step confirm");
     st.approved = true;
     st.confirmed = confirmed;
     return id;

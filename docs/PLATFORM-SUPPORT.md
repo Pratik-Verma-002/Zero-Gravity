@@ -77,6 +77,10 @@ Uses the real `git` (2.31+) started directly, never through a shell, so it behav
 
 The data folder comes from the existing platform logic (`ZG_CONFIG_DIR`, `$XDG_CONFIG_HOME` or `~/.config` on Linux and Termux, `~/Library/Application Support` on macOS, `%APPDATA%` on Windows); memory code takes that folder as an argument and joins paths with the target platform's own rules (`tests/memory-core.test.ts` checks Windows, macOS and Termux layouts as pure strings; `tests/portability.test.ts` checks no hard-coded paths, environment or network use). Project identity compares Windows paths case-insensitively. No editor or full-screen mode is needed, so it works in Termux. Run for real on **Linux only**; Windows, macOS and Termux are **not run**. See [PRIVACY.md](PRIVACY.md#termux-android).
 
+## MCP (Phase 10)
+
+Stdio servers are started directly (no shell) from an absolute path or an absolute `PATH` entry; Windows `PATHEXT`, Windows/Termux base environment lists and the Termux hint (`pkg install nodejs`) are covered by unit tests with injected platforms ([SIMULATED]). OAuth on Termux prints a copyable URL and accepts the pasted callback URL; no browser is launched by zg. Run for real on **Linux only**, against local mock servers. **Not run on Windows, macOS or Termux, and not run against any live vendor server.** `src/mcp` has no `child_process`/`process.env` (`tests/portability.test.ts`); the SDK itself spawns the child.
+
 ## Agent tasks (Phase 5)
 
 The agent code uses only Node built-ins and the existing dependencies, spawns no processes and uses no native modules or full-screen modes; `tests/portability.test.ts` checks this statically. Task output is plain wrapped text with an ASCII fallback. Tested on Linux only (offline, mock providers and a fake local server through a pseudo-terminal). **Not run on Termux, Windows or macOS.**

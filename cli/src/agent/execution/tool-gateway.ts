@@ -39,7 +39,7 @@ export interface ToolOutcome {
    * Changes were prepared but NOT applied. The engine shows `preview` and waits for the user's
    * approval; the same request is then sent again with `approved: true`.
    */
-  review?: { preview: string; needsConfirm: boolean; kind?: "changes" | "command" | "git" };
+  review?: { preview: string; needsConfirm: boolean; kind?: "changes" | "command" | "git" | "mcp" };
 }
 
 export interface ToolGateway {
@@ -55,6 +55,8 @@ export interface ToolGateway {
   reviewsCommands?(): boolean;
   /** True when this gateway shows the exact Git operation and waits for approval before changing the repository. */
   reviewsGit?(): boolean;
+  /** True when this gateway shows the exact external tool call and waits for approval before calling it. */
+  reviewsMcp?(): boolean;
   /** Forget changes prepared for a step that was declined or cancelled. */
   discard?(taskId: string, stepId: string): void;
 }

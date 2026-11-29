@@ -13,7 +13,7 @@ export type StepOutcome =
   /** The step needs something this version cannot do. Not an error in the step itself. */
   | { status: "unavailable"; reason: string }
   /** Changes were prepared and are waiting for the user's approval. Nothing has been applied. */
-  | { status: "review"; preview: string; needsConfirm: boolean; kind?: "changes" | "command" | "git" };
+  | { status: "review"; preview: string; needsConfirm: boolean; kind?: "changes" | "command" | "git" | "mcp" };
 
 /** Make untrusted text safe to store and show: control characters removed, secrets redacted, size bounded. */
 export function boundText(raw: string, max = MAX_RESULT_CHARS): { text: string; truncated: boolean } {

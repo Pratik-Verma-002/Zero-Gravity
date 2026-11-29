@@ -20,17 +20,19 @@ export class PermissionGate {
   readonly #reviewed: () => boolean;
   readonly #commandsReviewed: () => boolean;
   readonly #gitReviewed: () => boolean;
+  readonly #mcpReviewed: () => boolean;
 
   /**
    * `changesAreReviewed`: the tool layer shows the exact diff and asks before applying anything, so a
    * file-modifying step may start (it only PREPARES changes) without a blind pre-approval. Commands
    * are never covered by this and always need their own approval.
    */
-  constructor(mode: () => ApprovalMode, changesAreReviewed: () => boolean = () => false, commandsAreReviewed: () => boolean = () => false, gitReviewed: () => boolean = () => false) {
+  constructor(mode: () => ApprovalMode, changesAreReviewed: () => boolean = () => false, commandsAreReviewed: () => boolean = () => false, gitReviewed: () => boolean = () => false, mcpReviewed: () => boolean = () => false) {
     this.#mode = mode;
     this.#reviewed = changesAreReviewed;
     this.#commandsReviewed = commandsAreReviewed;
     this.#gitReviewed = gitReviewed;
+    this.#mcpReviewed = mcpReviewed;
   }
 
   check(step: Pick<PlanStep, "capabilities" | "targets">, approved: boolean): PermissionDecision {
@@ -39,6 +41,8 @@ export class PermissionGate {
       if (problem) return { status: "denied", reason: `a target path is not allowed (${problem})` };
     }
     if (!stepNeedsApproval(step)) return { status: "allowed" };
+    // External tools: the MCP gateway classifies the actual tool, previews it and applies the read-only mode itself.
+    if (step.capabilities.includes("mcp-call")) return approved || this.#mcpReviewed() ? { status: "allowed" } : { status: "needs-approval", why: "it calls a tool of an external service" };
     const mode = this.#mode();
     if (mode === "read-only") return { status: "denied", reason: "your approval mode is read-only, which does not allow changing files, running commands or changing the repository" };
     const runs = step.capabilities.includes("run-command");

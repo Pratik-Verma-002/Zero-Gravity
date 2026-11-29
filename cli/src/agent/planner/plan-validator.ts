@@ -10,7 +10,7 @@ export interface ValidateOptions {
 const GENERIC_CRITERIA = new Set(["done", "finished", "complete", "completed", "works", "it works", "ok", "okay", "success", "step done", "step completed", "task done", "n/a", "none", "tbd", "todo"]);
 const VERIFY_WORDS = /\b(verif\w*|test\w*|check\w*|review\w*|validat\w*|confirm\w*|lint\w*|build\w*)\b/i;
 const RISK_ORDER: Record<RiskLevel, number> = { low: 0, medium: 1, high: 2 };
-const RISK_FLOOR: Partial<Record<Capability, RiskLevel>> = { "modify-files": "medium", "run-command": "high", "git-change": "medium" };
+const RISK_FLOOR: Partial<Record<Capability, RiskLevel>> = { "modify-files": "medium", "run-command": "high", "git-change": "medium", "mcp-call": "medium" };
 
 function weakCriterion(criterion: string, step: PlanStep): boolean {
   const norm = criterion.trim().toLowerCase().replace(/[.!\s]+$/g, "");

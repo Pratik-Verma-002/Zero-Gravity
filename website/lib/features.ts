@@ -108,8 +108,13 @@ export const features: Feature[] = [
     description: "Chats are saved locally (turn off any time) and can be listed, searched, exported and resumed in the same project. Persistent project memory and global preferences are off until you enable them; secrets are never stored (detection is pattern-based, not perfect). Nothing is deleted without confirmation. Tested on Linux only.",
     status: "implemented",
   },
+  {
+    slug: "mcp",
+    title: "MCP integration and integrations catalog",
+    description: "Connect MCP servers (stdio and Streamable HTTP) through the official SDK. Off until enabled; credentials are only environment-variable names or an owner-only OAuth token store; every tool call is validated, risk-classified and approved. A catalog lists 18 services with honest verification status. Tested against local mock servers only; no live vendor server, Windows, macOS or Termux run.",
+    status: "implemented",
+  },
   // Planned: nothing below exists yet.
-  { slug: "mcp", title: "MCP integration", description: "Connect external tools through the Model Context Protocol.", status: "planned" },
   { slug: "skills", title: "Skills", description: "Reusable instruction packs for repeatable workflows.", status: "planned" },
   {
     slug: "verified-platforms",
