@@ -114,8 +114,13 @@ export const features: Feature[] = [
     description: "Connect MCP servers (stdio and Streamable HTTP) through the official SDK. Off until enabled; credentials are only environment-variable names or an owner-only OAuth token store; every tool call is validated, risk-classified and approved. A catalog lists 18 services with honest verification status. Tested against local mock servers only; no live vendor server, Windows, macOS or Termux run.",
     status: "implemented",
   },
+  {
+    slug: "extensions",
+    title: "Skills, plugins and custom agents",
+    description: "14 built-in skills and 8 agent templates; local install of skills and plugins; skills are untrusted guidance you activate yourself; plugins are third-party code, off until enabled, run in a separate process (Node.js permission model where available; network cannot be restricted); agents never exceed your approvals, with delegation limits and conflict blocking. No marketplace or remote install. Tested on Linux with mocks only.",
+    status: "implemented",
+  },
   // Planned: nothing below exists yet.
-  { slug: "skills", title: "Skills", description: "Reusable instruction packs for repeatable workflows.", status: "planned" },
   {
     slug: "verified-platforms",
     title: "Verified cross-platform support",

@@ -22,9 +22,9 @@ export const phases: Phase[] = [
   { number: 7, title: "Terminal command execution", summary: "Command preview, risk classification, explicit approval, bounded streaming output, timeouts and cancellation, wired into the agent behind the same permission layer. Awaiting review.", status: "completed" },
   { number: 8, title: "Git integration and diff preview", summary: "Real Git status, diffs, diff review, named-file staging, approved commits, branches and conflict inspection, behind the same permission and approval layers. No push, pull or history rewriting.", status: "completed" },
   { number: 9, title: "Memory and session management", summary: "Local, user-controlled project memory and global preferences; saved, searchable, resumable sessions with retention, redaction, export and import. Memory is off until enabled.", status: "completed" },
-  { number: 10, title: "MCP integration", summary: "Official-SDK MCP client (stdio and Streamable HTTP), a verified-or-honestly-unverified integration catalog, OAuth sign-in, per-tool permissions and approval, resources and prompts as untrusted data. Off until enabled. Awaiting review.", status: "in-progress" },
-  { number: 11, title: "Skills, plugins and custom agents", summary: "Reusable instruction packs, plugins and custom agents.", status: "planned" },
-  { number: 12, title: "Permissions and sandboxing", summary: "Fine-grained permissions and safety controls.", status: "planned" },
+  { number: 10, title: "MCP integration", summary: "Official-SDK MCP client (stdio and Streamable HTTP), a verified-or-honestly-unverified integration catalog, OAuth sign-in, per-tool permissions and approval, resources and prompts as untrusted data. Off until enabled.", status: "completed" },
+  { number: 11, title: "Skills, plugins and custom agents", summary: "Untrusted-guidance skills (14 built in), third-party plugins in a separate process with an honest isolation report, and custom agents with delegation limits and conflict handling. Local install only. Plugins are off until enabled. Awaiting review.", status: "in-progress" },
+  { number: 12, title: "Advanced coding features", summary: "Outline only; not started.", status: "planned" },
   { number: 13, title: "Packaging and publishing", summary: "Verified npm release process.", status: "planned" },
   { number: 14, title: "Stabilisation and extensibility", summary: "Plugins, hardening, documentation and a 1.0 release.", status: "planned" },
 ];

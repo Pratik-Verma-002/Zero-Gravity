@@ -24,7 +24,7 @@ export const docPages: DocPage[] = [
     title: "Getting started",
     summary: "Install from source and check your setup.",
     blocks: [
-      { type: "p", text: "ZERO GRAVITY is at version 0.1.0 (Phase 10). It ships an interactive terminal chat with streaming AI providers, context budgeting and manual compaction, an agent that plans tasks for your approval, reads and searches your project and edits files only after you approve a diff and runs terminal commands only after you approve a preview, shows Git status and diffs and stages or commits named files only after you approve a preview (OpenAI, Anthropic, Gemini, Ollama and OpenAI-compatible endpoints), platform detection, configuration and diagnostics. The providers are tested against local fake servers but have not yet been tested against the live services. Command execution has only been tested on Linux." },
+      { type: "p", text: "ZERO GRAVITY is at version 0.1.0 (Phase 11). It ships an interactive terminal chat with streaming AI providers, context budgeting and manual compaction, an agent that plans tasks for your approval, reads and searches your project and edits files only after you approve a diff and runs terminal commands only after you approve a preview, shows Git status and diffs and stages or commits named files only after you approve a preview (OpenAI, Anthropic, Gemini, Ollama and OpenAI-compatible endpoints), MCP servers, skills, plugins and custom agents, platform detection, configuration and diagnostics. The providers are tested against local fake servers but have not yet been tested against the live services. Command execution has only been tested on Linux." },
       { type: "h", text: "1. Install from source" },
       { type: "p", text: "The npm package is not published yet, so install from the repository. You need Node.js 22 or newer." },
       { type: "code", text: sourceInstall },
@@ -142,6 +142,9 @@ export const docPages: DocPage[] = [
           "zg auth logout [provider]: explain how to remove a key from your environment",
           "zg memory [status|list|search|show|add|edit|delete|clear|enable|disable]: persistent notes (off until enabled)",
           "zg mcp [list|add|remove|enable|disable|inspect|connect|disconnect|status|tools|resources|prompts|policy|doctor]: MCP servers (off until enabled)",
+          "zg skills [list|search|show|install|update|remove|enable|disable|validate|customize]: reusable guidance for the AI (you activate it)",
+          "zg plugins [list|install|update|remove|enable|disable|inspect|validate|doctor|run|restart|config]: third-party plugins (off until enabled; separate process)",
+          "zg agents [list|create|show|edit|customize|run|enable|disable|remove|doctor]: custom agents that never exceed your approvals",
           "zg integrations [list|search|categories|inspect|connect|connected|status|disconnect|remove|browse|refresh|doctor]: verified-status catalog of services",
           "zg sessions [list|show|resume|search|rename|export|import|delete|cleanup]: saved chat sessions",
         ],

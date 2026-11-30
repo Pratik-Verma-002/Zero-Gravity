@@ -91,3 +91,7 @@ See the table in [PRIVACY.md](PRIVACY.md#troubleshooting): memory off, secrets r
 **"Retry needs confirmation"**: use `/task retry confirm`.
 
 **Typed commands seem to wait during a step**: commands run one at a time. Press Ctrl+C to pause the running step.
+
+## Skills, plugins and agents
+
+See the troubleshooting list in [EXTENSIONS.md](EXTENSIONS.md): plugins turned off, changed plugin files, blocked skills, agent provider not ready, conflicting agent runs, and broken extension files (`zg doctor`, `zg skills list`, `zg agents list`).

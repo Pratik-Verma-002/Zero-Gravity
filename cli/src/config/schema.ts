@@ -295,6 +295,28 @@ export const McpSettingsSchema = z
   .strict();
 export type McpSettings = z.infer<typeof McpSettingsSchema>;
 
+/**
+ * Skills, plugins and custom agents (Phase 11). Skills are guidance the user switches on. Plugins are third-party code and stay
+ * OFF until enabled. Custom agents never get more than the global approval and permission settings allow.
+ */
+export const ExtensionsSettingsSchema = z
+  .object({
+    skills: z
+      .object({ enabled: z.boolean().default(true), maxActive: int(1, 20).default(5), maxContextChars: int(1_000, 100_000).default(24_000) })
+      .strict()
+      .default({}),
+    plugins: z
+      .object({ enabled: z.boolean().default(false), startTimeoutSeconds: int(1, 120).default(10), callTimeoutSeconds: int(1, 600).default(30), maxResultBytes: int(1_024, 5_000_000).default(100_000) })
+      .strict()
+      .default({}),
+    agents: z
+      .object({ enabled: z.boolean().default(true), maxDelegationDepth: int(0, 3).default(1), maxConcurrent: int(1, 8).default(2), timeoutSeconds: int(10, 7_200).default(900), maxRuns: int(1, 500).default(50) })
+      .strict()
+      .default({}),
+  })
+  .strict();
+export type ExtensionsSettings = z.infer<typeof ExtensionsSettingsSchema>;
+
 export type NetworkSettings = z.infer<typeof NetworkSettingsSchema>;
 
 const preferenceKey = z.string().regex(/^[a-zA-Z][\w-]{0,39}$/, "invalid preference name");
@@ -329,6 +351,7 @@ export const ConfigSchema = z
     memory: MemorySettingsSchema.default({}),
     sessions: SessionSettingsSchema.default({}),
     mcp: McpSettingsSchema.default({}),
+    extensions: ExtensionsSettingsSchema.default({}),
     /** Optional standing instructions sent with every request as the system message. */
     systemPrompt: z.string().min(1).max(4_000).nullable().default(null),
     approvalMode: z.enum(APPROVAL_MODES).default("ask"),

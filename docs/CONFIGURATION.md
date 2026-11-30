@@ -158,3 +158,20 @@ A version 1 file (Phase 1/2) is read as version 2 **in memory**. Every setting i
 | `ZG_ALLOW_INSECURE_HTTP=1` | Explicitly allow plain `http` to non-loopback hosts (trusted networks only) |
 | `ZG_CONFIG_DIR` | Override the config directory |
 | `ZG_ASCII=1`, `NO_COLOR`, `FORCE_COLOR` | Terminal appearance |
+
+## Extensions (Phase 11)
+
+| Key | Default | Meaning |
+|---|---|---|
+| `extensions.skills.enabled` | true | skills can be listed and activated |
+| `extensions.skills.maxActive` | 5 | skills active at once |
+| `extensions.skills.maxContextChars` | 24000 | size of the guidance added to requests |
+| `extensions.plugins.enabled` | **false** | plugins can be enabled and run |
+| `extensions.plugins.startTimeoutSeconds` | 10 | plugin start limit |
+| `extensions.plugins.callTimeoutSeconds` | 30 | one plugin call limit |
+| `extensions.plugins.maxResultBytes` | 100000 | result size cap |
+| `extensions.agents.enabled` | true | custom agents can run |
+| `extensions.agents.maxDelegationDepth` | 1 | 0 turns delegation off (max 3) |
+| `extensions.agents.maxConcurrent` | 2 | open agent runs |
+| `extensions.agents.timeoutSeconds` | 900 | one run limit |
+| `extensions.agents.maxRuns` | 50 | runs remembered |

@@ -1,15 +1,20 @@
 import { redactSecrets } from "../../utils/redact";
 import { describeMcpError, McpError } from "../../mcp/errors";
 import type { McpManager } from "../../mcp/manager";
-import { decideTool } from "../../mcp/permissions";
 import { argWarnings, validateArgs } from "../../mcp/tool-adapter";
 import type { McpToolInfo } from "../../mcp/types";
 import type { Capability, CapabilitySet } from "../agent-types";
 import type { McpProposer } from "./mcp-proposer";
 import type { ToolGateway, ToolOutcome, ToolRequest } from "./tool-gateway";
+import { mcpManagerSource, type ToolSource } from "./tool-source";
 
 export interface McpGatewayDeps {
-  mcp: McpManager;
+  /** The MCP manager (a source of tools). */
+  mcp?: McpManager;
+  /** More tool sources, such as plugins. They get exactly the same checks as MCP tools. */
+  sources?: ToolSource[];
+  /** Limits which tool ids may be offered or called (a custom agent's allowlist). Null means no limit. */
+  toolFilter?: () => ((toolId: string) => boolean) | null;
   proposer: McpProposer;
   approvalMode: () => "ask" | "auto-edit" | "read-only";
   repairs?: number;
@@ -20,26 +25,12 @@ interface Pending {
   args: Record<string, unknown>;
 }
 
-/** Hostname only (never a path or query) for the "data goes to" line. */
-function destination(m: McpManager, t: McpToolInfo): string {
-  const s = m.settings.servers[t.server];
-  if (!s) return t.server;
-  if (s.transport === "http") {
-    try {
-      return new URL(s.url ?? "").host;
-    } catch {
-      return t.server;
-    }
-  }
-  return `local program "${s.command ?? "?"}"`;
-}
-
-export function callPreview(m: McpManager, t: McpToolInfo, args: Record<string, unknown>, why: string): string {
+export function callPreview(dest: string, t: McpToolInfo, args: Record<string, unknown>, why: string): string {
   const json = redactSecrets(JSON.stringify(args, null, 2));
   const lines = [
     `Server: ${t.server}   Tool: ${t.name}`,
     `Kind: ${t.sensitivity}  (decided by zg from the tool name and server hints; hints from a server are not trusted)`,
-    `Goes to: ${destination(m, t)}`,
+    `Goes to: ${dest}`,
     `Needs approval because ${why}.`,
     t.description ? `Description (from the server, untrusted): ${t.description.slice(0, 200).replace(/\s+/g, " ")}` : "",
     "Arguments:",
@@ -62,9 +53,28 @@ export class McpToolGateway implements ToolGateway {
     this.#d = deps;
   }
 
+  #sources(): ToolSource[] {
+    return [...(this.#d.mcp ? [mcpManagerSource(this.#d.mcp)] : []), ...(this.#d.sources ?? [])].filter((s) => s.active());
+  }
+
+  #allTools(): McpToolInfo[] {
+    const f = this.#d.toolFilter?.() ?? null;
+    return this.#sources().flatMap((s) => s.tools()).filter((t) => (f ? f(t.id) : true));
+  }
+
+  #find(id: string): { tool: McpToolInfo; source: ToolSource } | null {
+    const f = this.#d.toolFilter?.() ?? null;
+    if (f && !f(id)) return null;
+    for (const source of this.#sources()) {
+      const tool = source.find(id);
+      if (tool) return { tool, source };
+    }
+    return null;
+  }
+
   available(): CapabilitySet {
     const out = new Set<Capability>();
-    if (this.#d.mcp.settings.enabled && this.#d.mcp.tools().length > 0) out.add("mcp-call");
+    if (this.#allTools().length > 0) out.add("mcp-call");
     return out;
   }
 
@@ -89,23 +99,21 @@ export class McpToolGateway implements ToolGateway {
     }
   }
 
-  #lookup(p: Pending): McpToolInfo {
-    const t = this.#d.mcp.findTool(p.tool);
-    if (!t) throw new McpError("unknown-tool", `The tool ${p.tool} is not connected any more.`, "Reconnect it with /mcp connect.");
-    return t;
+  #lookup(p: Pending): { tool: McpToolInfo; source: ToolSource } {
+    const f = this.#find(p.tool);
+    if (!f) throw new McpError("unknown-tool", `The tool ${p.tool} is not available any more.`, "Reconnect it with /mcp connect, or check /plugins.");
+    return f;
   }
 
   #review(p: Pending): ToolOutcome {
-    const t = this.#lookup(p);
-    const server = this.#d.mcp.settings.servers[t.server];
-    const decision = server ? decideTool(server, t, this.#d.approvalMode()) : null;
+    const { tool: t, source } = this.#lookup(p);
+    const decision = source.decide(t, this.#d.approvalMode());
     const strong = decision?.status === "ask" && decision.strong;
-    return { ok: true, summary: "", review: { preview: callPreview(this.#d.mcp, t, p.args, decision?.status === "ask" ? decision.why : "it calls an external tool"), needsConfirm: strong, kind: "mcp" } };
+    return { ok: true, summary: "", review: { preview: callPreview(source.destination(t), t, p.args, decision?.status === "ask" ? decision.why : "it calls an external tool"), needsConfirm: strong, kind: "mcp" } };
   }
 
   async #prepare(key: string, req: ToolRequest, signal: AbortSignal): Promise<ToolOutcome> {
-    const m = this.#d.mcp;
-    const tools = m.tools();
+    const tools = this.#allTools();
     if (tools.length === 0) return { ok: false, summary: "", error: "No MCP tools are connected. Connect one with /mcp connect <server> (or zg mcp connect)." };
     const attempts = 1 + Math.max(0, this.#d.repairs ?? 1);
     let feedback: string | undefined;
@@ -115,8 +123,9 @@ export class McpToolGateway implements ToolGateway {
       if (res.status === "cancelled") return { ok: false, summary: "", error: "Cancelled." };
       if (res.status === "failed") return { ok: false, summary: "", error: res.message };
       if (res.action.clarify) return { ok: false, summary: "", error: `The AI needs more information before it can propose a tool call: ${res.action.clarify.slice(0, 300)}` };
-      const tool = m.tools().find((t) => t.id === res.action.tool);
-      if (!tool) {
+      const found = this.#find(res.action.tool ?? "");
+      const tool = found?.tool;
+      if (!found || !tool) {
         last = `"${(res.action.tool ?? "").slice(0, 80)}" is not one of the available tools.`;
         feedback = last;
         continue;
@@ -131,12 +140,11 @@ export class McpToolGateway implements ToolGateway {
         feedback = last;
         continue;
       }
-      const server = m.settings.servers[tool.server];
-      if (!server) return { ok: false, summary: "", error: "That server is no longer configured." };
-      const decision = decideTool(server, tool, this.#d.approvalMode());
+      const decision = found.source.decide(tool, this.#d.approvalMode());
+      if (!decision) return { ok: false, summary: "", error: "That tool is no longer available." };
       if (decision.status === "denied") return { ok: false, summary: "", error: `${tool.id} is not allowed: ${decision.reason}.` };
       const p: Pending = { tool: tool.id, args };
-      if (decision.status === "allowed") return this.#run(tool, args, signal); // read-only tool the user pre-approved
+      if (decision.status === "allowed") return this.#run(found.source, tool, args, signal); // read-only tool the user pre-approved
       this.#pending.set(key, p);
       return this.#review(p);
     }
@@ -145,12 +153,12 @@ export class McpToolGateway implements ToolGateway {
 
   async #apply(key: string, p: Pending, signal: AbortSignal): Promise<ToolOutcome> {
     this.#pending.delete(key); // one approval, one call
-    const t = this.#lookup(p);
-    return this.#run(t, p.args, signal);
+    const { tool, source } = this.#lookup(p);
+    return this.#run(source, tool, p.args, signal);
   }
 
-  async #run(t: McpToolInfo, args: Record<string, unknown>, signal: AbortSignal): Promise<ToolOutcome> {
-    const out = await this.#d.mcp.callTool(t.id, args, signal);
+  async #run(source: ToolSource, t: McpToolInfo, args: Record<string, unknown>, signal: AbortSignal): Promise<ToolOutcome> {
+    const out = await source.call(t, args, signal);
     const body = [`External tool ${t.id} (untrusted output):`, out.text, ...out.notes, out.truncated ? "[output was cut to the size limit]" : ""].filter((l) => l !== "").join("\n");
     if (out.isError) return { ok: false, summary: "", error: `The tool reported an error: ${redactSecrets(out.text).slice(0, 300)}` };
     return { ok: true, summary: body };

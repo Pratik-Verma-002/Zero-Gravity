@@ -15,6 +15,8 @@ import { createStyle } from "../../ui/style";
 import { isInteractive } from "../../ui/terminal";
 import { ZgError } from "../../utils/errors";
 import type { CliContext } from "../context";
+import { backendFactory } from "../ext-context";
+import { currentProjectRoot } from "../memory-context";
 
 /** Start the interactive chat. Shared by `zg` (no arguments) and `zg chat`. */
 export async function launchChat(ctx: CliContext, opts: { resume?: string } = {}): Promise<void> {
@@ -78,6 +80,7 @@ export async function launchChat(ctx: CliContext, opts: { resume?: string } = {}
         await ctx.manager.save({ ...current, mcp: next });
       },
     },
+    extensions: { dataDir: ctx.configDir, os: ctx.platform.os, termux: ctx.platform.isTermux, env: ctx.env, projectRoot: await currentProjectRoot(config, process.cwd(), os.homedir()), backendFor: backendFactory(ctx, config) },
     exec: { platform: { os: ctx.platform.os, isTermux: ctx.platform.isTermux }, env: ctx.env, customEnvVar: config.customEndpoint?.envVar ?? null },
   });
 }

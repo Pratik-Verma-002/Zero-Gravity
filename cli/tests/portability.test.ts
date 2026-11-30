@@ -21,8 +21,8 @@ describe("portability (static checks)", () => {
     const forbidden = [/node-pty|node-gyp|\.node["']/, /process\.stdin\.setRawMode/, /\\x1b\[\?1049h|\\u001b\[\?1049h/];
     for (const s of sources) for (const re of forbidden) expect(`${s.file}: ${re.test(s.text)}`).toBe(`${s.file}: false`);
   });
-  it("only the process manager and the cancellation helper may use child_process, and never with a shell, exec or sync variants", () => {
-    const allowed = new Set(["src/execution/process-manager.ts", "src/execution/cancellation.ts"]);
+  it("only the process manager, the cancellation helper and the plugin process wrapper may use child_process, and never with a shell, exec or sync variants", () => {
+    const allowed = new Set(["src/execution/process-manager.ts", "src/execution/cancellation.ts", "src/extensions/plugins/plugin-process.ts"]);
     for (const s of sources) {
       const uses = /node:child_process|from "child_process"/.test(s.text);
       expect(`${s.file}: ${uses}`).toBe(`${s.file}: ${allowed.has(s.file)}`);
@@ -101,6 +101,14 @@ describe("portability (static checks)", () => {
     for (const s of sources) {
       if (s.file.startsWith("src/providers/") || s.file === "src/providers/secret.ts") continue;
       expect(`${s.file}: ${/\.reveal\(\)/.test(s.text)}`).toBe(`${s.file}: false`);
+    }
+  });
+  it("Phase 11 extension code never reads process.env, evaluates strings, uses a shell, or imports the MCP SDK; only plugin-process.ts starts processes", () => {
+    const x = sources.filter((f) => f.file.startsWith("src/extensions/") || f.file === "src/chat/ext-commands.ts");
+    expect(x.length).toBeGreaterThanOrEqual(40);
+    for (const f of x) {
+      expect(`${f.file}: ${/process\.env|\beval\(|new Function\(|node:vm|shell:\s*true|@modelcontextprotocol/.test(f.text)}`).toBe(`${f.file}: false`);
+      expect(`${f.file}: ${/node:child_process|node:worker_threads/.test(f.text)}`).toBe(`${f.file}: ${f.file === "src/extensions/plugins/plugin-process.ts"}`);
     }
   });
 });

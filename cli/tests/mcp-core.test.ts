@@ -270,7 +270,7 @@ describe("integration catalog", () => {
     expect(() => c.plan("github", { settings: s, projectRef: "abcd" })).toThrow(/does not take/);
     for (const id of ["postgresql", "slack", "google-drive", "aws", "bitbucket"]) expect(() => c.plan(id, { settings: s })).toThrow(/cannot be configured/);
     const withGh = addServer(s, "github", p.server);
-    expect(() => c.plan("github", { settings: withGh })).not.toThrow();
+    expect(() => c.plan("github", { settings: withGh })).toThrow(/already exists/);
     const gh = c.plan("github", { settings: s });
     expect(() => c.plan("github", { settings: addServer(s, "github", gh.server) })).toThrow(/already exists/);
     expect(c.connectedAs(addServer(s, "github", gh.server), "github")).toEqual(["github"]);

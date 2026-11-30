@@ -74,3 +74,12 @@ Website runtime: `next`, `react`, `react-dom`. Styling via `tailwindcss` and `@t
 ## MCP layer (Phase 10)
 
 `cli/src/mcp/` wraps the official SDK: `transport` (argv-only stdio spawn with a small safe environment, Streamable HTTP with same-origin redirects), `client` (one connection), `manager` (connect/refresh/disconnect, no duplicate launches, no auto-reconnect), `permissions` (name-based risk, annotations can only raise it), `tool-adapter` (schema validation, result normalisation), `auth` (OAuth loopback + state check, owner-only token store), `resource-manager`, `prompt-manager`, `service` (shared by CLI and chat) and `catalog/` (18 integrations). The agent reaches it through the `mcp-call` capability and `McpToolGateway` (`agent/execution/mcp-gateway.ts`), modelled on the Git gateway: propose, validate, classify, preview, `/task approve-step`, call once. Only `src/mcp/` imports the SDK.
+
+## Extensions (Phase 11)
+
+`cli/src/extensions/` holds three systems behind one `ExtensionService` (shared by the CLI commands and the chat):
+
+- `skills/`: manifest parser/validator, discovery, loader, registry (precedence, duplicates, dependency and cycle checks), manager (install/update/remove, activation) and 14 built-ins. Guidance is injected by `withGuidance`, which appends fenced *untrusted* text to the first system message of every provider call.
+- `plugins/`: manifest, registry (fingerprint check), manager (lifecycle, trust statement, audit), `plugin-process.ts` (the only place that starts a process, argument list, no shell, minimal env, timeouts) and an embedded JSON-lines host that runs inside the plugin process. Plugin tools reach the agent through `PluginToolSource`, a `ToolSource` that shares the MCP gateway's validation, risk, preview and approval pipeline.
+- `agents/`: definition schema, registry, `RestrictedGateway` (only removes capabilities), `ConflictGuard`, `CustomAgentManager` (runs with their own `AgentController`, depth/concurrency/time limits) and `Collaboration` (team proposal, review, held assignments).
+- `state.ts`/`safe-fs.ts`/`yaml-lite.ts`: atomic writes, backups, damaged-file recovery, audit log, safe archive reading and a restricted YAML subset.

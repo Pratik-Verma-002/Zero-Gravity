@@ -84,3 +84,7 @@ Stdio servers are started directly (no shell) from an absolute path or an absolu
 ## Agent tasks (Phase 5)
 
 The agent code uses only Node built-ins and the existing dependencies, spawns no processes and uses no native modules or full-screen modes; `tests/portability.test.ts` checks this statically. Task output is plain wrapped text with an ASCII fallback. Tested on Linux only (offline, mock providers and a fake local server through a pseudo-terminal). **Not run on Termux, Windows or macOS.**
+
+## Extensions (Phase 11)
+
+Skills, plugins and agents use the same data folder on every platform; the layout is unit-tested for Linux, macOS, Windows and Termux paths. Plugin isolation uses Node.js's permission model where the installed Node.js has it (verified on Linux, Node 22 only). Not run on real Windows, macOS or Termux devices. Termux is detected separately from Android; see [EXTENSIONS.md](EXTENSIONS.md).

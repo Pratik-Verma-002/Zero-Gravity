@@ -21,6 +21,7 @@ export function registerDoctor(program: Command, ctx: CliContext): void {
       const report = await runDiagnostics(ctx.platform, ctx.configDir);
       report.checks.push(await providerCheck(ctx));
       report.checks.push(...(await mcpChecks(ctx)));
+      report.checks.push(...(await extensionChecks(ctx)));
 
       if (opts.json) {
         ctx.stdout(redactSecrets(JSON.stringify(report, null, 2)));
@@ -64,6 +65,26 @@ async function mcpChecks(ctx: CliContext): Promise<Check[]> {
     return env.svc.settings.enabled ? [...servers, ...(cat ? [cat] : [])] : [{ id: "mcp", label: "MCP", status: "info", detail: "off", hint: "turn on with: zg config set mcp.enabled true" }];
   } catch {
     return [{ id: "mcp", label: "MCP", status: "info", detail: "unknown (config file could not be read)" }];
+  }
+}
+
+async function extensionChecks(ctx: CliContext): Promise<Check[]> {
+  try {
+    const { openExtEnv } = await import("../ext-context");
+    const env = await openExtEnv(ctx);
+    const x = env.config.extensions;
+    const checks: Check[] = [];
+    const skills = await env.svc.skills.list();
+    const bad = (await env.svc.skills.broken()).length + skills.filter((s) => s.problems.length > 0 && s.enabled).length;
+    checks.push({ id: "skills", label: "Skills", status: bad ? "warn" : "pass", detail: `${x.skills.enabled ? "on" : "off"}, ${skills.length} found${bad ? `, ${bad} unusable` : ""}`, ...(bad ? { hint: "run `zg skills list`" } : {}) });
+    const pl = await env.svc.plugins.doctor();
+    const installed = (await env.svc.plugins.list()).length;
+    checks.push({ id: "plugins", label: "Plugins", status: pl.ok ? "pass" : installed === 0 ? "info" : "warn", detail: `${x.plugins.enabled ? "on" : "off"}, ${installed} installed; ${pl.lines[0] ?? ""}`, ...(pl.ok ? {} : { hint: "run `zg plugins doctor`" }) });
+    const ag = await env.svc.agents.doctor();
+    checks.push({ id: "agents", label: "Agents", status: ag.ok ? "pass" : "warn", detail: `${x.agents.enabled ? "on" : "off"}; ${ag.lines[0] ?? ""}`, ...(ag.ok ? {} : { hint: "run `zg agents doctor`" }) });
+    return checks;
+  } catch {
+    return [{ id: "extensions", label: "Extensions", status: "info", detail: "unknown (could not be read)" }];
   }
 }
 
