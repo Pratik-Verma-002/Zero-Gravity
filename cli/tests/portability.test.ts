@@ -21,8 +21,8 @@ describe("portability (static checks)", () => {
     const forbidden = [/node-pty|node-gyp|\.node["']/, /process\.stdin\.setRawMode/, /\\x1b\[\?1049h|\\u001b\[\?1049h/];
     for (const s of sources) for (const re of forbidden) expect(`${s.file}: ${re.test(s.text)}`).toBe(`${s.file}: false`);
   });
-  it("only the process manager, the cancellation helper and the plugin process wrapper may use child_process, and never with a shell, exec or sync variants", () => {
-    const allowed = new Set(["src/execution/process-manager.ts", "src/execution/cancellation.ts", "src/extensions/plugins/plugin-process.ts"]);
+  it("only the process manager, the cancellation helper, the plugin process wrapper and the language-server process wrapper may use child_process, and never with a shell, exec or sync variants", () => {
+    const allowed = new Set(["src/execution/process-manager.ts", "src/execution/cancellation.ts", "src/extensions/plugins/plugin-process.ts", "src/lsp/lsp-process.ts"]);
     for (const s of sources) {
       const uses = /node:child_process|from "child_process"/.test(s.text);
       expect(`${s.file}: ${uses}`).toBe(`${s.file}: ${allowed.has(s.file)}`);
@@ -110,5 +110,20 @@ describe("portability (static checks)", () => {
       expect(`${f.file}: ${/process\.env|\beval\(|new Function\(|node:vm|shell:\s*true|@modelcontextprotocol/.test(f.text)}`).toBe(`${f.file}: false`);
       expect(`${f.file}: ${/node:child_process|node:worker_threads/.test(f.text)}`).toBe(`${f.file}: ${f.file === "src/extensions/plugins/plugin-process.ts"}`);
     }
+  });
+  it("Phase 12 advanced-coding code never reads process.env, evaluates strings, uses a shell or the network; only lsp-process.ts starts a process", () => {
+    const adv = sources.filter((s) => /^src\/(intelligence|indexing|search|lsp|refactoring|debugging|testing|review|dependencies|documentation|workflows)\//.test(s.file));
+    expect(adv.length).toBeGreaterThanOrEqual(40);
+    for (const s of adv) {
+      expect(`${s.file}: ${/process\.env|(?<![\w.])eval\(|new Function\(|from ["']node:(vm|worker_threads|https?|net|tls|dgram)["']|shell:\s*true|(?<![\w.])fetch\(/.test(s.text)}`).toBe(`${s.file}: false`);
+      expect(`${s.file}: ${/process\.platform|node:os/.test(s.text)}`).toBe(`${s.file}: false`);
+      if (s.file !== "src/lsp/lsp-process.ts") expect(`${s.file}: ${/from ["']node:child_process["']/.test(s.text)}`).toBe(`${s.file}: false`);
+    }
+  });
+  it("the language-server process wrapper starts programs from an argument list with a reduced environment and never installs anything", () => {
+    const t = (sources.find((x) => x.file === "src/lsp/lsp-process.ts") as { text: string }).text;
+    expect(/shell:\s*false/.test(t)).toBe(true);
+    expect(/env:\s*serverEnv\(/.test(t)).toBe(true);
+    expect(/npm install|pip install|curl |wget /.test(t)).toBe(false);
   });
 });

@@ -317,6 +317,31 @@ export const ExtensionsSettingsSchema = z
   .strict();
 export type ExtensionsSettings = z.infer<typeof ExtensionsSettingsSchema>;
 
+/**
+ * Advanced coding features (Phase 12). Indexing is OFF for automatic use: with `indexing.enabled` false zg never builds,
+ * refreshes or injects an index on its own. Commands the user types (`zg index`, `/index build`) still work and say so.
+ * LSP is off until enabled and zg only starts servers that are already installed (or that you configured).
+ */
+export const AdvancedSettingsSchema = z
+  .object({
+    indexing: z
+      .object({ enabled: z.boolean().default(false), maxFiles: int(10, 200_000).default(20_000), maxFileBytes: int(1_024, 5_000_000).default(1_000_000), contextChars: int(1_000, 200_000).default(12_000) })
+      .strict()
+      .default({}),
+    lsp: z
+      .object({
+        enabled: z.boolean().default(false),
+        startTimeoutSeconds: int(1, 120).default(20),
+        requestTimeoutSeconds: int(1, 120).default(15),
+        /** language id -> the command that starts its language server. Commands run without a shell. */
+        servers: z.record(z.string().regex(/^[a-z][a-z0-9+#-]{0,30}$/), z.object({ command: z.string().min(1).max(300), args: z.array(z.string().max(300)).max(20).default([]) }).strict()).default({}),
+      })
+      .strict()
+      .default({}),
+  })
+  .strict();
+export type AdvancedSettings = z.infer<typeof AdvancedSettingsSchema>;
+
 export type NetworkSettings = z.infer<typeof NetworkSettingsSchema>;
 
 const preferenceKey = z.string().regex(/^[a-zA-Z][\w-]{0,39}$/, "invalid preference name");
@@ -352,6 +377,7 @@ export const ConfigSchema = z
     sessions: SessionSettingsSchema.default({}),
     mcp: McpSettingsSchema.default({}),
     extensions: ExtensionsSettingsSchema.default({}),
+    advanced: AdvancedSettingsSchema.default({}),
     /** Optional standing instructions sent with every request as the system message. */
     systemPrompt: z.string().min(1).max(4_000).nullable().default(null),
     approvalMode: z.enum(APPROVAL_MODES).default("ask"),

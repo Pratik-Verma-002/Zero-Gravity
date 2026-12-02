@@ -1,3 +1,4 @@
+import { indexSearch } from "./adv-commands";
 import { FsError } from "../filesystem/filesystem-errors";
 import type { FilesystemManager } from "../filesystem/filesystem-manager";
 import type { SearchMode } from "../filesystem/file-search";
@@ -127,8 +128,10 @@ export const fsCommands: readonly SlashCommand[] = [
   },
   {
     name: "search",
-    summary: "Search text or file names: /search [name|ext] <query> [--case]",
+    summary: "Search text or file names: /search [name|ext] <query> [--case]  |  /search --symbol <name>  |  /search --index <words>",
     run: async (args, ctx) => {
+      const viaIndex = indexSearch(args, ctx);
+      if (viaIndex) return viaIndex;
       const m = needFs(ctx);
       if (!("permissions" in m)) return { blocks: [m] };
       const p = parseSearchArgs(args);

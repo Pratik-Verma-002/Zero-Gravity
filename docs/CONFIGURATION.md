@@ -175,3 +175,18 @@ A version 1 file (Phase 1/2) is read as version 2 **in memory**. Every setting i
 | `extensions.agents.maxConcurrent` | 2 | open agent runs |
 | `extensions.agents.timeoutSeconds` | 900 | one run limit |
 | `extensions.agents.maxRuns` | 50 | runs remembered |
+
+## Advanced coding (Phase 12)
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `advanced.indexing.enabled` | **false** | save the code index (otherwise commands use a temporary in-memory one) |
+| `advanced.indexing.maxFiles` | 20000 | files indexed at most |
+| `advanced.indexing.maxFileBytes` | 1000000 | larger files are skipped |
+| `advanced.indexing.contextChars` | 12000 | text retrieved for a provider request |
+| `advanced.lsp.enabled` | **false** | allow starting language servers you installed |
+| `advanced.lsp.startTimeoutSeconds` | 20 | server start limit |
+| `advanced.lsp.requestTimeoutSeconds` | 15 | one server request limit |
+| `advanced.lsp.servers` | `{}` | your own server per language: `zg lsp configure <language> <command> [args…]` |
+
+Ignore rules come from `.gitignore` and `filesystem.ignoredDirs` / `ignoredPatterns`. See [ADVANCED-CODING.md](ADVANCED-CODING.md).

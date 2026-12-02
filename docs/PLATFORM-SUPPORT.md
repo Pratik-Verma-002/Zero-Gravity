@@ -88,3 +88,7 @@ The agent code uses only Node built-ins and the existing dependencies, spawns no
 ## Extensions (Phase 11)
 
 Skills, plugins and agents use the same data folder on every platform; the layout is unit-tested for Linux, macOS, Windows and Termux paths. Plugin isolation uses Node.js's permission model where the installed Node.js has it (verified on Linux, Node 22 only). Not run on real Windows, macOS or Termux devices. Termux is detected separately from Android; see [EXTENSIONS.md](EXTENSIONS.md).
+
+## Advanced coding (Phase 12)
+
+Pure Node.js and plain wrapped text (works in small terminals and Termux; no native modules, no full-screen mode). The index and language-server layouts use the existing data-folder logic; Linux/macOS/Windows/Termux path handling is unit-tested as strings. Language servers start without a shell with a reduced environment; on Windows `.cmd`/`.bat` wrappers are not used (configure the `.exe`); on Termux install servers yourself (for example `pkg install clang` for clangd). Run for real on **Linux only**, with a mock language server. **Not run on Windows, macOS or Termux, and not run against real language servers (typescript-language-server, pyright, clangd, gopls, rust-analyzer, …).** See [ADVANCED-CODING.md](ADVANCED-CODING.md).

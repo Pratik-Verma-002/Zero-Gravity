@@ -13,6 +13,7 @@ import { registerIntegrations } from "./commands/integrations";
 import { registerSkills } from "./commands/skills";
 import { registerPlugins } from "./commands/plugins";
 import { registerAgents } from "./commands/agents";
+import { registerAdvanced } from "./commands/advanced";
 
 export function buildProgram(ctx: CliContext = createContext()): Command {
   const program = new Command();
@@ -41,6 +42,7 @@ export function buildProgram(ctx: CliContext = createContext()): Command {
   registerSkills(program, ctx);
   registerPlugins(program, ctx);
   registerAgents(program, ctx);
+  registerAdvanced(program, ctx);
 
   // `zg` with no arguments launches the same interactive chat as `zg chat`.
   program.action(async () => {

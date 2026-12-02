@@ -83,3 +83,13 @@ Website runtime: `next`, `react`, `react-dom`. Styling via `tailwindcss` and `@t
 - `plugins/`: manifest, registry (fingerprint check), manager (lifecycle, trust statement, audit), `plugin-process.ts` (the only place that starts a process, argument list, no shell, minimal env, timeouts) and an embedded JSON-lines host that runs inside the plugin process. Plugin tools reach the agent through `PluginToolSource`, a `ToolSource` that shares the MCP gateway's validation, risk, preview and approval pipeline.
 - `agents/`: definition schema, registry, `RestrictedGateway` (only removes capabilities), `ConflictGuard`, `CustomAgentManager` (runs with their own `AgentController`, depth/concurrency/time limits) and `Collaboration` (team proposal, review, held assignments).
 - `state.ts`/`safe-fs.ts`/`yaml-lite.ts`: atomic writes, backups, damaged-file recovery, audit log, safe archive reading and a restricted YAML subset.
+
+## Advanced coding (Phase 12)
+
+Eleven modules under `cli/src/`, all behind one `AdvancedService` (`workflows/service.ts`, shared by the CLI commands and the chat; built by `workflows/factory.ts`):
+
+- `intelligence/`: language adapters (`adapters-js|c|web`, `languages.ts` registry), comment/string masking, import graph and cycles (`graph.ts`), project facts, references, architecture summary, `CodeIntel` facade, `ai-assist.ts` (provider call with the untrusted-data rules).
+- `indexing/`: scanner (Phase 6 walker and ignore rules), store (one JSON file per project, atomic writes, damaged-file recovery), `Indexer` (incremental by size/mtime then SHA-256, cancellation-safe). `search/`: keyword/symbol search and bounded context retrieval (fenced untrusted).
+- `lsp/`: `catalog` (names only), `jsonrpc` framing, `lsp-process.ts` (the only place that starts a server: argument list, no shell, minimal environment), `LspManager` (answers labelled semantic or textual, with fallback).
+- `refactoring/`, `debugging/`, `testing/`, `review/`, `dependencies/`, `documentation/`, `workflows/`: analysis and drafting only. Changes become Phase 6 `FileOperation`s staged with `FilesystemManager.plan` and applied only by `AdvancedService.apply` after an explicit approval call.
+- Reads use the Phase 6 reader; Git diffs use Phase 8 `GitManager`; no module imports `child_process` except `lsp-process.ts` (`tests/portability.test.ts`).

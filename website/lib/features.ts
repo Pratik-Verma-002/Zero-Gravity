@@ -120,6 +120,12 @@ export const features: Feature[] = [
     description: "14 built-in skills and 8 agent templates; local install of skills and plugins; skills are untrusted guidance you activate yourself; plugins are third-party code, off until enabled, run in a separate process (Node.js permission model where available; network cannot be restricted); agents never exceed your approvals, with delegation limits and conflict blocking. No marketplace or remote install. Tested on Linux with mocks only.",
     status: "implemented",
   },
+  {
+    slug: "advanced-coding",
+    title: "Advanced coding features",
+    description: "Code intelligence from text patterns (TypeScript/JavaScript, Python, Java/Kotlin, C/C++, Go, Rust, HTML/CSS/JSON), an optional local index that never stores secrets, language-server support only for servers you install yourself (zg never installs one and labels fallback results as textual), previewed renames, failure analysis, test discovery and drafts, rule-based code review with confidence levels, dependency analysis (no outdated or vulnerability data) and documentation drafts. Every change is a diff you approve; zg never runs generated code. Tested on Linux with a mock language server; no real language server, Windows, macOS or Termux run.",
+    status: "implemented",
+  },
   // Planned: nothing below exists yet.
   {
     slug: "verified-platforms",

@@ -39,6 +39,8 @@ import { SessionManager } from "../memory/session-manager";
 import { Layout, MemoryStore, projectIdFor } from "../memory/memory-store";
 import type { OsFamily } from "../platform/detect";
 import { GitManager } from "../git/git-manager";
+import { createAdvancedService } from "../workflows/factory";
+import type { AdvancedService } from "../workflows/service";
 import { GitRunner } from "../git/git-runner";
 import { GitToolGateway } from "../agent/execution/git-gateway";
 import { createCommitSuggester, createConflictExplainer, createGitProposer } from "../agent/execution/git-proposer";
@@ -71,13 +73,15 @@ export interface ChatLoopOptions {
   /** The `streaming` setting. False asks providers for one complete response instead of a stream. */
   streaming?: boolean;
   /** Context, network and system-prompt settings. Defaults are used for anything omitted. */
-  config?: Pick<Config, "context" | "network" | "systemPrompt" | "approvalMode" | "agent"> & Partial<Pick<Config, "filesystem" | "execution" | "git" | "memory" | "sessions" | "mcp" | "extensions">>;
+  config?: Pick<Config, "context" | "network" | "systemPrompt" | "approvalMode" | "agent"> & Partial<Pick<Config, "filesystem" | "execution" | "git" | "memory" | "sessions" | "mcp" | "extensions" | "advanced">>;
   /** Where zg was started. Without it, file access is off (used by tests and embedding). */
   workspace?: WorkspaceInput;
   /** Command execution facts. Defaults to the real host; tests inject their own. */
   /** Memory and saved sessions (Phase 9). Without it nothing is saved and /memory and /session say so. */
   memory?: { dataDir: string; os: OsFamily; /** Overrides the project folder found by the workspace. */ projectRoot?: string; saveSetting?: (key: string, value: boolean) => Promise<void>; /** Session id (or prefix) to resume at start. */ resume?: string | null };
   /** MCP servers and integrations (Phase 10). Without it /mcp and /integrations say MCP is not set up. */
+  /** Advanced coding features (Phase 12): where zg keeps its index, and the environment language servers inherit from. */
+  advanced?: { dataDir: string; os: OsFamily; env: Readonly<Record<string, string | undefined>> };
   mcp?: { dataDir: string; os: OsFamily; isTermux?: boolean; env: Readonly<Record<string, string | undefined>>; projectRoot?: string | null; /** Persists new MCP settings to the config file. */ save?: (next: McpSettings) => Promise<void> };
   /** Skills, plugins and custom agents (Phase 11). Without it /skills, /plugins and /agents say they are not set up. */
   extensions?: { dataDir: string; os: OsFamily; termux?: boolean; env: Readonly<Record<string, string | undefined>>; projectRoot?: string | null; /** Builds a backend for an agent that names its own provider (null when it is not ready). */ backendFor?: (provider: string, model: string | null) => Promise<ChatBackend | null>; /** Overrides the Node.js flag check (tests). */ permissionFlag?: () => string | null };
@@ -118,6 +122,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     sessions: defaultConfig().sessions,
     mcp: defaultConfig().mcp,
     extensions: defaultConfig().extensions,
+    advanced: defaultConfig().advanced,
   };
   const systemPrompt = options.config?.systemPrompt ?? null;
   settings.approvalMode = options.config?.approvalMode ?? defaultConfig().approvalMode;
@@ -128,6 +133,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   settings.memory = options.config?.memory ?? defaultConfig().memory;
   settings.sessions = options.config?.sessions ?? defaultConfig().sessions;
   settings.mcp = options.config?.mcp ?? defaultConfig().mcp;
+  settings.advanced = options.config?.advanced ?? defaultConfig().advanced;
   settings.extensions = options.config?.extensions ?? defaultConfig().extensions;
   const workspace: Workspace | null = options.workspace ? await openWorkspace(options.workspace, () => settings.filesystem, () => settings.approvalMode, options.now) : null;
   const contextManager = new ContextManager(session, () => policyFromSettings(settings.context));
@@ -156,6 +162,8 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   let exec: ExecController | null = null;
   let commandGateway: ToolGateway | null = null;
   let git: GitController | null = null;
+  let gitMgr: GitManager | null = null;
+  let adv: AdvancedService | null = null;
   let gitGateway: ToolGateway | null = null;
   if (workspace?.manager) {
     const engine = new CommandEngine({
@@ -195,8 +203,13 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
       suggester: createCommitSuggester(gitAi),
     });
     fsm.setApplyHooks(gitManager.hooks());
+    gitMgr = gitManager;
     git = new GitController(gitManager, createConflictExplainer(gitAi));
     gitGateway = new GitToolGateway({ git: gitManager, proposer: createGitProposer(gitAi), settings: () => settings.git, repairs: 1 });
+  }
+  if (workspace?.manager && options.advanced) {
+    const ao = options.advanced;
+    adv = await createAdvancedService({ fs: workspace.manager, dataDir: ao.dataDir, os: ao.os, env: ao.env, config: () => ({ advanced: settings.advanced, filesystem: settings.filesystem, network: settings.network, context: settings.context }), backend: () => runtime.backend, git: () => gitMgr, width: () => (output as { columns?: number }).columns ?? 80 });
   }
   let mcpService: McpService | null = null;
   let mcpGateway: ToolGateway | null = null;
@@ -344,6 +357,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     memory: memoryCtl,
     mcp: mcpService,
     ext,
+    adv,
     live: { write: (t) => println(t), style, width: () => getTerminalWidth(output) },
     settings,
     systemPrompt: effectiveSystem,
@@ -569,6 +583,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     // Servers zg started are stopped when the chat ends (only the ones it started itself).
     await mcpService?.manager.shutdown();
     await ext?.shutdown();
+    await adv?.lsp.stopAll();
     // Make sure nothing keeps the process alive: a TTY stdin left flowing (for example after Ctrl+D
     // arrives while a response is streaming) would otherwise stop Node from exiting.
     options.input.pause?.();

@@ -22,6 +22,7 @@ export function registerDoctor(program: Command, ctx: CliContext): void {
       report.checks.push(await providerCheck(ctx));
       report.checks.push(...(await mcpChecks(ctx)));
       report.checks.push(...(await extensionChecks(ctx)));
+      report.checks.push(...(await advancedChecks(ctx)));
 
       if (opts.json) {
         ctx.stdout(redactSecrets(JSON.stringify(report, null, 2)));
@@ -65,6 +66,24 @@ async function mcpChecks(ctx: CliContext): Promise<Check[]> {
     return env.svc.settings.enabled ? [...servers, ...(cat ? [cat] : [])] : [{ id: "mcp", label: "MCP", status: "info", detail: "off", hint: "turn on with: zg config set mcp.enabled true" }];
   } catch {
     return [{ id: "mcp", label: "MCP", status: "info", detail: "unknown (config file could not be read)" }];
+  }
+}
+
+/** Local-only: index and language-server state. Never starts a server or reads file contents. */
+async function advancedChecks(ctx: CliContext): Promise<Check[]> {
+  try {
+    const { openAdvanced } = await import("../adv-context");
+    const env = await openAdvanced(ctx);
+    const a = env.config.advanced;
+    const st = await env.svc.intel.indexer.status();
+    const checks: Check[] = [{ id: "index", label: "Code index", status: "info", detail: `${a.indexing.enabled ? "on" : "off"}; ${st.exists ? `${st.files} files, ${st.persisted ? "saved" : "in memory"}${st.stale ? `, ${st.stale} changed since` : ""}` : "none yet"}`, ...(a.indexing.enabled ? {} : { hint: "optional: zg config set advanced.indexing.enabled true" }) }];
+    const langs = (await env.svc.intel.facts()).languages.map((l) => l.id);
+    const rows = await env.svc.lsp.status(langs);
+    const found = rows.filter((r) => r.available).length;
+    checks.push({ id: "lsp", label: "Language servers", status: "info", detail: `${a.lsp.enabled ? "on" : "off"}; ${found} of ${rows.length} project language(s) have a server installed`, hint: "see `zg lsp status`" });
+    return checks;
+  } catch {
+    return [{ id: "index", label: "Code index", status: "info", detail: "not checked (run inside a project folder)" }];
   }
 }
 

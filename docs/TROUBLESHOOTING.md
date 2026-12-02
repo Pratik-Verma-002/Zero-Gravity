@@ -95,3 +95,21 @@ See the table in [PRIVACY.md](PRIVACY.md#troubleshooting): memory off, secrets r
 ## Skills, plugins and agents
 
 See the troubleshooting list in [EXTENSIONS.md](EXTENSIONS.md): plugins turned off, changed plugin files, blocked skills, agent provider not ready, conflicting agent runs, and broken extension files (`zg doctor`, `zg skills list`, `zg agents list`).
+
+## Advanced coding
+
+**"No index yet" / "Not saved: indexing is off"**: indexing is optional. `zg config set advanced.indexing.enabled true`, then `zg index`. Other commands work without it (slower on big projects).
+
+**Results look incomplete or wrong**: zg uses text patterns, not a compiler. Dynamic, generated or macro-heavy code is not understood. Check `zg index --status` for skipped files and the file limit; use a language server (`zg lsp status`) for semantic answers.
+
+**"No language server was found"**: install one yourself (the command is printed) or set your own with `zg lsp configure <language> <command>`, then `zg config set advanced.lsp.enabled true`. zg never installs servers. Results are labelled "textual" until one works.
+
+**A server times out or stops**: raise `advanced.lsp.requestTimeoutSeconds`; zg falls back to the index and says why.
+
+**Rename preview is "TEXTUAL"**: no language server answered; every code mention of the exact name is listed. Read the diff; narrow the rename if it spans more than 20 files.
+
+**"is no longer pending" / change refused as stale**: a file changed after the preview, or the session restarted. Run the command again.
+
+**`zg debug` finds nothing**: pipe the full output of the failing command (`cmd 2>&1 | zg debug`), including the first error.
+
+**`zg review` says Git is not available**: use `zg review <files…>`, or run inside a Git repository.
