@@ -8,7 +8,7 @@ export interface Phase {
 }
 
 /**
- * Phases 1 to 12 follow the project briefs. Phases 13 and 14 are a PROVISIONAL
+ * Phases 1 to 13 follow the project briefs. Phase 14 are a PROVISIONAL
  * outline and should be edited to match the real plan. Only change a status
  * to "completed" after the phase has been reviewed and approved.
  */
@@ -24,7 +24,7 @@ export const phases: Phase[] = [
   { number: 9, title: "Memory and session management", summary: "Local, user-controlled project memory and global preferences; saved, searchable, resumable sessions with retention, redaction, export and import. Memory is off until enabled.", status: "completed" },
   { number: 10, title: "MCP integration", summary: "Official-SDK MCP client (stdio and Streamable HTTP), a verified-or-honestly-unverified integration catalog, OAuth sign-in, per-tool permissions and approval, resources and prompts as untrusted data. Off until enabled.", status: "completed" },
   { number: 11, title: "Skills, plugins and custom agents", summary: "Untrusted-guidance skills (14 built in), third-party plugins in a separate process with an honest isolation report, and custom agents with delegation limits and conflict handling. Local install only. Plugins are off until enabled.", status: "completed" },
-  { number: 12, title: "Advanced coding features", summary: "Text-pattern code intelligence for 9 language families, an optional local index (never stores secrets), language-server support for servers you install (honest fallback, never installs), previewed renames, failure analysis, test discovery and drafts, rule-based review with confidence levels, dependency analysis and documentation drafts. Every change is a diff you approve. Linux and mocks only. Awaiting review.", status: "in-progress" },
-  { number: 13, title: "Packaging and publishing", summary: "Verified npm release process.", status: "planned" },
-  { number: 14, title: "Stabilisation and extensibility", summary: "Plugins, hardening, documentation and a 1.0 release.", status: "planned" },
+  { number: 12, title: "Advanced coding features", summary: "Text-pattern code intelligence for 9 language families, an optional local index (never stores secrets), language-server support for servers you install (honest fallback, never installs), previewed renames, failure analysis, test discovery and drafts, rule-based review with confidence levels, dependency analysis and documentation drafts. Every change is a diff you approve. Linux and mocks only.", status: "completed" },
+  { number: 13, title: "Security and permission system", summary: "One central engine that every file change, command, Git change and external tool call passes through: eight permission levels, strict/balanced/custom modes, protected files, exact-operation approvals, a tamper-evident audit log, network (SSRF) checks, prompt-injection caution and secret redaction. A heuristic layer on top of the earlier approvals, not a sandbox and not a security audit. Linux and mocks only. Awaiting review.", status: "in-progress" },
+  { number: 14, title: "Packaging, stabilisation and release", summary: "Verified npm release process, hardening, documentation and a 1.0 release.", status: "planned" },
 ];

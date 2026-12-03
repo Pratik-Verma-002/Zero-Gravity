@@ -9,6 +9,7 @@ import { AdvancedError, type AdvancedService } from "../workflows/service";
 import { createAdvancedService } from "../workflows/factory";
 import { backendFactory } from "./ext-context";
 import type { CliContext } from "./context";
+import { openSecurity } from "../security/factory";
 
 export interface AdvEnv {
   svc: AdvancedService;
@@ -27,11 +28,14 @@ export async function openAdvanced(ctx: CliContext, cwd = process.cwd()): Promis
   const ws = await openWorkspace({ cwd, homedir: os.homedir(), dataDir: ctx.configDir }, () => config.filesystem, () => config.approvalMode);
   if (!ws.manager) throw new ZgError(ws.problem ?? "No project folder was found.", { hint: "Run this inside a project folder (one with .git, package.json, etc.)." });
   const fsm = ws.manager;
+  const secEngine = (await openSecurity({ configDir: ctx.configDir, projectRoot: fsm.root, settings: () => config.security })).engine;
+  fsm.setSecurity(secEngine);
   const platform: PlatformFacts = { os: ctx.platform.os, isTermux: ctx.platform.isTermux };
   let git: GitManager | null = null;
   const gitFor = (): GitManager => {
     if (!git) {
       const engine = new CommandEngine({ validator: fsm.validator, settings: () => config.execution, approvalMode: () => config.approvalMode, platform, env: ctx.env });
+      engine.setSecurity(secEngine);
       git = new GitManager({ runner: new GitRunner({ engine, settings: () => config.git, windows: platform.os === "windows" }), settings: () => config.git, approvalMode: () => config.approvalMode, projectRoot: fsm.root, readFile: async (p) => (await fsm.readForModel(p)).content, fileHash: async (p) => (await fsm.readForModel(p).catch(() => null))?.hash ?? null });
     }
     return git;

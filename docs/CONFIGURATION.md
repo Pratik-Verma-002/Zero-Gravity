@@ -176,6 +176,21 @@ A version 1 file (Phase 1/2) is read as version 2 **in memory**. Every setting i
 | `extensions.agents.timeoutSeconds` | 900 | one run limit |
 | `extensions.agents.maxRuns` | 50 | runs remembered |
 
+## Security (Phase 13)
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `security.mode` | `balanced` | `strict`, `balanced` or `custom` |
+| `security.levels.<level>` | unset | custom mode only: `allow`, `ask` or `deny` for `read-only`, `analyze`, `modify`, `command`, `dependency`, `git`, `external`, `admin` (levels 3–8 cannot go below `ask`) |
+| `security.audit.enabled` | true | write the audit log |
+| `security.audit.retentionDays` | 90 | `zg security audit --prune` removes older records |
+| `security.audit.maxBytes` | 20000000 | the log file rotates above this size |
+| `security.allowSessionGrants` | true | allow "remember for this session" (never in strict mode) |
+| `security.allowPersistentGrants` | **false** | allow saved, revocable approvals |
+| `security.grantMinutes` | 60 | session approvals expire after this |
+
+Protected paths, blocked programs and hosts, MCP per-server/per-tool rules and denied plugin capabilities live in `security.policy` (edit the config file) and in a project's `.zg/security.json`, which can only tighten. See [SECURITY-SYSTEM.md](SECURITY-SYSTEM.md).
+
 ## Advanced coding (Phase 12)
 
 | Key | Default | Meaning |

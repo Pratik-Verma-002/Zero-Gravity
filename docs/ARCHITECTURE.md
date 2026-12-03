@@ -84,6 +84,10 @@ Website runtime: `next`, `react`, `react-dom`. Styling via `tailwindcss` and `@t
 - `agents/`: definition schema, registry, `RestrictedGateway` (only removes capabilities), `ConflictGuard`, `CustomAgentManager` (runs with their own `AgentController`, depth/concurrency/time limits) and `Collaboration` (team proposal, review, held assignments).
 - `state.ts`/`safe-fs.ts`/`yaml-lite.ts`: atomic writes, backups, damaged-file recovery, audit log, safe archive reading and a restricted YAML subset.
 
+## Security (Phase 13)
+
+`cli/src/security/` is the single decision point. `SecurityEngine.authorize()` is called by `FilesystemManager.apply/restore/readForModel`, `CommandEngine.execute`, `GitManager.apply`, `McpToolGateway` (MCP and plugin tools) and, through `RestrictedGateway`, agent steps (an `AsyncLocalStorage` task context supplies the ceiling and marks requests as the agent's). Order of evaluation: mandatory protections → project policy → mode/level effect → risk, taint, actor → remembered approvals. Every decision and outcome goes to the hash-chained `AuditLog`. The engine is injected with `setSecurity()` (or a gateway option); without it the earlier layers behave exactly as in Phase 12. Full description: [SECURITY-SYSTEM.md](SECURITY-SYSTEM.md).
+
 ## Advanced coding (Phase 12)
 
 Eleven modules under `cli/src/`, all behind one `AdvancedService` (`workflows/service.ts`, shared by the CLI commands and the chat; built by `workflows/factory.ts`):

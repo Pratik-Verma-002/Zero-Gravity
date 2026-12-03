@@ -25,6 +25,8 @@ import { validateCommitMessage, type ValidMessage } from "./git-validation";
 export type SuggestInput = { files: string[]; diffText: string; recentSubjects: string[] };
 export type CommitSuggester = (input: SuggestInput, signal: AbortSignal) => Promise<{ status: "ok"; message: string } | { status: "failed"; message: string } | { status: "cancelled" }>;
 
+import type { SecurityGuard } from "../security/types";
+
 export interface GitManagerDeps {
   runner: GitRunner;
   settings: () => GitSettings;
@@ -53,11 +55,16 @@ export class GitManager {
   readonly #d: GitManagerDeps;
   readonly #pending = new Map<string, GitOperation>();
   #busy = false;
+  #security: SecurityGuard | null = null;
   #repo: RepoInfo | null = null;
 
   constructor(deps: GitManagerDeps) {
     this.#d = deps;
     this.permissions = new GitPermissions(deps.settings, deps.approvalMode);
+  }
+
+  setSecurity(guard: SecurityGuard | null): void {
+    this.#security = guard;
   }
 
   get settings(): GitSettings {
@@ -199,11 +206,18 @@ export class GitManager {
     if (this.#busy) throw new GitError("busy", "Another Git change is running.");
     this.#busy = true;
     this.#pending.delete(op.id);
+    let decision: Awaited<ReturnType<SecurityGuard["authorize"]>> | null = null;
     try {
+      if (this.#security) decision = await this.#security.authorize({ level: "git", operation: `git ${op.kind}`, resource: "git", target: op.title, detail: op.command, component: "git", actor: "user", risk: op.kind === "commit" || op.kind === "stage" || op.kind === "unstage" ? "low" : "medium", reason: op.title }, { approved: true });
       await this.requireRepo();
       await op.guard();
       const out = await this.#d.runner.runWrite(op.prepared, signal);
-      return { op, lines: await op.describeResult(out) };
+      const res = { op, lines: await op.describeResult(out) };
+      if (decision) await this.#security?.complete(decision, "completed");
+      return res;
+    } catch (err) {
+      if (decision) await this.#security?.complete(decision, "failed", err instanceof Error ? err.message.slice(0, 120) : "failed");
+      throw err;
     } finally {
       this.#busy = false;
     }

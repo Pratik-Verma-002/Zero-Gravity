@@ -2,7 +2,7 @@
 
 An independent AI coding terminal. Command: `zg`.
 
-> **Status: Phase 12 (advanced coding features), version 0.1.0, awaiting review.**
+> **Status: Phase 13 (security and permission system), version 0.1.0, awaiting review.**
 > Providers (OpenAI, Anthropic Claude, Google Gemini, Ollama, OpenAI-compatible) stream through a unified event engine with idle timeouts, bounded retry and cancellation. Conversations are budgeted against a configurable context window, with explicit, user-triggered compaction. All of it is tested with automated fakes and a local test server, **not against the live services** (see [docs/STREAMING.md](docs/STREAMING.md#provider-compatibility)). The agent can plan tasks, read and search your project and, after you approve a diff, edit files with backups. There is no command execution yet.
 
 ## What works today
@@ -77,6 +77,10 @@ Slash commands (case-insensitive, never sent to a provider; `/memory`, `/session
 ### Advanced coding features (Phase 12)
 
 `zg analyze|search|index|explain|debug|review|refactor|test|docs|lsp …`; in the chat `/analyze /search --symbol /explain /debug /review /refactor /test /docs /index /lsp`. Code intelligence from **text patterns** for TypeScript/JavaScript, Python, Java/Kotlin, C/C++, Go, Rust and HTML/CSS/JSON (labelled "textual", never "semantic"), an **optional** local index (off by default; never stores secrets or file text), language-server support for servers **you** installed (zg never installs one; falls back to the index and says so), previewed renames, failure analysis, test discovery and drafts, rule-based review with confidence levels, dependency analysis (no outdated/vulnerability data), and documentation drafts. Every change is a diff you approve; nothing is run by zg. Tested on Linux with mocks only; language servers only against a mock. Details: [docs/ADVANCED-CODING.md](docs/ADVANCED-CODING.md).
+
+### Security and permission system (Phase 13)
+
+`zg security [status|permissions|policies|protected-paths|grants|revoke|audit|secrets|doctor|reset]`; in the chat `/security …`. One engine checks and records every file change, command, Git change and external tool call. Eight independent permission levels; **strict / balanced (default) / custom** modes; protections no setting can switch off (secret files, `.git`, project boundary, private-network addresses); a project policy file that can only tighten; approvals bound to the exact operation; a hash-chained, redacted audit log (`zg security audit --export json|csv`); SSRF checks; a prompt-injection tripwire that raises approval requirements; wider secret redaction. It adds to the earlier approvals and is **not a sandbox**; the scanner and redaction are heuristics; keys stay in environment variables (no OS keychain); **no independent audit or penetration test**; Linux only. Details: [docs/SECURITY-SYSTEM.md](docs/SECURITY-SYSTEM.md).
 
 ### Known limitations
 

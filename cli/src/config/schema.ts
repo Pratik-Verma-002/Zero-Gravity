@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SecuritySettingsSchema } from "../security/policy";
 
 export const THEMES = ["default", "mono"] as const;
 /**
@@ -378,6 +379,7 @@ export const ConfigSchema = z
     mcp: McpSettingsSchema.default({}),
     extensions: ExtensionsSettingsSchema.default({}),
     advanced: AdvancedSettingsSchema.default({}),
+    security: SecuritySettingsSchema.default({}),
     /** Optional standing instructions sent with every request as the system message. */
     systemPrompt: z.string().min(1).max(4_000).nullable().default(null),
     approvalMode: z.enum(APPROVAL_MODES).default("ask"),

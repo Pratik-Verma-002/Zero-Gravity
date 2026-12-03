@@ -1,6 +1,8 @@
 import type { ApprovalMode, ExecutionSettings } from "../config/schema";
 import type { PathValidator } from "../filesystem/path-validator";
 import { redactSecrets } from "../utils/redact";
+import { commandRequest } from "../security/guards";
+import type { SecurityGuard } from "../security/types";
 import { ApprovedCommand } from "./command-approval";
 import { parseUserCommand, type ShellFlavor } from "./command-parser";
 import type { CommandResult } from "./command-result";
@@ -67,10 +69,16 @@ export class CommandEngine {
   readonly #d: CommandEngineDeps;
   readonly #processes: ProcessManager;
   readonly #executed = new Set<string>();
+  #security: SecurityGuard | null = null;
 
   constructor(deps: CommandEngineDeps) {
     this.#d = deps;
     this.#processes = deps.processes ?? new ProcessManager({ maxConcurrent: () => deps.settings().maxConcurrent });
+  }
+
+  /** Attach the central security engine: every execute is then checked and audited right before the process starts. */
+  setSecurity(guard: SecurityGuard | null): void {
+    this.#security = guard;
   }
 
   get flavor(): ShellFlavor {
@@ -140,8 +148,18 @@ export class CommandEngine {
     if (fresh.fingerprint !== prepared.fingerprint || fresh.assessment.risk === "blocked" || fresh.assessment.risk !== prepared.assessment.risk) {
       throw new ExecutionError("stale", "The project or the program changed since you reviewed this command, so it was not run.", "Ask for the command again to review it afresh.");
     }
+    // Git writes are authorized by the Git module (level 6) with the exact Git command; everything else is checked here.
+    const decision = this.#security && prepared.request.source !== "git" ? await this.#security.authorize(commandRequest(prepared), { approved: true }) : null;
     this.#executed.add(prepared.id);
-    return this.#start(prepared, opts, true);
+    if (!decision) return this.#start(prepared, opts, true);
+    try {
+      const res = await this.#start(prepared, opts, true);
+      await this.#security?.complete(decision, "completed", `exit ${String((res as { exitCode?: unknown }).exitCode ?? "?")}`);
+      return res;
+    } catch (err) {
+      await this.#security?.complete(decision, "failed", err instanceof Error ? err.message.slice(0, 120) : "failed");
+      throw err;
+    }
   }
 
   /**

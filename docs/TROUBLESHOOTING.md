@@ -113,3 +113,19 @@ See the troubleshooting list in [EXTENSIONS.md](EXTENSIONS.md): plugins turned o
 **`zg debug` finds nothing**: pipe the full output of the failing command (`cmd 2>&1 | zg debug`), including the first error.
 
 **`zg review` says Git is not available**: use `zg review <files…>`, or run inside a Git repository.
+
+## Security
+
+**"Security: ... is protected"**: the target is a secret file, `.git`, `.zg`, `node_modules`, or matches a protected pattern (`zg security protected-paths`). These are never written; no setting changes that. Edit the file yourself.
+
+**"Security: ... turned off in strict mode"**: strict mode keeps dependency changes and external services off. Use `zg config set security.mode balanced`, or `custom`.
+
+**"... needs your approval"**: the operation did not come through an approval step. Use the normal approval (`/apply`, command approval, `/task approve-step`).
+
+**"privilege escalation"**: an agent asked for a level its task was not given. Pick an agent with the needed permission, or do the step yourself.
+
+**Everything suddenly asks for approval every time**: text from a tool or plugin looked like instructions to the AI, which raises caution for the rest of the session. Start a new chat to clear it, and check the source with `zg security audit`.
+
+**Project policy ignored**: `zg security status` shows why (invalid JSON, over 64 KB, or a setting that would loosen a protection).
+
+**Audit log not writable / integrity problem**: `zg security doctor`. On POSIX run the `chmod` it suggests. A broken chain means the file was edited; export what you need first (`zg security audit --export json`).

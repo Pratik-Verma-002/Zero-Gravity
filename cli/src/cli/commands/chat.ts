@@ -71,6 +71,7 @@ export async function launchChat(ctx: CliContext, opts: { resume?: string } = {}
       },
     },
     advanced: { dataDir: ctx.configDir, os: ctx.platform.os, env: ctx.env },
+    security: { dataDir: ctx.configDir, os: ctx.platform.os, env: ctx.env },
     mcp: {
       dataDir: ctx.configDir,
       os: ctx.platform.os,

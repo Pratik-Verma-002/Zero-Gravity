@@ -120,6 +120,25 @@ describe("portability (static checks)", () => {
       if (s.file !== "src/lsp/lsp-process.ts") expect(`${s.file}: ${/from ["']node:child_process["']/.test(s.text)}`).toBe(`${s.file}: false`);
     }
   });
+  it("Phase 13 security code never reads process.env, evaluates strings, starts a process, or opens network connections", () => {
+    const sec = sources.filter((s) => s.file.startsWith("src/security/") || s.file === "src/chat/sec-commands.ts" || s.file === "src/cli/commands/security.ts" || s.file === "src/cli/sec-context.ts");
+    expect(sec.length).toBeGreaterThanOrEqual(14);
+    for (const s of sec) {
+      expect(`${s.file}: ${/process\.env|(?<![\w.])eval\(|new Function\(|from ["']node:(vm|worker_threads|child_process|https?|net|tls|dgram|dns)["']|shell:\s*true|(?<![\w.])fetch\(/.test(s.text)}`).toBe(`${s.file}: false`);
+      // Platform differences are reported, never assumed: process.platform may only appear where a POSIX permission check is skipped on Windows.
+      expect(`${s.file}: ${/process\.platform/.test(s.text)}`).toBe(`${s.file}: ${s.file === "src/security/audit.ts"}`);
+    }
+  });
+  it("every module that changes files, runs commands, changes Git or calls external tools has a security hook", () => {
+    const need: [string, RegExp][] = [
+      ["src/filesystem/filesystem-manager.ts", /#security\.authorize\(fileRequest/],
+      ["src/execution/command-engine.ts", /#security\.authorize\(commandRequest/],
+      ["src/git/git-manager.ts", /#security\.authorize\(\{ level: "git"/],
+      ["src/agent/execution/mcp-gateway.ts", /sec\.authorize\(\{ level: "external"/],
+      ["src/extensions/agents/agent-permissions.ts", /runAsTask\(/],
+    ];
+    for (const [file, re] of need) expect(`${file}: ${re.test((sources.find((x) => x.file === file) as { text: string }).text)}`).toBe(`${file}: true`);
+  });
   it("the language-server process wrapper starts programs from an argument list with a reduced environment and never installs anything", () => {
     const t = (sources.find((x) => x.file === "src/lsp/lsp-process.ts") as { text: string }).text;
     expect(/shell:\s*false/.test(t)).toBe(true);

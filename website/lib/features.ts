@@ -126,6 +126,12 @@ export const features: Feature[] = [
     description: "Code intelligence from text patterns (TypeScript/JavaScript, Python, Java/Kotlin, C/C++, Go, Rust, HTML/CSS/JSON), an optional local index that never stores secrets, language-server support only for servers you install yourself (zg never installs one and labels fallback results as textual), previewed renames, failure analysis, test discovery and drafts, rule-based code review with confidence levels, dependency analysis (no outdated or vulnerability data) and documentation drafts. Every change is a diff you approve; zg never runs generated code. Tested on Linux with a mock language server; no real language server, Windows, macOS or Termux run.",
     status: "implemented",
   },
+  {
+    slug: "security",
+    title: "Security and permission system",
+    description: "One central engine that file changes, commands, Git changes and external (MCP and plugin) tool calls pass through: eight independent permission levels, strict / balanced / custom modes, mandatory protections that no setting or project file can switch off (secret files, .git, project boundary, private-network addresses), approvals bound to the exact operation, a hash-chained audit log with redaction, SSRF checks, prompt-injection caution that raises approval requirements, and secret redaction. It adds checks on top of the earlier approvals; it is not a sandbox, the injection scanner is a heuristic, credentials stay in environment variables (no OS keychain), and no independent security audit or penetration test has been done. Tested on Linux only.",
+    status: "implemented",
+  },
   // Planned: nothing below exists yet.
   {
     slug: "verified-platforms",

@@ -1,3 +1,5 @@
+import { openSecurity } from "../security/factory";
+import type { ReportEnv } from "../security/report";
 import readline from "node:readline";
 import type { TerminalInfo } from "../platform/detect";
 import { renderStartup } from "../ui/banner";
@@ -73,7 +75,7 @@ export interface ChatLoopOptions {
   /** The `streaming` setting. False asks providers for one complete response instead of a stream. */
   streaming?: boolean;
   /** Context, network and system-prompt settings. Defaults are used for anything omitted. */
-  config?: Pick<Config, "context" | "network" | "systemPrompt" | "approvalMode" | "agent"> & Partial<Pick<Config, "filesystem" | "execution" | "git" | "memory" | "sessions" | "mcp" | "extensions" | "advanced">>;
+  config?: Pick<Config, "context" | "network" | "systemPrompt" | "approvalMode" | "agent"> & Partial<Pick<Config, "filesystem" | "execution" | "git" | "memory" | "sessions" | "mcp" | "extensions" | "advanced" | "security">>;
   /** Where zg was started. Without it, file access is off (used by tests and embedding). */
   workspace?: WorkspaceInput;
   /** Command execution facts. Defaults to the real host; tests inject their own. */
@@ -82,6 +84,8 @@ export interface ChatLoopOptions {
   /** MCP servers and integrations (Phase 10). Without it /mcp and /integrations say MCP is not set up. */
   /** Advanced coding features (Phase 12): where zg keeps its index, and the environment language servers inherit from. */
   advanced?: { dataDir: string; os: OsFamily; env: Readonly<Record<string, string | undefined>> };
+  /** Security (Phase 13): where the audit log and saved approvals live. Without it they are kept in memory for this session only. */
+  security?: { dataDir: string; os: OsFamily; env: Readonly<Record<string, string | undefined>> };
   mcp?: { dataDir: string; os: OsFamily; isTermux?: boolean; env: Readonly<Record<string, string | undefined>>; projectRoot?: string | null; /** Persists new MCP settings to the config file. */ save?: (next: McpSettings) => Promise<void> };
   /** Skills, plugins and custom agents (Phase 11). Without it /skills, /plugins and /agents say they are not set up. */
   extensions?: { dataDir: string; os: OsFamily; termux?: boolean; env: Readonly<Record<string, string | undefined>>; projectRoot?: string | null; /** Builds a backend for an agent that names its own provider (null when it is not ready). */ backendFor?: (provider: string, model: string | null) => Promise<ChatBackend | null>; /** Overrides the Node.js flag check (tests). */ permissionFlag?: () => string | null };
@@ -123,6 +127,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     mcp: defaultConfig().mcp,
     extensions: defaultConfig().extensions,
     advanced: defaultConfig().advanced,
+    security: defaultConfig().security,
   };
   const systemPrompt = options.config?.systemPrompt ?? null;
   settings.approvalMode = options.config?.approvalMode ?? defaultConfig().approvalMode;
@@ -134,8 +139,14 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   settings.sessions = options.config?.sessions ?? defaultConfig().sessions;
   settings.mcp = options.config?.mcp ?? defaultConfig().mcp;
   settings.advanced = options.config?.advanced ?? defaultConfig().advanced;
+  settings.security = options.config?.security ?? defaultConfig().security;
   settings.extensions = options.config?.extensions ?? defaultConfig().extensions;
   const workspace: Workspace | null = options.workspace ? await openWorkspace(options.workspace, () => settings.filesystem, () => settings.approvalMode, options.now) : null;
+  // The central security engine: every guarded layer below gets it, so nothing sensitive bypasses it.
+  const secOpened = await openSecurity({ configDir: options.security?.dataDir ?? "", projectRoot: workspace?.manager?.root ?? null, settings: () => settings.security, persist: options.security !== undefined, now });
+  const secEngine = secOpened.engine;
+  const secReport: ReportEnv = { engine: secEngine, projectRoot: workspace?.manager?.root ?? null, projectPolicyProblem: secOpened.projectPolicyProblem, projectPolicyFile: secOpened.projectPolicyFile, platform: options.security?.os ?? "linux", configDir: options.security?.dataDir ?? "", env: options.security?.env ?? {} };
+  workspace?.manager?.setSecurity(secEngine);
   const contextManager = new ContextManager(session, () => policyFromSettings(settings.context));
   const fsGateway = (manager: FilesystemManager): ToolGateway =>
     new FsToolGateway({
@@ -176,6 +187,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
       ...(options.exec?.processes ? { processes: options.exec.processes } : {}),
       now,
     });
+    engine.setSecurity(secEngine);
     const parts = { fs: workspace.manager, proposer: cmdProposer, settings: () => settings.execution, platform: platformFacts, repairs: 1 };
     exec = new ExecController(engine, parts);
     commandGateway = new CommandToolGateway({ engine, ...parts });
@@ -202,6 +214,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
       },
       suggester: createCommitSuggester(gitAi),
     });
+    gitManager.setSecurity(secEngine);
     fsm.setApplyHooks(gitManager.hooks());
     gitMgr = gitManager;
     git = new GitController(gitManager, createConflictExplainer(gitAi));
@@ -238,7 +251,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
       ...(xo.backendFor ? { backendFor: xo.backendFor } : {}),
       gatewayFor: (def) =>
         new RestrictedGateway(
-          new CompositeToolGateway({ files: fsm ? fsGateway(fsm) : null, commands: commandGateway, git: gitGateway, mcp: new McpToolGateway({ ...(mcpService ? { mcp: mcpService.manager } : {}), sources: [ext!.pluginTools], approvalMode: () => settings.approvalMode, repairs: 1, proposer: mcpProposer, toolFilter: () => (id) => toolAllowed(def, id) }) }),
+          new CompositeToolGateway({ files: fsm ? fsGateway(fsm) : null, commands: commandGateway, git: gitGateway, mcp: new McpToolGateway({ ...(mcpService ? { mcp: mcpService.manager } : {}), sources: [ext!.pluginTools], approvalMode: () => settings.approvalMode, repairs: 1, proposer: mcpProposer, security: secEngine, toolFilter: () => (id) => toolAllowed(def, id) }) }),
           () => allowedCapabilities(def),
         ),
       available: () => mainGateway?.available(),
@@ -269,6 +282,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
       approvalMode: () => settings.approvalMode,
       repairs: 1,
       proposer: mcpProposer,
+      security: secEngine,
       toolFilter: () => ext?.agents.toolFilter() ?? null,
     });
   }
@@ -358,6 +372,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     mcp: mcpService,
     ext,
     adv,
+    sec: secReport,
     live: { write: (t) => println(t), style, width: () => getTerminalWidth(output) },
     settings,
     systemPrompt: effectiveSystem,

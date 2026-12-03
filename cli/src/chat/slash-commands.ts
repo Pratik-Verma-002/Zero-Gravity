@@ -14,6 +14,8 @@ import { memoryCommands } from "./memory-commands";
 import { mcpCommands } from "./mcp-commands";
 import { extCommands } from "./ext-commands";
 import { advCommands } from "./adv-commands";
+import { secCommands } from "./sec-commands";
+import type { ReportEnv } from "../security/report";
 import type { AdvancedService } from "../workflows/service";
 import type { ExtensionService } from "../extensions/service";
 import type { McpService } from "../mcp/service";
@@ -57,6 +59,8 @@ export interface SlashContext {
   ext?: ExtensionService | null;
   /** Code intelligence, review, refactoring, tests and docs (Phase 12). */
   adv?: AdvancedService | null;
+  /** The security engine and what it reports (Phase 13). */
+  sec?: ReportEnv | null;
   /** Prints a line immediately (live command output). Absent in tests that only inspect returned blocks. */
   live?: { write: (text: string) => void; style: Style; width: () => number };
   settings: { context: ContextSettings; network: NetworkSettings; approvalMode: ApprovalMode; agent: AgentSettings; filesystem: FilesystemSettings; execution: ExecutionSettings; git: GitSettings };
@@ -328,6 +332,7 @@ export const defaultCommands: readonly SlashCommand[] = [
   ...mcpCommands,
   ...extCommands,
   ...advCommands,
+  ...secCommands,
   {
     name: "usage",
     summary: "Show token usage (provider-reported, and zg's estimates separately)",

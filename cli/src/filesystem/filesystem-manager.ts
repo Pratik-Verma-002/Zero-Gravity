@@ -11,6 +11,8 @@ import { readTextFile, type ReadResult } from "./file-reader";
 import { searchFiles, type SearchMode, type SearchResult } from "./file-search";
 import { FsPermissions, type UserApproval } from "./fs-permissions";
 import type { ChangeSet } from "./operations";
+import { fileRequest } from "../security/guards";
+import type { SecurityGuard } from "../security/types";
 import { PathValidator } from "./path-validator";
 import { detectProject, loadIgnoreRules, walk, type ProjectInfo } from "./project-scanner";
 
@@ -51,6 +53,7 @@ export class FilesystemManager {
   readonly backups: BackupManager;
   readonly #settings: () => FilesystemSettings;
   readonly #now: () => Date;
+  #security: SecurityGuard | null = null;
   #hooks: { before?: (paths: string[]) => Promise<void>; after?: (paths: string[]) => void } | null = null;
 
   private constructor(v: PathValidator, opts: FsManagerOptions) {
@@ -94,8 +97,12 @@ export class FilesystemManager {
   }
 
   /** Plain (unnumbered) read used to give file text to the model. Never allows protected files. */
-  readForModel(input: string): Promise<ReadResult> {
+  async readForModel(input: string): Promise<ReadResult> {
     this.permissions.require("read_file");
+    if (this.#security) {
+      const rel = this.validator.lexical(input);
+      await this.#security.authorize(fileRequest(rel, "read"));
+    }
     return readTextFile(this.validator, input, { maxBytes: this.#settings().maxFileBytes, numbered: false });
   }
 
@@ -124,7 +131,36 @@ export class FilesystemManager {
     this.#hooks = hooks;
   }
 
+  /** Attach the central security engine. Every apply and restore is then checked (and audited) before anything is written. */
+  setSecurity(guard: SecurityGuard | null): void {
+    this.#security = guard;
+  }
+
   async apply(set: ChangeSet, approval: UserApproval): Promise<ApplyResult> {
+    const decisions = [];
+    if (this.#security) {
+      // Check every change first: one refusal means nothing at all is written.
+      try {
+        for (const c of set.changes) {
+          const targets = c.kind === "rename" || c.kind === "move" ? [c.from, c.path] : [c.path];
+          for (const t of targets) decisions.push(await this.#security.authorize(fileRequest(t, c.kind), { approved: true }));
+        }
+      } catch (err) {
+        for (const d of decisions) await this.#security.complete(d, "failed", "not applied: another file in the same change was refused");
+        throw err;
+      }
+    }
+    try {
+      const result = await this.#applyChecked(set, approval);
+      for (const d of decisions) await this.#security?.complete(d, "completed");
+      return result;
+    } catch (err) {
+      for (const d of decisions) await this.#security?.complete(d, "failed", err instanceof Error ? err.message.slice(0, 120) : "failed");
+      throw err;
+    }
+  }
+
+  async #applyChecked(set: ChangeSet, approval: UserApproval): Promise<ApplyResult> {
     const touched = set.changes.flatMap((c) => (c.kind === "rename" || c.kind === "move" ? [c.path, c.from] : [c.path]));
     try {
       await this.#hooks?.before?.(touched);
@@ -149,6 +185,7 @@ export class FilesystemManager {
     const m = await this.backups.readManifest(id);
     if (m.root !== this.root) throw new FsError("denied", "That backup belongs to a different project.");
     if (m.status !== "applied") throw new FsError("invalid-operation", m.status === "restored" ? `Backup ${id} was already restored.` : `Backup ${id} has nothing to restore (its status is ${m.status}).`);
+    if (confirmed && this.#security) for (const e of m.entries) await this.#security.authorize(fileRequest(e.path, "edit"), { approved: true });
     const actions: RestoreAction[] = [];
     const todo: (() => Promise<void>)[] = [];
     for (const e of [...m.entries].reverse()) {

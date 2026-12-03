@@ -23,6 +23,7 @@ export function registerDoctor(program: Command, ctx: CliContext): void {
       report.checks.push(...(await mcpChecks(ctx)));
       report.checks.push(...(await extensionChecks(ctx)));
       report.checks.push(...(await advancedChecks(ctx)));
+      report.checks.push(...(await securityChecks(ctx)));
 
       if (opts.json) {
         ctx.stdout(redactSecrets(JSON.stringify(report, null, 2)));
@@ -123,5 +124,16 @@ async function providerCheck(ctx: CliContext): Promise<Check> {
       : { id: "provider", label, status: "warn", detail: `${desc.displayName}: ${status.detail}`, hint: "run `zg auth status` or `zg provider status`." };
   } catch {
     return { id: "provider", label, status: "info", detail: "unknown (config file could not be read)" };
+  }
+}
+
+async function securityChecks(ctx: CliContext): Promise<Check[]> {
+  try {
+    const { openSecEnv } = await import("../sec-context");
+    const { doctorChecks } = await import("../../security/report");
+    const env = await openSecEnv(ctx);
+    return (await doctorChecks(env.report)).map((c) => ({ id: c.id, label: c.label, status: c.status === "ok" ? ("pass" as const) : c.status, detail: c.detail, ...(c.hint ? { hint: c.hint } : {}) }));
+  } catch {
+    return [{ id: "sec-unavailable", label: "Security", status: "warn", detail: "the security status could not be read" }];
   }
 }

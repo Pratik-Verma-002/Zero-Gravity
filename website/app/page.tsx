@@ -42,7 +42,7 @@ export default function HomePage() {
           />
         </div>
         <div className="animate-fade-up">
-          <Badge kind="in-progress">Phase 12 awaiting review · v{site.version}</Badge>
+          <Badge kind="in-progress">Phase 13 awaiting review · v{site.version}</Badge>
           <h1 id="hero-title" className="mx-auto mt-5 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-6xl">
             An independent <span className="text-gradient">AI coding terminal</span>
           </h1>

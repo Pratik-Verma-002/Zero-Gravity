@@ -89,6 +89,14 @@ export const SETTABLE_KEYS = [
   "advanced.lsp.enabled",
   "advanced.lsp.startTimeoutSeconds",
   "advanced.lsp.requestTimeoutSeconds",
+  "security.mode",
+  "security.levels.<level>",
+  "security.audit.enabled",
+  "security.audit.retentionDays",
+  "security.audit.maxBytes",
+  "security.allowSessionGrants",
+  "security.allowPersistentGrants",
+  "security.grantMinutes",
   "approvalMode",
   "ollamaEndpoint",
   "customEndpoint.url",
@@ -185,6 +193,12 @@ const NESTED_KEYS: Readonly<Record<string, NestedKind>> = {
   "advanced.lsp.enabled": "boolean",
   "advanced.lsp.startTimeoutSeconds": "int",
   "advanced.lsp.requestTimeoutSeconds": "int",
+  "security.audit.enabled": "boolean",
+  "security.audit.retentionDays": "int",
+  "security.audit.maxBytes": "int",
+  "security.allowSessionGrants": "boolean",
+  "security.allowPersistentGrants": "boolean",
+  "security.grantMinutes": "int",
   "extensions.skills.enabled": "boolean",
   "extensions.skills.maxActive": "int",
   "extensions.skills.maxContextChars": "int",
@@ -235,6 +249,8 @@ export function getConfigValue(config: Config, key: string): unknown {
     if (v === undefined) throw new ZgError(`unknown config key "${key}"`, { hint: `valid keys: ${SETTABLE_KEYS.join(", ")}` });
     return v;
   }
+  if (key === "security.mode") return config.security.mode;
+  if (key.startsWith("security.levels.")) return (config.security.levels as Record<string, unknown>)[key.slice("security.levels.".length)] ?? null;
   if (key.startsWith("preferences.")) {
     return config.preferences[key.slice("preferences.".length)] ?? null;
   }
@@ -267,6 +283,12 @@ export function setConfigValue(config: Config, key: string, raw: string): Config
     });
   }
 
+  if (key === "security.mode") return validate(withPath(config, ["security", "mode"], raw.toLowerCase()));
+  if (key.startsWith("security.levels.")) {
+    const lv = key.slice("security.levels.".length);
+    if (!["read-only", "analyze", "modify", "command", "dependency", "git", "external", "admin"].includes(lv)) throw new ZgError(`unknown permission level "${lv}"`, { hint: "levels: read-only, analyze, modify, command, dependency, git, external, admin" });
+    return validate(withPath(config, ["security", "levels", lv], NULLISH.has(raw.toLowerCase()) ? undefined : raw.toLowerCase()));
+  }
   if (key.startsWith("preferences.")) {
     const name = key.slice("preferences.".length);
     return validate({ ...config, preferences: { ...config.preferences, [name]: parsePreference(raw) } });

@@ -2,6 +2,7 @@ import type { Capability, CapabilitySet } from "../../agent/agent-types";
 import type { ToolGateway, ToolOutcome, ToolRequest } from "../../agent/execution/tool-gateway";
 import type { AgentDefinition } from "./agent-types";
 import { capabilitiesFor } from "./agent-registry";
+import { levelsForCapabilities, runAsTask } from "../../security/context";
 
 /** Does `id` match an allowed pattern (`server.tool`, `server.*`)? */
 export function toolAllowed(def: Pick<AgentDefinition, "tools" | "permissions">, id: string): boolean {
@@ -37,7 +38,9 @@ export class RestrictedGateway implements ToolGateway {
       const denied = req.capabilities.find((c) => !a.has(c));
       if (denied) return { ok: false, summary: "", error: `The selected agent is not allowed to use "${denied}". Nothing was done.` };
     }
-    return this.#base.execute(req, signal);
+    // The agent runs inside a security task: its requests get the agent's levels as a ceiling and can never be the user's.
+    const caps = a ?? new Set<Capability>(req.capabilities);
+    return runAsTask({ task: `agent:${req.taskId}`, ceiling: levelsForCapabilities(caps) }, () => this.#base.execute(req, signal));
   }
   reviewsChanges(): boolean {
     return this.#base.reviewsChanges?.() === true;
