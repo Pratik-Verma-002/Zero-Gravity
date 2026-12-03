@@ -1,7 +1,7 @@
 import { constants, promises as fsp } from "node:fs";
 import path from "node:path";
-import { StdioClientTransport, type StdioServerParameters } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import type { StdioClientTransport, StdioServerParameters } from "@modelcontextprotocol/sdk/client/stdio.js";
+import type { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";
 import type { McpServerConfig } from "../config/schema";
 import { McpError } from "./errors";
@@ -84,11 +84,12 @@ export async function buildStdioParams(server: McpServerConfig, deps: TransportD
 }
 
 export async function createStdioTransport(server: McpServerConfig, deps: TransportDeps): Promise<StdioClientTransport> {
-  return new StdioClientTransport(await buildStdioParams(server, deps));
+  const { StdioClientTransport: T } = await import("@modelcontextprotocol/sdk/client/stdio.js");
+  return new T(await buildStdioParams(server, deps));
 }
 
 /** Streamable HTTP (the current MCP transport; the deprecated SSE transport is never used). */
-export function createHttpTransport(server: McpServerConfig, deps: TransportDeps): StreamableHTTPClientTransport {
+export async function createHttpTransport(server: McpServerConfig, deps: TransportDeps): Promise<StreamableHTTPClientTransport> {
   if (server.transport !== "http" || !server.url) throw new McpError("invalid-config", "This is not an http server.");
   const url = new URL(validateServerUrl(server.url));
   const headers: Record<string, string> = {};
@@ -98,7 +99,8 @@ export function createHttpTransport(server: McpServerConfig, deps: TransportDeps
     headers["Authorization"] = `Bearer ${v}`;
   }
   if (server.authMethod === "oauth" && !deps.oauth) throw new McpError("auth-required", "This server uses OAuth, which needs the sign-in flow.", "Run: zg mcp connect <server>");
-  return new StreamableHTTPClientTransport(url, {
+  const { StreamableHTTPClientTransport: T } = await import("@modelcontextprotocol/sdk/client/streamableHttp.js");
+  return new T(url, {
     requestInit: { headers },
     // A redirect to another origin is never followed, so the Authorization header cannot leak to it.
     redirectPolicy: "same-origin",

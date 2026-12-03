@@ -6,7 +6,6 @@ import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buildProgram } from "../src/cli/program";
 import { createContext } from "../src/cli/context";
 import { detectHost } from "../src/platform/detect";
-import { defaultConfig } from "../src/config/schema";
 import { scriptedBackend } from "./helpers/agent-fixtures";
 import { PROJECT } from "./helpers/adv-fixtures";
 import { startChat, waitFor, type Harness } from "./helpers/harness";
@@ -220,7 +219,7 @@ describe("slash commands in the chat", () => {
     t = await send(h, "/search --symbol Greeter", "src/util.ts:8", mark(h));
     t = await send(h, "/index --status", "Index:", mark(h));
     t = await send(h, "/lsp", "Language servers:", mark(h));
-    t = await send(h, "/test discover", "Vitest", mark(h));
+    await send(h, "/test discover", "Vitest", mark(h));
     t = await send(h, "/debug src/a.ts(1,1): error TS2322: bad", "start here: src/a.ts:1", mark(h));
     writeFileSync(path.join(proj, "src/bad.ts"), "debugger;\n");
     t = await send(h, "/review src/bad.ts", "debugger statement", mark(h));
@@ -242,13 +241,13 @@ describe("slash commands in the chat", () => {
   });
   it("/docs generate and /test generate stage drafts that need /apply", async () => {
     const { h } = chat(scriptedBackend(() => "```ts\nimport { a } from '../src/a';\nexport const t = a;\n```"));
-    let t = await send(h, "/docs generate readme", "Approve with: /docs apply", mark(h));
+    await send(h, "/docs generate readme", "Approve with: /docs apply", mark(h));
     expect(existsSync(path.join(proj, "README.generated.md"))).toBe(false);
     await send(h, "/docs apply", "Applied", mark(h));
     expect(existsSync(path.join(proj, "README.generated.md"))).toBe(true);
-    t = await send(h, "/test generate src/a.ts", "Approve with: /test apply", mark(h));
+    await send(h, "/test generate src/a.ts", "Approve with: /test apply", mark(h));
     expect(existsSync(path.join(proj, "tests/a.test.ts"))).toBe(false);
-    t = await send(h, "/test apply", "Nothing was run", mark(h));
+    await send(h, "/test apply", "Nothing was run", mark(h));
     expect(existsSync(path.join(proj, "tests/a.test.ts"))).toBe(true);
     await end(h);
   });

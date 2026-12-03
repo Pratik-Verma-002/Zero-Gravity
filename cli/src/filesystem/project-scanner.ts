@@ -18,6 +18,8 @@ export interface WalkOptions {
   startRel?: string;
   maxDepth: number;
   maxEntries: number;
+  /** Stops the walk early; the entries found so far are returned and `truncated` is set. */
+  signal?: AbortSignal;
 }
 
 export interface WalkResult {
@@ -61,6 +63,10 @@ export async function walk(v: PathValidator, rules: IgnoreRules, opts: WalkOptio
 
   async function visit(dirAbs: string, dirRel: string, depth: number): Promise<void> {
     if (truncated) return;
+    if (opts.signal?.aborted) {
+      truncated = true;
+      return;
+    }
     if (dirRel !== "") {
       const nested = await readIgnoreFile(path.join(dirAbs, ".gitignore"));
       if (nested !== null) rules.addFile(dirRel, nested);
@@ -74,6 +80,10 @@ export async function walk(v: PathValidator, rules: IgnoreRules, opts: WalkOptio
     items.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
     for (const item of items) {
       if (truncated) return;
+      if (opts.signal?.aborted) {
+        truncated = true;
+        return;
+      }
       const rel = dirRel === "" ? item.name : `${dirRel}/${item.name}`;
       const isDir = item.isDirectory();
       if (rules.ignored(rel, isDir || item.isSymbolicLink())) continue;

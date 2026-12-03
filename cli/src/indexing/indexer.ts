@@ -117,7 +117,9 @@ export class Indexer {
     const nowIso = (this.#o.now?.() ?? new Date()).toISOString();
     if (!cancelled) {
       this.#data = { version: INDEX_VERSION, root: this.root, createdAt: prev?.createdAt ?? nowIso, updatedAt: nowIso, files, skipped, truncated: scan.truncated };
-      if (o.persist && this.#o.store) {
+      // Writing the index is the most expensive step for a large project, so it is skipped when nothing changed and a saved copy exists.
+      const changedAnything = stat.added + stat.changed + removed > 0;
+      if (o.persist && this.#o.store && (changedAnything || !this.#persisted)) {
         await this.#o.store.save(this.#data);
         this.#persisted = true;
       }

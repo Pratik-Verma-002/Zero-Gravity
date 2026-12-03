@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import http from "node:http";
 import path from "node:path";
-import { auth, type OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";
+import type { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";
 import type { OAuthClientInformationMixed, OAuthClientMetadata, OAuthTokens } from "@modelcontextprotocol/sdk/shared/auth.js";
 import { ZgError } from "../utils/errors";
 import { atomicWriteFile, readTextFileIfExists } from "../utils/fs";
@@ -182,6 +182,7 @@ export async function loginOAuth(store: TokenStore, serverName: string, opts: Lo
   opts.signal?.addEventListener("abort", onOuter, { once: true });
   try {
     await store.remove(serverName); // a fresh sign-in starts clean; nothing old is reused silently
+    const { auth } = await import("@modelcontextprotocol/sdk/client/auth.js");
     const first = await auth(provider, { serverUrl: opts.serverUrl });
     if (first === "AUTHORIZED") return;
     const waits: Promise<{ code: string }>[] = [waitForCallback(srv, () => provider.expectedState(), ac.signal)];

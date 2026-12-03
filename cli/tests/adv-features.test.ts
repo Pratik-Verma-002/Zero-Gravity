@@ -5,7 +5,6 @@ import { analyzeFailure } from "../src/debugging/analyze";
 import { parseFailure } from "../src/debugging/parsers";
 import { parseCargoToml, parseGoMod, parseGradle, parsePackageJson, parsePackageLock, parsePom, parsePyproject, parseRequirements } from "../src/dependencies/parsers";
 import { analyzeDependencies } from "../src/dependencies/analyze";
-import { AdvancedError } from "../src/workflows/service";
 import type { GitManager } from "../src/git/git-manager";
 import { cleanupAll } from "./helpers/fs-fixtures";
 import { git, initRepo, mgrRig } from "./helpers/git-fixtures";

@@ -127,7 +127,6 @@ export async function readStatus(runner: GitRunner, repo: RepoInfo, settings: Gi
   }
   const { entries, header } = parseStatus(r.stdout, repo.prefix);
   const current: RepoInfo = { ...repo, branch: header.branch, detached: header.detached, headOid: header.oid, unborn: header.unborn };
-  const conflicted = entries.filter((e) => e.kind === "conflicted");
   const operation = await currentOperation(runner);
   const shown = opts.all ? entries : entries.slice(0, settings.statusMaxFiles);
   return {

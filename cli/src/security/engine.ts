@@ -12,8 +12,6 @@ import { LEVELS, LEVEL_NUMBER, SecurityError, riskAtLeast, type Effect, type Lev
 
 /** Paths no setting can open for writing: repository internals, zg's own project policy, installed packages. */
 export const MANDATORY_WRITE_PROTECTED: readonly string[] = [".git/**", ".zg/**", "node_modules/**"];
-/** File names that hold zg's own security state; reading them is fine, writing them is administrative. */
-const ADMIN_PATHS: readonly string[] = [".zg/**"];
 
 export interface EngineDeps {
   settings: () => SecuritySettings;
@@ -36,12 +34,10 @@ export class SecurityEngine implements SecurityGuard {
   readonly session: string;
   readonly taint = new TaintTracker();
   readonly #d: EngineDeps;
-  readonly #now: () => Date;
   #n = 0;
 
   constructor(deps: EngineDeps) {
     this.#d = deps;
-    this.#now = deps.now ?? (() => new Date());
     this.session = deps.session ?? randomBytes(4).toString("hex");
   }
 

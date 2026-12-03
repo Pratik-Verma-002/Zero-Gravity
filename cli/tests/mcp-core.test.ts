@@ -1,10 +1,10 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { defaultConfig, ConfigSchema } from "../src/config/schema";
 import { setConfigValue, getConfigValue } from "../src/config/keys";
 import { addServer, describeServerLines, removeServer, safeUrl, setToolPolicy, updateServer, validateServer, validateServerUrl } from "../src/mcp/config";
 import { McpError, toMcpError } from "../src/mcp/errors";
 import { classifyTool, decideTool } from "../src/mcp/permissions";
-import { adaptTools, argWarnings, normalizeResult, validateArgs } from "../src/mcp/tool-adapter";
+import { adaptTools, argWarnings, loadValidator, normalizeResult, validateArgs } from "../src/mcp/tool-adapter";
 import { validateResourceUri } from "../src/mcp/resource-manager";
 import { buildChildEnv, resolveCommand } from "../src/mcp/transport";
 import { CatalogManager } from "../src/mcp/catalog/catalog-manager";
@@ -104,6 +104,8 @@ describe("tool risk and permissions", () => {
     expect(decideTool(srv({ list_x: "allow" }), { name: "list_x", sensitivity: "read" }, "read-only").status).toBe("allowed");
   });
 });
+
+beforeAll(loadValidator);
 
 describe("tool adapter", () => {
   const rt = (name: string, over = {}) => ({ name, description: "d", inputSchema: { type: "object", properties: { n: { type: "number" } }, required: ["n"] } as Record<string, unknown>, annotations: {}, ...over });

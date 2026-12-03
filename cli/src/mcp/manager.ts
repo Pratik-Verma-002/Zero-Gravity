@@ -4,7 +4,7 @@ import { redactSecrets } from "../utils/redact";
 import { describeTarget, getServer } from "./config";
 import { McpConnection } from "./client";
 import { McpError, toMcpError } from "./errors";
-import { adaptTools, normalizeResult, validateArgs } from "./tool-adapter";
+import { adaptTools, loadValidator, normalizeResult, validateArgs } from "./tool-adapter";
 import type { CallOutcome, McpToolInfo, RemotePrompt, RemoteResource, ServerState, ServerStatus } from "./types";
 
 export interface McpManagerDeps {
@@ -129,6 +129,7 @@ export class McpManager {
         const root = this.#d.projectRoot();
         conn = await McpConnection.open(server, { env: this.#d.env, windows: this.#d.windows, termux: this.#d.termux, ...(root ? { cwd: root } : {}), ...(oauth ? { oauth } : {}) }, { connectTimeoutMs: cfg.connectTimeoutSeconds * 1000, requestTimeoutMs: cfg.requestTimeoutSeconds * 1000, signal: s.abort?.signal as AbortSignal });
         const remote = await conn.listTools(cfg.maxToolsPerServer, s.abort?.signal);
+        await loadValidator();
         const adapted = adaptTools(name, remote);
         s.conn = conn;
         s.tools = adapted.tools;
@@ -189,6 +190,7 @@ export class McpManager {
     const s = this.#slots.get(name);
     if (!s?.conn || s.conn.closed) throw new McpError("not-connected", `Server "${name}" is not connected.`, `Connect it: zg mcp connect ${name}`);
     const remote = await s.conn.listTools(this.settings.maxToolsPerServer, signal);
+    await loadValidator();
     const adapted = adaptTools(name, remote);
     s.tools = adapted.tools;
     s.skipped = adapted.skipped;
@@ -221,6 +223,7 @@ export class McpManager {
     const tool = this.findTool(id);
     if (!tool) throw new McpError("unknown-tool", `No connected tool "${id.slice(0, 80)}".`, "See: zg mcp tools");
     this.#check(tool.server);
+    await loadValidator();
     const valid = validateArgs(tool, args);
     const conn = this.#slots.get(tool.server)?.conn;
     if (!conn || conn.closed) throw new McpError("not-connected", `Server "${tool.server}" is not connected.`);

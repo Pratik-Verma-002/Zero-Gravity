@@ -75,9 +75,6 @@ describe("Streamable HTTP", () => {
   });
 });
 
-function McpErrorLike(): void {
-  /* marker: the shim's toThrow needs a pattern, see below */
-}
 void McpError;
 
 describe("OAuth sign-in", () => {

@@ -1,4 +1,4 @@
-import { AjvJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/ajv";
+import type { AjvJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/ajv";
 import { looksLikeSecretValue, redactSecrets } from "../utils/redact";
 import { cleanText } from "./client";
 import { McpError } from "./errors";
@@ -6,7 +6,21 @@ import { classifyTool } from "./permissions";
 import type { CallOutcome, McpToolInfo, RemoteTool } from "./types";
 
 const TOOL_NAME = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/;
-const validator = new AjvJsonSchemaValidator();
+let loaded: AjvJsonSchemaValidator | null = null;
+
+/** The schema validator is loaded on first use (it costs about 50 ms of start-up that most commands never need). Call before adaptTools / validateArgs. */
+export async function loadValidator(): Promise<void> {
+  if (loaded) return;
+  const { AjvJsonSchemaValidator: V } = await import("@modelcontextprotocol/sdk/validation/ajv");
+  loaded = new V();
+}
+
+const validator = {
+  getValidator(schema: never) {
+    if (!loaded) throw new McpError("internal", "The schema validator was used before it was loaded.");
+    return loaded.getValidator(schema);
+  },
+};
 const MAX_ARGS_BYTES = 100_000;
 
 export interface AdaptResult {

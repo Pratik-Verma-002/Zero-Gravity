@@ -3,7 +3,7 @@ import type { OpContext } from "./git-operation";
 import { displayPath } from "./git-status";
 import { safeText } from "./git-text";
 import type { GitDiff, StatusEntry } from "./git-types";
-import { MAX_PATHS, secretPathReason, validateRelPath } from "./git-validation";
+import { MAX_PATHS, validateRelPath } from "./git-validation";
 
 export interface RestorePreview {
   files: { path: string; stagedChange: string | null; unstagedChange: string | null; untracked: boolean }[];

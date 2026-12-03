@@ -1,5 +1,7 @@
 # Platform support
 
+See [COMPATIBILITY.md](COMPATIBILITY.md) for the current verified / partially verified / unverified matrix (Phase 14). The table below is older and kept for history.
+
 "Designed for" means the code uses portable APIs and handles the platform's conventions. It does **not** mean tested. This table records only what has actually been done.
 
 | Platform | Status | Evidence |

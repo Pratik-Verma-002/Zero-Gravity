@@ -15,12 +15,14 @@ concurrency:
 
 jobs:
   cli:
-    name: CLI (${{ matrix.os }}, Node 22)
+    name: CLI (${{ matrix.os }}, Node ${{ matrix.node }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # ubuntu-24.04-arm is the native Linux ARM64 runner (macos-latest is Apple Silicon; windows-latest is x64).
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]
+        node: [22, 24]
     defaults:
       run:
         working-directory: cli
@@ -31,7 +33,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: ${{ matrix.node }}
       - name: Install dependencies
         run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
       - run: npm run typecheck
@@ -43,11 +45,15 @@ jobs:
           node dist/index.js --version
           node dist/index.js --help
           node dist/index.js doctor
+          node dist/index.js diagnostics --json > /dev/null
+      - name: Large-project benchmark (generated fixtures only)
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        run: npx tsx scripts/stress.mts medium
       - name: Audit production dependencies
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
         run: npm audit --omit=dev --audit-level=high
       - name: License check
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
         run: npm run license:check
 
   website:

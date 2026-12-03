@@ -2,7 +2,7 @@ import type { SecurityDecision, SecurityGuard } from "../../security/types";
 import { redactSecrets } from "../../utils/redact";
 import { describeMcpError, McpError } from "../../mcp/errors";
 import type { McpManager } from "../../mcp/manager";
-import { argWarnings, validateArgs } from "../../mcp/tool-adapter";
+import { argWarnings, validateArgs, loadValidator } from "../../mcp/tool-adapter";
 import type { McpToolInfo } from "../../mcp/types";
 import type { Capability, CapabilitySet } from "../agent-types";
 import type { McpProposer } from "./mcp-proposer";
@@ -135,6 +135,7 @@ export class McpToolGateway implements ToolGateway {
       }
       let args: Record<string, unknown>;
       try {
+        await loadValidator();
         args = validateArgs(tool, res.action.arguments);
       } catch (err) {
         if (!(err instanceof McpError) || (err.code !== "invalid-input")) throw err;

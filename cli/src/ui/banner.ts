@@ -10,7 +10,7 @@ export function renderBanner(style: Style): string {
     "",
     `  ${style.accent(mark)} ${style.brand(PRODUCT_NAME)} ${style.dim(`v${VERSION}`)}`,
     `  ${style.dim("An independent AI coding terminal.")}`,
-    `  ${style.dim("Phase 1 foundation: the AI agent is not implemented yet.")}`,
+    `  ${style.dim("Type a message to start, or /help for commands.")}`,
     "",
   ];
   return lines.join("\n");

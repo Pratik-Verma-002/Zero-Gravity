@@ -1,4 +1,4 @@
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import type { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import type { McpServerConfig } from "../config/schema";
@@ -41,8 +41,9 @@ export class McpConnection {
   }
 
   static async open(server: McpServerConfig, deps: TransportDeps, opts: ConnectOptions): Promise<McpConnection> {
-    const transport = server.transport === "stdio" ? await createStdioTransport(server, deps) : createHttpTransport(server, deps);
-    const client = new Client(CLIENT_INFO, { capabilities: {} });
+    const transport = server.transport === "stdio" ? await createStdioTransport(server, deps) : await createHttpTransport(server, deps);
+    const { Client: SdkClient } = await import("@modelcontextprotocol/sdk/client/index.js");
+    const client = new SdkClient(CLIENT_INFO, { capabilities: {} });
     const conn = new McpConnection(client, transport, opts.requestTimeoutMs);
     if (server.transport === "stdio") {
       const err = (transport as StdioClientTransport).stderr;

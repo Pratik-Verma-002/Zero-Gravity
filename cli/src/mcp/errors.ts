@@ -2,6 +2,7 @@ import { redactSecrets } from "../utils/redact";
 
 export type McpErrorCode =
   | "disabled"
+  | "internal"
   | "unknown-server"
   | "exists"
   | "invalid-config"

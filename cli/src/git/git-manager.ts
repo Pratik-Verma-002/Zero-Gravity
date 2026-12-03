@@ -56,7 +56,6 @@ export class GitManager {
   readonly #pending = new Map<string, GitOperation>();
   #busy = false;
   #security: SecurityGuard | null = null;
-  #repo: RepoInfo | null = null;
 
   constructor(deps: GitManagerDeps) {
     this.#d = deps;
@@ -76,7 +75,6 @@ export class GitManager {
   async detect(): Promise<Detection> {
     this.permissions.require("read");
     const d = await detectRepository(this.#d.runner, this.#d.projectRoot);
-    this.#repo = d.state === "ok" ? d.repo : null;
     return d;
   }
 

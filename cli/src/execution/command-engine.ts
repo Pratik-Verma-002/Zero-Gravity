@@ -7,7 +7,7 @@ import { ApprovedCommand } from "./command-approval";
 import { parseUserCommand, type ShellFlavor } from "./command-parser";
 import type { CommandResult } from "./command-result";
 import { CommandSession } from "./command-session";
-import type { CommandRequest, CommandSource } from "./command-types";
+import type { CommandRequest } from "./command-types";
 import { prepareCommand, type PreparedCommand } from "./command-validator";
 import { ExecutionError } from "./errors/execution-errors";
 import { cmdScriptInvocation } from "./executable-resolver";
@@ -135,7 +135,6 @@ export class CommandEngine {
   }
 
   async execute(prepared: PreparedCommand, approval: ApprovedCommand, opts: ExecuteOptions = {}): Promise<CommandResult> {
-    const settings = this.#d.settings();
     const why = this.unavailable();
     if (why) throw new ExecutionError("denied", why);
     if (approval.proposalId !== prepared.id) throw new ExecutionError("not-approved", "That approval belongs to a different command.");

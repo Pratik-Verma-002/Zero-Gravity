@@ -50,7 +50,7 @@ const bump = (m: Record<string, number>, k: string): void => void (m[k] = (m[k] 
  */
 export async function scanProject(o: ScanOptions): Promise<ScanResult> {
   const rules = await loadIgnoreRules(o.validator.root, { dirs: o.ignoredDirs, patterns: o.ignoredPatterns });
-  const walked = await walk(o.validator, rules, { maxDepth: 40, maxEntries: o.maxFiles * 4 });
+  const walked = await walk(o.validator, rules, { maxDepth: 40, maxEntries: o.maxFiles * 4, ...(o.signal ? { signal: o.signal } : {}) });
   const skipped: Record<string, number> = {};
   const files: Candidate[] = [];
   let truncated = walked.truncated;

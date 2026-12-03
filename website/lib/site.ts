@@ -14,7 +14,7 @@ export const site = {
   command: "zg",
   tagline: "An independent AI coding terminal.",
   description:
-    "ZERO GRAVITY (zg) is an independent, cross-platform AI coding terminal built with TypeScript. Today it ships an interactive terminal chat, platform detection, configuration and diagnostics. AI provider support is not implemented yet.",
+    "ZERO GRAVITY (zg) is an independent, cross-platform AI coding terminal built with TypeScript. It is pre-release and not published to npm yet. It has a multi-provider streaming chat, agents and task plans, reviewed file edits, approved command execution, Git integration, memory and sessions, MCP, skills and plugins, advanced coding helpers and a central permission system. Automated tests run on Linux; other platforms are unverified.",
   version: "0.1.0",
   url: siteUrl,
   /** null until configured: the UI then shows a disabled "link pending" state instead of a dead link. */

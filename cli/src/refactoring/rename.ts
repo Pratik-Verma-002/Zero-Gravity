@@ -29,7 +29,6 @@ export async function buildRenameOperations(intel: CodeIntel, edits: LspFileEdit
       warnings.push(`${fe.path} was skipped: it cannot be read (protected, binary, too large or missing).`);
       continue;
     }
-    const nl = text.includes("\r\n") ? "\r\n" : "\n";
     const lines = text.split(/\r?\n/);
     const byLine = new Map<number, typeof fe.edits>();
     for (const e of fe.edits) {

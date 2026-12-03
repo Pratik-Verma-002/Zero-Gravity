@@ -55,6 +55,8 @@ export interface Reply {
 }
 
 const out = (t: string): string => redactSecrets(t);
+/** How long a finished index refresh is reused (see #refresh). */
+export const REFRESH_WINDOW_MS = 2_000;
 
 /**
  * The one place the advanced commands (CLI and chat) get their answers from. Reads go through the Phase 6 reader; every change is
@@ -109,6 +111,7 @@ export class AdvancedService {
     try {
       const r = await this.#d.fs.apply(p.set, UserApproval.grant(p.id, o.confirmDelete === true));
       this.#pending.delete(id);
+      this.#stale = true;
       this.#d.intel.indexer.update({ persist: this.#d.intel.settings.indexing.enabled }).catch(() => undefined);
       return [`Applied: ${summaryLine(p.set)}`, ...r.applied.map((a) => `  ${a.kind} ${a.path}`), r.backup ? `Backup of the originals: ${r.backup.id} (undo with /fs restore ${r.backup.id} or zg's restore command).` : "No backup was made.", "Nothing was run. Run your tests through approved command execution (/exec) to check the result."].join("\n");
     } catch (e) {
@@ -120,6 +123,7 @@ export class AdvancedService {
   // ---------- index ----------
   async index(o: { rebuild?: boolean; clear?: boolean; status?: boolean; signal?: AbortSignal; onProgress?: (d: number, t: number) => void }): Promise<string> {
     const i = this.#d.intel;
+    this.#stale = true;
     if (o.clear) {
       const r = await i.indexer.clear();
       return r.cleared ? "Index cleared. Your files were not touched." : "There was no index to clear.";
@@ -136,9 +140,23 @@ export class AdvancedService {
     return lines.join("\n");
   }
 
+  #lastRefresh = 0;
+  #stale = true;
+
+  /**
+   * Bring the saved index up to date before answering. A full re-check stats every file, so repeated questions within a few
+   * seconds reuse the result, unless zg itself changed files in between (apply marks the index stale). The window is short on
+   * purpose: edits made by other programs show up within REFRESH_WINDOW_MS.
+   */
   async #refresh(signal?: AbortSignal): Promise<void> {
     const i = this.#d.intel;
-    if (i.settings.indexing.enabled) await i.index({ persist: true, ...(signal ? { signal } : {}) });
+    if (!i.settings.indexing.enabled) return;
+    if (!this.#stale && Date.now() - this.#lastRefresh < REFRESH_WINDOW_MS) return;
+    const r = await i.index({ persist: true, ...(signal ? { signal } : {}) });
+    if (!r.cancelled) {
+      this.#lastRefresh = Date.now();
+      this.#stale = false;
+    }
   }
 
   // ---------- analyze ----------
