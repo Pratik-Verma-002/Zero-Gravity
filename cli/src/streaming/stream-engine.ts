@@ -79,13 +79,12 @@ export async function* streamResponse(backend: ChatBackend, messages: readonly C
         if (controller.signal.aborted) {
           outcome = { kind: "cancelled" };
         } else {
-          iterator = backend
-            .chat(messages, {
-              signal: controller.signal,
-              stream: request.stream,
-              ...(request.maxTokens !== undefined ? { maxTokens: request.maxTokens } : {}),
-            })
-            [Symbol.asyncIterator]();
+          const events = backend.chat(messages, {
+            signal: controller.signal,
+            stream: request.stream,
+            ...(request.maxTokens !== undefined ? { maxTokens: request.maxTokens } : {}),
+          });
+          iterator = events[Symbol.asyncIterator]();
           controller.touch(idleMs);
           read: for (;;) {
             const next = await Promise.race([iterator.next(), controller.aborted]);

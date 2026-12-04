@@ -175,7 +175,10 @@ export function dependentsOf(g: Graph, file: string, maxDepth = 6): { path: stri
   let frontier = [file];
   for (let d = 1; d <= maxDepth && frontier.length; d++) {
     const next: string[] = [];
-    for (const f of frontier) for (const imp of g.importers.get(f) ?? []) if (!seen.has(imp)) (seen.set(imp, d), next.push(imp));
+    for (const f of frontier) for (const imp of g.importers.get(f) ?? []) if (!seen.has(imp)) {
+          seen.set(imp, d);
+          next.push(imp);
+        }
     frontier = next;
   }
   seen.delete(file);

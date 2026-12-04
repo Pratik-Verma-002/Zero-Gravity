@@ -16,7 +16,10 @@ function flags(args: string[]): { flags: Map<string, string | true>; rest: strin
     const a = args[i]!;
     if (a.startsWith("--")) {
       const next = args[i + 1];
-      if (["--symbol", "--to", "--path", "--out", "--limit"].includes(a) && next !== undefined && !next.startsWith("--")) (f.set(a.slice(2), next), i++);
+      if (["--symbol", "--to", "--path", "--out", "--limit"].includes(a) && next !== undefined && !next.startsWith("--")) {
+        f.set(a.slice(2), next);
+        i++;
+      }
       else f.set(a.slice(2), true);
     } else rest.push(a);
   }

@@ -3,11 +3,12 @@ import type { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdi
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import type { McpServerConfig } from "../config/schema";
 import { redactSecrets } from "../utils/redact";
+import { VERSION } from "../core/version";
 import { McpError, toMcpError } from "./errors";
 import { createHttpTransport, createStdioTransport, type TransportDeps } from "./transport";
 import type { RemotePrompt, RemoteResource, RemoteTool } from "./types";
 
-const CLIENT_INFO = { name: "zero-gravity", version: "0.1.0" } as const;
+const CLIENT_INFO = { name: "zero-gravity", version: VERSION } as const;
 const MAX_PAGES = 20;
 
 export interface ConnectOptions {
@@ -19,6 +20,7 @@ export interface ConnectOptions {
 const str = (v: unknown, max: number): string => (typeof v === "string" ? v.slice(0, max) : "");
 
 /** Cap the length of a server-written text so a hostile server cannot flood the screen or the model. */
+// eslint-disable-next-line no-control-regex -- control characters are matched on purpose (sanitising untrusted text)
 export const cleanText = (v: unknown, max: number): string => redactSecrets(str(v, max)).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "");
 
 /**

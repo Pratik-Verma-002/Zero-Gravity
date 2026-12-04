@@ -1,6 +1,6 @@
 import type { Dep, Locked } from "./types";
 
-const safeJson = (t: string): Record<string, any> | null => {
+const safeJson = (t: string): Record<string, unknown> | null => {
   try {
     const v = JSON.parse(t);
     return v && typeof v === "object" ? v : null;
@@ -24,7 +24,7 @@ export function parsePackageJson(text: string, manifest: string): { deps: Dep[];
 /** package-lock.json v2/v3 (the `packages` map). Older lockfiles return null. */
 export function parsePackageLock(text: string): Locked[] | null {
   const j = safeJson(text);
-  const pk = j?.["packages"] as Record<string, any> | undefined;
+  const pk = j?.["packages"] as Record<string, Record<string, unknown> | undefined> | undefined;
   if (!pk) return null;
   const out: Locked[] = [];
   for (const [k, v] of Object.entries(pk)) {

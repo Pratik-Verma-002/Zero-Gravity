@@ -50,7 +50,7 @@ export function extractJvm(text: string, kotlin: boolean): FileFacts {
   const imports: ImportInfo[] = [];
   const cont = new Containers();
   const typeRe = kotlin ? /^\s*((?:public|private|protected|internal|abstract|open|final|sealed|data|enum|annotation|inner|value|inline|fun)\s+)*(class|interface|object)\s+(\w+)/ : /^\s*((?:public|private|protected|static|abstract|final|sealed|non-sealed|strictfp)\s+)*(class|interface|enum|record|@interface)\s+(\w+)/;
-  const memberRe = kotlin ? /^\s*((?:public|private|protected|internal|override|open|abstract|final|suspend|inline|operator|infix|tailrec)\s+)*fun\s+(?:<[^>]+>\s*)?(?:[\w.<>?,\s]+\.)?(\w+)\s*\(/ : /^\s*((?:public|private|protected|static|final|abstract|synchronized|native|default)\s+)*(?:<[^>]+>\s+)?[\w<>\[\],.?& ]+?\s+(\w+)\s*\([^;]*$/;
+  const memberRe = kotlin ? /^\s*((?:public|private|protected|internal|override|open|abstract|final|suspend|inline|operator|infix|tailrec)\s+)*fun\s+(?:<[^>]+>\s*)?(?:[\w.<>?,\s]+\.)?(\w+)\s*\(/ : /^\s*((?:public|private|protected|static|final|abstract|synchronized|native|default)\s+)*(?:<[^>]+>\s+)?[\w<>[\],.?& ]+?\s+(\w+)\s*\([^;]*$/;
   const propRe = /^\s*((?:public|private|protected|internal|override|open|const|lateinit)\s+)*(val|var)\s+(\w+)/;
   for (let i = 0; i < c.code.length; i++) {
     const line = c.code[i] as string;

@@ -1,5 +1,6 @@
 import type { Diagnostic, ParsedFailure, StackFrame } from "./types";
 
+// eslint-disable-next-line no-control-regex -- control characters are matched on purpose (sanitising untrusted text)
 const ANSI = /\u001b\[[0-9;?]*[A-Za-z]/g;
 const clip = (s: string, n = 400): string => (s.length > n ? `${s.slice(0, n)}…` : s);
 
@@ -24,7 +25,10 @@ export function parseFailure(raw: string, root: string): ParsedFailure {
   const seen = new Set<string>();
   const add = (d: Diagnostic): void => {
     const k = `${d.tool}|${d.path}|${d.line}|${d.column}|${d.message}`;
-    if (!seen.has(k)) (seen.add(k), diagnostics.push(d));
+    if (!seen.has(k)) {
+      seen.add(k);
+      diagnostics.push(d);
+    }
   };
   const frame = (fn: string | null, p: string, line: number, column: number | null): void => {
     const rel = normalizePath(p, root);

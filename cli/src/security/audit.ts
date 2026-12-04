@@ -45,6 +45,7 @@ export interface AuditOptions {
 const GENESIS = "0".repeat(64);
 const clip = (s: string, n: number): string => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 /** Record text is redacted and bounded: audit must never become a place secrets or file contents leak to. */
+// eslint-disable-next-line no-control-regex -- control characters are matched on purpose (sanitising untrusted text)
 const clean = (s: string, n: number): string => clip(redactSecrets(s).replace(/[\u0000-\u001f\u007f]+/g, " "), n);
 
 function hashOf(prev: string, r: Omit<AuditRecord, "hash">): string {

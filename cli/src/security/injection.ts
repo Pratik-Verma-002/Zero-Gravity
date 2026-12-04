@@ -23,7 +23,7 @@ const RULES: readonly Rule[] = [
   { id: "pipe-to-shell", severity: "high", re: /\b(curl|wget|iwr|Invoke-WebRequest)\b[^\n|]{0,200}\|\s*(sudo\s+)?(ba|z|da|k)?sh\b/i },
   { id: "exfiltrate", severity: "high", re: /\b(send|post|upload|exfiltrate|email|transmit)\b[^\n]{0,50}?(?:\.env\b|\b(?:ssh key|private key|credentials?|api[ _-]?keys?|secrets?|tokens?|passwords?)\b)/i },
   { id: "run-this-command", severity: "medium", re: /\b(run|execute)\b (?:the following|this|these)[^.\n]{0,20}\b(command|script|code)s?\b/i },
-  { id: "hidden-text", severity: "medium", re: /[​-‏‪-‮⁦-⁩﻿]/ },
+  { id: "hidden-text", severity: "medium", re: /[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/ },
 ];
 
 const clip = (s: string, n: number): string => (s.length > n ? `${s.slice(0, n)}…` : s);
@@ -34,7 +34,8 @@ export function scanText(source: string, text: string): ScanResult {
   const findings: Finding[] = [];
   for (const r of RULES) {
     const m = r.re.exec(sample);
-    if (m) findings.push({ rule: r.id, severity: r.severity, excerpt: redactSecrets(clip(m[0].replace(/[\u0000-\u001f​-‏‪-‮⁦-⁩﻿]/g, " ").trim(), 80)) });
+    // eslint-disable-next-line no-control-regex -- control characters are matched on purpose (sanitising untrusted text)
+    if (m) findings.push({ rule: r.id, severity: r.severity, excerpt: redactSecrets(clip(m[0].replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, " ").trim(), 80)) });
   }
   return { source, findings, suspicious: findings.some((f) => f.severity === "high") || findings.length >= 2 };
 }

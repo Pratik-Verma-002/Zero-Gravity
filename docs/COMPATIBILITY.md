@@ -6,15 +6,19 @@ Status words are strict:
 - **Partially verified** – some behaviour was run for real; the rest is simulated or unchecked.
 - **Unverified** – designed for, but never run there. Do not read this as "works".
 
-| Platform | Status | What was actually run |
+| Platform | Status | What was actually observed |
 | --- | --- | --- |
-| Ubuntu 24.04 x64 (development sandbox, Node 22.23.4) | **Verified** | Full automated suite (1437 tests), type-check, bundled CLI end to end (`--version`, `config list`, `--help`, `doctor`, `diagnostics`), large-project benchmark on generated fixtures |
-| Ubuntu / Debian x64, CI runner | **Verified by CI once the workflow runs on GitHub** | The workflow runs install, typecheck, lint, tests, build and a CLI smoke test. Until a green run exists, treat as unverified. |
-| Linux ARM64 | **Unverified** (CI job `ubuntu-24.04-arm` is configured) | Architecture detection has simulated tests only. No native ARM64 run has been observed. |
-| Other Linux distributions | **Unverified** | |
+| Ubuntu 24.04 x64 (development sandbox, Node 22.23.4) | **Verified** | Full automated suite (1441 tests), type-check, bundled CLI end to end, packed tarball extracted into a temporary prefix and run (`--version`, `doctor`, `init`, `config`, piped `chat`, `diagnostics`), config preserved across reinstall |
+| Ubuntu x64, GitHub runner, Node 22 and 24 | **Partially verified** | Real CI run (2026-12-03): `npm install` and `tsc --noEmit` passed. Lint failed (56 errors, since fixed locally); tests and build were skipped, so they have **not** been observed on the runner yet. |
+| Linux ARM64 (Ubuntu 24.04 ARM runner, Node 22 and 24) | **Partially verified** | Same CI run: install and type-check passed natively on ARM64; tests/build not yet observed. |
+| Windows Server runner (Windows 10/11 family), Node 22 and 24 | **Partially verified** | Same: install and type-check passed on `windows-latest`; tests/build not yet observed. PowerShell vs CMD behaviour is not distinguished by CI (it uses bash). |
+| macOS (Apple Silicon runner), Node 22 and 24 | **Partially verified** | Same: install and type-check passed on `macos-latest`; tests/build not yet observed. |
+| macOS Intel | **Unverified** | No Intel runner is used. |
 | Android Termux | **Unverified** | Detection and config paths are unit-tested with fake environments. No device run. |
-| Windows 10/11 (PowerShell, CMD) | **Partially verified** at best | Path/APPDATA logic is simulated. CI job on `windows-latest` is configured but its result is not recorded here. |
-| macOS Intel / Apple Silicon | **Unverified** (CI job on `macos-latest`, Apple Silicon, is configured) | Intel macOS is not covered by CI. |
+| Debian, other Linux distributions, Alpine/musl | **Unverified** | |
+| Windows 10 specifically, Windows CMD/PowerShell interactively | **Unverified** | |
+
+"Unsupported" is reserved for platforms known not to work; none is currently known. Node.js older than 22 is unsupported by `engines`.
 
 Update this table only from observed results (a CI run link or a pasted `zg diagnostics --json`).
 

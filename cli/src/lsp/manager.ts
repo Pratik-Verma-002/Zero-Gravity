@@ -39,6 +39,8 @@ const SEVERITY = ["error", "error", "warning", "information", "hint"] as const;
 const KINDS = ["", "file", "module", "namespace", "package", "class", "method", "property", "field", "constructor", "enum", "interface", "function", "variable", "constant", "string", "number", "boolean", "array", "object", "key", "null", "enum member", "struct", "event", "operator", "type parameter"];
 const LANG_ID: Record<string, string> = { typescript: "typescript", javascript: "javascript", python: "python", java: "java", kotlin: "kotlin", c: "c", cpp: "cpp", go: "go", rust: "rust", html: "html", css: "css", json: "json" };
 
+// A language server answers with arbitrary JSON; every field is read defensively where it is used.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type J = Record<string, any>;
 
 export class LspManager {

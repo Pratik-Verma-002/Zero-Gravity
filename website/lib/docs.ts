@@ -24,7 +24,7 @@ export const docPages: DocPage[] = [
     title: "Getting started",
     summary: "Install from source and check your setup.",
     blocks: [
-      { type: "p", text: "ZERO GRAVITY is at version 0.1.0 (Phase 14). It ships an interactive terminal chat with streaming AI providers, context budgeting and manual compaction, an agent that plans tasks for your approval, reads and searches your project and edits files only after you approve a diff and runs terminal commands only after you approve a preview, shows Git status and diffs and stages or commits named files only after you approve a preview (OpenAI, Anthropic, Gemini, Ollama and OpenAI-compatible endpoints), MCP servers, skills, plugins and custom agents, code analysis, search, review, refactoring previews and documentation drafts (text-pattern based, optional language servers), a central security and permission layer (permission levels, protected files, audit log), platform detection, configuration, diagnostics (zg doctor, zg diagnostics) and a documented compatibility matrix (most platforms are unverified). The providers are tested against local fake servers but have not yet been tested against the live services. Command execution has only been tested on Linux." },
+      { type: "p", text: "ZERO GRAVITY is at version 0.1.0 (Phase 15). It ships an interactive terminal chat with streaming AI providers, context budgeting and manual compaction, an agent that plans tasks for your approval, reads and searches your project and edits files only after you approve a diff and runs terminal commands only after you approve a preview, shows Git status and diffs and stages or commits named files only after you approve a preview (OpenAI, Anthropic, Gemini, Ollama and OpenAI-compatible endpoints), MCP servers, skills, plugins and custom agents, code analysis, search, review, refactoring previews and documentation drafts (text-pattern based, optional language servers), a central security and permission layer (permission levels, protected files, audit log), platform detection, configuration, diagnostics (zg doctor, zg diagnostics) and a documented compatibility matrix (most platforms are unverified). The providers are tested against local fake servers but have not yet been tested against the live services. Command execution has only been tested on Linux." },
       { type: "h", text: "1. Install from source" },
       { type: "p", text: "The npm package is not published yet, so install from the repository. You need Node.js 22 or newer." },
       { type: "code", text: sourceInstall },
@@ -46,7 +46,7 @@ export const docPages: DocPage[] = [
     summary: "Install options and requirements.",
     blocks: [
       { type: "p", text: "Requirements: Node.js 22 or newer and npm. No native dependencies, Bash, systemd or Docker are required." },
-      { type: "p", text: "The npm package (provisionally named zero-gravity-cli) is not published yet. See the Installation page for per-platform commands and their current status." },
+      { type: "p", text: "The npm package (provisionally named zero-gravity) is not published yet. See the Installation page for per-platform commands and their current status." },
       { type: "h", text: "From source (works today)" },
       { type: "code", text: sourceInstall },
     ],

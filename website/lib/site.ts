@@ -4,7 +4,7 @@
  */
 
 /** Public repo URL. Set NEXT_PUBLIC_REPO_URL (Vercel env var) or edit here once the repo exists. */
-const repoUrl = (process.env.NEXT_PUBLIC_REPO_URL ?? "").replace(/\/+$/, "");
+const repoUrl = (process.env.NEXT_PUBLIC_REPO_URL ?? "https://github.com/Pratik-Verma-002/Zero-Gravity").replace(/\/+$/, "");
 
 /** Public site origin, used for sitemap and canonical/Open Graph URLs. */
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
@@ -19,9 +19,9 @@ export const site = {
   url: siteUrl,
   /** null until configured: the UI then shows a disabled "link pending" state instead of a dead link. */
   repoUrl: repoUrl === "" ? null : repoUrl,
-  npmPackage: "zero-gravity-cli",
+  npmPackage: "zero-gravity",
   /**
-   * Flip to true ONLY after `npm view zero-gravity-cli` shows a published
+   * Flip to true ONLY after `npm view zero-gravity` shows a published
    * version. Until then every install command is labelled "coming soon".
    */
   npmPublished: false,

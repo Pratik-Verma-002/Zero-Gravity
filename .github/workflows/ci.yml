@@ -28,10 +28,10 @@ jobs:
         working-directory: cli
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: ${{ matrix.node }}
       - name: Install dependencies
@@ -46,6 +46,20 @@ jobs:
           node dist/index.js --help
           node dist/index.js doctor
           node dist/index.js diagnostics --json > /dev/null
+      - name: Package checks (metadata, tarball contents, no secrets)
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        run: npm run release:check -- --pack
+      - name: Install the packed tarball globally into a temporary prefix and run zg
+        run: |
+          set -e
+          PREFIX="$RUNNER_TEMP/zg-prefix"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/zg-pack"
+          npm install -g --prefix "$PREFIX" "$RUNNER_TEMP"/zg-pack/*.tgz
+          export PATH="$PREFIX/bin:$PREFIX:$PATH"
+          zg --version
+          zg --help > /dev/null
+          zg doctor
+          zg diagnostics --json > /dev/null
       - name: Large-project benchmark (generated fixtures only)
         if: matrix.os == 'ubuntu-latest' && matrix.node == 22
         run: npx tsx scripts/stress.mts medium
@@ -63,10 +77,10 @@ jobs:
       run:
         working-directory: website
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Install dependencies
@@ -82,12 +96,13 @@ jobs:
 
   dependency-review:
     name: Dependency review
-    if: github.event_name == 'pull_request'
+    # Needs the Dependency graph (and GitHub Advanced Security on private repositories); skipped where that is unavailable.
+    if: github.event_name == 'pull_request' && github.event.repository.private == false
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - uses: actions/dependency-review-action@v4

@@ -6,6 +6,7 @@ import type { RemoteResource } from "./types";
 /** URIs must be plain, short, credential-free and free of ".." segments. */
 export function validateResourceUri(uri: string): string {
   const u = uri.trim();
+  // eslint-disable-next-line no-control-regex -- control characters are matched on purpose (sanitising untrusted text)
   if (u === "" || u.length > 2_000 || /[\u0000-\u001f\u007f\s]/.test(u)) throw new McpError("unsafe-uri", "That resource address is empty, too long or contains control characters or spaces.");
   const m = /^([a-z][a-z0-9+.-]*):(.*)$/i.exec(u);
   if (!m) throw new McpError("unsafe-uri", "A resource address needs a scheme, like file:///x or mock://docs/readme.");
@@ -68,6 +69,7 @@ export class ResourceManager {
         truncated = true;
       }
       budget = Math.max(0, budget - Buffer.byteLength(text, "utf8"));
+      // eslint-disable-next-line no-control-regex -- control characters are matched on purpose (sanitising untrusted text)
       return { uri: c.uri || safe, mimeType: c.mimeType, kind: "text", text: redactSecrets(text).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, ""), bytes, truncated };
     });
   }

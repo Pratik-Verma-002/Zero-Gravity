@@ -65,8 +65,14 @@ export async function analyzeDependencies(intel: CodeIntel, o: { signal?: AbortS
     if (t === null) continue;
     if (base(l) === "package-lock.json") {
       const r = parsePackageLock(t);
-      if (r) (locked.push(...r), (transitiveSource ??= l));
-    } else if (base(l) === "Cargo.lock") (locked.push(...parseCargoLock(t)), (transitiveSource ??= l));
+      if (r) {
+        locked.push(...r);
+        transitiveSource ??= l;
+      }
+    } else if (base(l) === "Cargo.lock") {
+      locked.push(...parseCargoLock(t));
+      transitiveSource ??= l;
+    }
   }
   const directNames = new Set(direct.map((d) => `${d.ecosystem}:${d.name}`));
   const byName = new Map<string, Set<string>>();
@@ -165,7 +171,10 @@ function wrapList(s: string, w: number, ind: string): string[] {
   const out: string[] = [];
   let cur = ind;
   for (const part of s.split(/(?<=,) /)) {
-    if ((cur + part).length > w && cur.trim()) (out.push(cur.trimEnd()), (cur = ind + "  "));
+    if ((cur + part).length > w && cur.trim()) {
+      out.push(cur.trimEnd());
+      cur = ind + "  ";
+    }
     cur += part + " ";
   }
   if (cur.trim()) out.push(cur.trimEnd());

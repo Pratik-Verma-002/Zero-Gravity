@@ -175,6 +175,7 @@ export class PathValidator {
 }
 
 function shorten(s: string): string {
+  // eslint-disable-next-line no-control-regex -- control characters are matched on purpose (sanitising untrusted text)
   const clean = s.replace(/[\u0000-\u001f\u007f]/g, "?");
   return clean.length > 80 ? `${clean.slice(0, 77)}...` : clean;
 }

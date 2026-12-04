@@ -33,7 +33,7 @@ export default function RoadmapPage() {
       <PageHeader
         eyebrow="Roadmap"
         title="14 phases"
-        intro="Phases 1 to 13 are complete. Phase 14 (testing, optimization and compatibility) is awaiting review."
+        intro="Phases 1 to 14 are complete. Phase 15 (npm publishing and production release) is in preparation: nothing has been published or deployed."
       />
       <ol className="relative space-y-4 border-l border-line pl-6 sm:pl-8">
         {phases.map((p) => (

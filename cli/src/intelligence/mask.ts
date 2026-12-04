@@ -15,7 +15,10 @@ export function mask(text: string, style: CommentStyle, keepStrings: boolean): s
   while (i < n) {
     const c = text[i] as string;
     if (lineComment && text.startsWith(lineComment, i)) {
-      while (i < n && text[i] !== "\n") out.push(" "), i++;
+      while (i < n && text[i] !== "\n") {
+        out.push(" ");
+        i++;
+      }
       continue;
     }
     if (blockOpen && text.startsWith(blockOpen, i)) {

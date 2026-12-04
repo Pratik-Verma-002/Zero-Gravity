@@ -87,10 +87,22 @@ export function searchSymbols(data: IndexData, name: string, o: { kind?: string;
       const n = s.name.toLowerCase();
       let match: SymbolHit["match"] | null = null;
       let score = 0;
-      if (n === q) (match = "exact", score = 100);
-      else if (n.startsWith(q)) (match = "prefix", score = 60 - Math.min(20, n.length - q.length));
-      else if (n.includes(q)) (match = "substring", score = 35);
-      else if (q.length >= 2 && subsequence(q, splitIdentifier(s.name).map((p) => p[0]).join(""))) (match = "parts", score = 20);
+      if (n === q) {
+        match = "exact";
+        score = 100;
+      }
+      else if (n.startsWith(q)) {
+        match = "prefix";
+        score = 60 - Math.min(20, n.length - q.length);
+      }
+      else if (n.includes(q)) {
+        match = "substring";
+        score = 35;
+      }
+      else if (q.length >= 2 && subsequence(q, splitIdentifier(s.name).map((p) => p[0]).join(""))) {
+        match = "parts";
+        score = 20;
+      }
       if (!match) continue;
       if (s.exported) score += 3;
       if (f.isTest) score -= 5;

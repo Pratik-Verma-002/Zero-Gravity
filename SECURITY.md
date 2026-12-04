@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-The project is pre-release (0.1.0, Phase 3). Only the latest commit on `main` receives security fixes.
+The project is pre-1.0 (0.1.0). Only the latest published version and the latest commit on `main` receive security fixes.
 
 ## Reporting a vulnerability
 
@@ -10,7 +10,7 @@ Please **do not** open a public issue for security problems.
 
 Use GitHub's private vulnerability reporting: the repository's **Security** tab, then **Report a vulnerability**. Enable it in repository settings (Settings, Code security) if it is not on yet.
 
-Include affected version, steps to reproduce and impact. You should get an acknowledgement; this is a volunteer project so please allow reasonable time.
+Include the affected version (`zg version`), steps to reproduce and impact. Do not include real API keys or tokens. This is a volunteer project with no guaranteed response time; please allow reasonable time and keep the details private until a fix is released (coordinated disclosure).
 
 ## Security design
 

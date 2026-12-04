@@ -4,7 +4,10 @@ const wrap = (s: string, w: number, ind: string): string[] => {
   const out: string[] = [];
   let cur = "";
   for (const word of s.split(/\s+/)) {
-    if ((cur + " " + word).trim().length > w) (out.push(ind + cur), (cur = word));
+    if ((cur + " " + word).trim().length > w) {
+      out.push(ind + cur);
+      cur = word;
+    }
     else cur = (cur + " " + word).trim();
   }
   if (cur) out.push(ind + cur);

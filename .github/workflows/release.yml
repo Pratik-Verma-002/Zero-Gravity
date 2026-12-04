@@ -1,13 +1,17 @@
 name: Release (manual, approval required)
 
-# Publishing is NEVER triggered by pull requests or pushes.
-# It runs only when a maintainer starts it by hand on `main`, and then pauses
-# for approval via the protected `npm-publish` environment.
+# Publishing is NEVER triggered by a pull request or a push.
+# A maintainer starts this workflow by hand on `main`; the `publish` job then pauses until a reviewer approves the
+# protected `npm-publish` environment. It stays a dry run unless `dry_run` is unticked.
+#
+# Authentication uses npm trusted publishing (GitHub OIDC): no npm token is stored anywhere. Before the first real run the
+# package owner must add this repository and workflow file as a "Trusted Publisher" in the package's npm settings
+# (see docs/RELEASING.md). Until that is configured this workflow has NOT been proven to publish.
 on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Dry run (npm publish --dry-run)"
+        description: "Dry run (npm publish --dry-run). Untick only after you approved the release checklist."
         type: boolean
         default: true
 
@@ -16,50 +20,80 @@ permissions:
 
 jobs:
   verify:
-    name: Verify
+    name: Verify (tests, types, lint, builds, package)
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: cli
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run test
-      - run: npm run build
+      - name: CLI
+        working-directory: cli
+        run: |
+          npm ci
+          npm run typecheck
+          npm run lint
+          npm run test
+          npm run build
+          npm run release:check -- --pack
+      - name: Pack the tarball that would be published
+        working-directory: cli
+        run: npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/pack"
+      - name: Install the tarball into a clean prefix and run it
+        run: |
+          set -e
+          PREFIX="$RUNNER_TEMP/prefix"
+          npm install -g --prefix "$PREFIX" "$RUNNER_TEMP"/pack/*.tgz
+          export PATH="$PREFIX/bin:$PATH"
+          zg --version
+          zg --help > /dev/null
+          zg doctor
+      - name: Website
+        working-directory: website
+        run: |
+          npm ci
+          npm run typecheck
+          npm run lint
+          npm run check:routes
+          npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zero-gravity-tarball
+          path: ${{ runner.temp }}/pack/*.tgz
+          if-no-files-found: error
 
   publish:
     name: Publish to npm
     needs: verify
     runs-on: ubuntu-latest
-    # Configure required reviewers on this environment in
-    # GitHub: Settings > Environments > npm-publish. The NPM_TOKEN secret
-    # should be stored on the environment, not the repository.
+    # Configure required reviewers on this environment: Settings > Environments > npm-publish.
     environment: npm-publish
     permissions:
-      contents: read
-      id-token: write # npm provenance
-    defaults:
-      run:
-        working-directory: cli
+      contents: write # create the GitHub Release (draft)
+      id-token: write # npm trusted publishing + provenance
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
-      - run: npm ci
-      - run: npm run build
-      - name: Publish
-        run: npm publish --provenance --access public ${{ inputs.dry_run && '--dry-run' || '' }}
+      - name: Use an npm that supports trusted publishing (11.5.1 or newer)
+        run: npm install -g npm@^11.5.1
+      - uses: actions/download-artifact@v5
+        with:
+          name: zero-gravity-tarball
+          path: ${{ runner.temp }}/pack
+      - name: Publish the verified tarball
+        run: npm publish "$RUNNER_TEMP"/pack/*.tgz --provenance --access public ${{ inputs.dry_run && '--dry-run' || '' }}
+      - name: Draft GitHub Release (only for a real publish)
+        if: ${{ !inputs.dry_run }}
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./cli/package.json').version")
+          gh release create "v$VERSION" "$RUNNER_TEMP"/pack/*.tgz --draft --title "ZERO GRAVITY v$VERSION" --notes-file <(awk "/^## \\[$VERSION\\]/{f=1;next} /^## \\[/{f=0} f" cli/CHANGELOG.md)

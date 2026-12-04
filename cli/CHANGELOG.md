@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to ZERO GRAVITY (`zg`) are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/): MAJOR for incompatible changes, MINOR for backwards-compatible features, PATCH for backwards-compatible fixes.
+
+## [0.1.0] - Unreleased
+
+First release candidate. Nothing has been published to npm yet; the date is added when it is.
+
+### Added
+- Interactive terminal chat with streaming responses, slash commands, context budgeting and manual compaction.
+- Providers: OpenAI, Anthropic, Gemini, Ollama and OpenAI-compatible endpoints. API keys come from environment variables only and are never written to zg's files.
+- Agent that plans tasks for approval; reviewed file edits with backups and restore; approved terminal commands; Git status, diffs, staging, commits and branches after approval.
+- Local memory and saved, resumable sessions with retention, redaction, export and import.
+- MCP client (stdio and Streamable HTTP), an integrations catalog, skills, plugins (separate process) and custom agents.
+- Advanced coding helpers: analyze, search, index, explain, debug, review, refactor, test and docs, plus optional language-server support.
+- Central security and permission system: eight permission levels, protected files, hash-chained audit log, strict/balanced/custom modes.
+- `zg doctor`, `zg diagnostics`, `zg version` and `zg status` (all with `--json`; no secret values).
+
+### Performance
+- Lazy loading of the MCP SDK and of command modules, plus code splitting; the index is no longer rewritten when nothing changed; indexing cancels promptly on large projects.
+
+### Known limitations
+- Verified only on Ubuntu x64 and (through CI) the runners listed in `docs/COMPATIBILITY.md`. Termux, Windows and macOS behaviour is otherwise unverified.
+- No live AI provider has been tested; providers are tested against local fake servers.
+- Code intelligence is text-pattern based, not a full parser.

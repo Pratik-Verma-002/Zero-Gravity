@@ -45,14 +45,16 @@ export async function detectFrameworks(intel: CodeIntel): Promise<Framework[]> {
   const data = await intel.data();
   const pkgText = await intel.read("package.json");
   if (pkgText) {
-    let pkg: Record<string, any> = {};
+    let pkg: Record<string, unknown> = {};
     try {
       pkg = JSON.parse(pkgText);
     } catch {
       /* damaged package.json: no JS detection */
     }
-    const deps = { ...(pkg["dependencies"] ?? {}), ...(pkg["devDependencies"] ?? {}) } as Record<string, string>;
-    const testScript = typeof pkg["scripts"]?.["test"] === "string" ? (pkg["scripts"]["test"] as string) : null;
+    const asRecord = (v: unknown): Record<string, unknown> => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
+    const deps = { ...asRecord(pkg["dependencies"]), ...asRecord(pkg["devDependencies"]) } as Record<string, string>;
+    const scriptValue = asRecord(pkg["scripts"])["test"];
+    const testScript = typeof scriptValue === "string" ? scriptValue : null;
     const pm = (await intel.facts()).packageManagers[0]?.name.split(" ")[0] ?? "npm";
     for (const [dep, name, cmd] of [["vitest", "Vitest", "npx vitest run"], ["jest", "Jest", "npx jest"], ["mocha", "Mocha", "npx mocha"], ["ava", "AVA", "npx ava"], ["@playwright/test", "Playwright", "npx playwright test"], ["cypress", "Cypress", "npx cypress run"]] as const) {
       if (deps[dep]) out.push({ name, language: "javascript/typescript", evidence: `${dep} in package.json`, command: testScript ? `${pm} test` : cmd });
@@ -128,7 +130,12 @@ export async function readCoverage(intel: CodeIntel): Promise<Coverage | null> {
       if (l.startsWith("SF:")) cur = l.slice(3).replace(/\\/g, "/").replace(`${intel.root.replace(/\\/g, "/")}/`, "");
       else if (l.startsWith("LF:")) lf = Number(l.slice(3));
       else if (l.startsWith("LH:")) lh = Number(l.slice(3));
-      else if (l === "end_of_record" && cur) (files.push({ path: cur, linesPct: lf ? Math.round((lh / lf) * 1000) / 10 : 100 }), (TF += lf), (TH += lh), (cur = null));
+      else if (l === "end_of_record" && cur) {
+        files.push({ path: cur, linesPct: lf ? Math.round((lh / lf) * 1000) / 10 : 100 });
+        TF += lf;
+        TH += lh;
+        cur = null;
+      }
     }
     return { source: "lcov.info", totalLinesPct: TF ? Math.round((TH / TF) * 1000) / 10 : null, files: files.sort((a, b) => a.linesPct - b.linesPct) };
   }

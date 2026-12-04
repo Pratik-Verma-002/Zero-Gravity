@@ -116,6 +116,7 @@ export function normalizeResult(res: { content: unknown[]; isError: boolean; str
       notes.push("[structured result could not be shown]");
     }
   }
+  // eslint-disable-next-line no-control-regex -- control characters are matched on purpose (sanitising untrusted text)
   let text = redactSecrets(parts.join("\n")).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "");
   let truncated = false;
   if (Buffer.byteLength(text, "utf8") > maxBytes) {
