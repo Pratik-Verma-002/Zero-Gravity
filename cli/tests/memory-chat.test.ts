@@ -113,7 +113,14 @@ describe("saved sessions in the chat", () => {
     await waitFor(() => sessionDirs(data).length === 1, "session folder");
     const id = sessionDirs(data)[0] as string;
     expect(id).toBe(h.session.id);
-    await waitFor(() => readFileSync(path.join(data, "sessions", id, "messages.jsonl"), "utf8").split("\n").filter(Boolean).length === 2, "two saved messages");
+    // the session folder appears before its first message is written, so a missing file means "not yet", not failure
+    await waitFor(() => {
+      try {
+        return readFileSync(path.join(data, "sessions", id, "messages.jsonl"), "utf8").split("\n").filter(Boolean).length === 2;
+      } catch {
+        return false;
+      }
+    }, "two saved messages");
     const out = await end(h);
     expect(out).toContain("was saved on this computer");
     expect(out).toContain(`zg sessions resume ${id.slice(0, 8)}`);
