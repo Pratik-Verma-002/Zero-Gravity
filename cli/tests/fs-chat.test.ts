@@ -43,7 +43,8 @@ describe("filesystem slash commands in the chat", () => {
     const t = proj();
     const h = startChat({ backend: quiet(), workspace: ws(t) });
     const project = await send(h, "/project", "PROJECT");
-    expect(project).toContain(t.root);
+    // a long temporary path (macOS: /private/var/folders/...) is cut to the terminal width with an ellipsis, so check its start
+    expect(project).toContain(t.root.slice(0, 30));
     expect(project).toContain("Node.js");
     expect(project).toContain("nearest project folder");
     expect(project).toContain("each diff");

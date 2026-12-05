@@ -8,6 +8,11 @@ import { cleanupAll } from "./helpers/fs-fixtures";
 import { openAdv, writeProgram } from "./helpers/adv-fixtures";
 
 afterAll(cleanupAll);
+
+// zg starts language servers without a shell (shell: false) and refuses .cmd/.bat shims, so a stand-in server needs a real
+// executable. A POSIX shell script cannot be one on Windows, so the tests that start a stand-in server are skipped there.
+// (This is a test limitation; real servers installed as .exe files are not affected.)
+const itServer = it.skipIf(process.platform === "win32");
 const MOCK = fileURLToPath(new URL("./fixtures/mock-lsp-server.mjs", import.meta.url));
 
 /** A stand-in language server program on a PATH folder outside the project. */
@@ -69,7 +74,7 @@ describe("availability and graceful fallback", () => {
     expect(r.note).toMatch(/npm install -g typescript-language-server/);
     expect(r.items.length).toBeGreaterThan(1);
   });
-  it("status lists installed and missing servers with install hints only", async () => {
+  itServer("status lists installed and missing servers with install hints only", async () => {
     const { svc } = await withServer();
     const text = await svc.lspStatus();
     expect(text).toMatch(/Language servers: ON/);
@@ -85,14 +90,14 @@ describe("availability and graceful fallback", () => {
     const r = await svc.lsp.status(["typescript"]);
     expect(r[0]!.available).toBe(false);
   });
-  it("a server that cannot start is reported and results fall back", async () => {
+  itServer("a server that cannot start is reported and results fall back", async () => {
     const { lsp } = await withServer(["--crash-on-init"]);
     const r = await lsp.definition("src/index.ts", 4, 17);
     expect(r.method).toMatch(/^textual/);
     expect(r.note).toMatch(/stopped|could not/);
     await lsp.stopAll();
   });
-  it("a server that does not answer in time falls back with a timeout note", async () => {
+  itServer("a server that does not answer in time falls back with a timeout note", async () => {
     const { lsp } = await withServer(["--slow"], { requestTimeoutSeconds: 1 });
     const r = await lsp.hover("src/util.ts", 2, 18);
     expect(r.method).toMatch(/^textual/);
@@ -103,7 +108,7 @@ describe("availability and graceful fallback", () => {
 });
 
 describe("with a working server (semantic results)", () => {
-  it("answers definition, references, hover, symbols, completion and says 'semantic'", async () => {
+  itServer("answers definition, references, hover, symbols, completion and says 'semantic'", async () => {
     const { lsp } = await withServer();
     const d = await lsp.definition("src/util.ts", 2, 17);
     expect(d.method).toBe("semantic (language server)");
@@ -119,7 +124,7 @@ describe("with a working server (semantic results)", () => {
     expect((await lsp.completion("src/util.ts", 2, 3)).items).toEqual(["alpha", "beta"]);
     await lsp.stopAll();
   }, { timeout: 30000 });
-  it("returns the server's diagnostics", async () => {
+  itServer("returns the server's diagnostics", async () => {
     const { lsp, t } = await withServer();
     const { writeFileSync } = await import("node:fs");
     writeFileSync(path.join(t.root, "src/bad.ts"), "const x = 1;\nconst y = BUG;\n");
@@ -134,7 +139,7 @@ describe("with a working server (semantic results)", () => {
     expect(text).toMatch(/zg does not compile code/);
     expect(text).not.toMatch(/The language server reports no problems/);
   });
-  it("rename preview returns the server's edits without changing any file", async () => {
+  itServer("rename preview returns the server's edits without changing any file", async () => {
     const { lsp, t } = await withServer();
     const { readFileSync } = await import("node:fs");
     const before = readFileSync(path.join(t.root, "src/util.ts"), "utf8");
@@ -144,13 +149,13 @@ describe("with a working server (semantic results)", () => {
     expect(readFileSync(path.join(t.root, "src/util.ts"), "utf8")).toBe(before);
     await lsp.stopAll();
   }, { timeout: 30000 });
-  it("rejects invalid new names and paths outside the project", async () => {
+  itServer("rejects invalid new names and paths outside the project", async () => {
     const { lsp } = await withServer();
     await expect(lsp.renamePreview("src/util.ts", 2, 17, "not valid!")).rejects.toThrow(/plain identifier/);
     await expect(lsp.hover("../outside.ts", 1, 1)).rejects.toThrow(/outside the project/);
     await lsp.stopAll();
   }, { timeout: 30000 });
-  it("cancellation stops a waiting request and is not treated as a fallback", async () => {
+  itServer("cancellation stops a waiting request and is not treated as a fallback", async () => {
     const { lsp } = await withServer(["--slow"], { requestTimeoutSeconds: 15 });
     const ac = new AbortController();
     const p = lsp.hover("src/util.ts", 2, 17, ac.signal);
@@ -159,7 +164,7 @@ describe("with a working server (semantic results)", () => {
     expect(err instanceof LspUnavailable && err.reason).toBe("cancelled");
     await lsp.stopAll();
   }, { timeout: 30000 });
-  it("stopAll shuts every server down and can be called twice", async () => {
+  itServer("stopAll shuts every server down and can be called twice", async () => {
     const { lsp } = await withServer();
     await lsp.hover("src/util.ts", 2, 17);
     await lsp.stopAll();

@@ -354,7 +354,9 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   });
   // Closing an interactive terminal (Ctrl+D) abandons any running request. For piped input, EOF just means
   // "no more lines": a request already running must still be allowed to finish and print.
+  let rlClosed = false;
   rl.on("close", () => {
+    rlClosed = true;
     if (interactive || exitReason !== "eof") inflight?.abort();
   });
 
@@ -575,7 +577,8 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   }
 
   const prompt = (): void => {
-    if (interactive) rl.prompt();
+    // Ctrl+D can close the terminal while a response is still streaming; prompting a closed interface throws.
+    if (interactive && !rlClosed) rl.prompt();
   };
 
   try {

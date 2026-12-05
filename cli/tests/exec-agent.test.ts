@@ -15,7 +15,7 @@ import { buildTaskSummary, summaryToText } from "../src/agent/reporting/task-sum
 import { policyFromSettings } from "../src/context/context-policy";
 import { defaultConfig, type Config } from "../src/config/schema";
 import { analysis, json, scriptedBackend, step, type Reply, type ScriptedBackend, type ScriptedCall } from "./helpers/agent-fixtures";
-import { execRig } from "./helpers/exec-fixtures";
+import { execRig, hostOs } from "./helpers/exec-fixtures";
 import { cleanupAll, openFs, tmpWorkspace, type Tmp } from "./helpers/fs-fixtures";
 
 afterAll(cleanupAll);
@@ -55,7 +55,7 @@ async function rig(plan: Plan, command: (c: ScriptedCall) => Reply, o: { mode?: 
     fs,
     proposer: createCommandProposer({ backend: () => backend, network: () => cfg.network, policy: () => policyFromSettings(cfg.context), repairs: () => 0 }),
     settings: () => er.settings,
-    platform: { os: "linux" as const, isTermux: false },
+    platform: { os: hostOs, isTermux: false },
     repairs: 1,
   };
   const gateway = new CompositeToolGateway({

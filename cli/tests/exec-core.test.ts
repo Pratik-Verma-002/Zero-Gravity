@@ -335,7 +335,7 @@ describe("running real processes through the engine", () => {
   it("runs in the chosen folder and gives the program a minimal environment with no provider keys", async () => {
     const t = tmpWorkspace({ "package.json": "{}", "sub/marker.txt": "m" });
     const r = await execRig(t, { env: { OPENAI_API_KEY: "sk-aaaaaaaaaaaaaaaaaaaaaaaaaaaa", ZG_CONFIG_DIR: "/secret", GITHUB_TOKEN: "ghp_x", PATH: process.env["PATH"], HOME: "/home/x" } });
-    writeFileSync(path.join(t.root, "sub", "env.js"), "console.log(process.cwd().split(/[\\\\/]/).pop()); console.log(JSON.stringify(Object.keys(process.env).sort()))");
+    writeFileSync(path.join(t.root, "sub", "env.js"), "console.log(process.cwd().split(/[\\\\/]/).pop()); console.log(JSON.stringify(Object.keys(process.env).filter((k) => !k.startsWith('__CF_')).sort()))");
     const p = await r.engine.prepare({ spec: { kind: "direct", program: "node", args: ["env.js"] }, cwd: "sub", purpose: "p p p", expectedEffect: "e e e", source: "agent" });
     const res = await r.engine.execute(p, approve(p));
     const [cwd, keys] = res.output.split("\n");

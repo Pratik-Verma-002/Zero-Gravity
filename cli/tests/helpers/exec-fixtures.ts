@@ -17,6 +17,19 @@ export interface EngineOptions {
   customEnvVar?: string | null;
 }
 
+/**
+ * The host the tests really run on. zg treats Windows differently (PATH is split on ";", programs resolve through PATHEXT), so a
+ * fixture that always claimed "linux" made every test that starts a program fail on Windows runners.
+ */
+export const HOST_WINDOWS = process.platform === "win32";
+export const hostOs: "windows" | "linux" = HOST_WINDOWS ? "windows" : "linux";
+/** The few variables a program needs to start on Windows (Git and Node both need SystemRoot). Empty elsewhere. */
+export function hostBaseEnv(): Record<string, string | undefined> {
+  if (!HOST_WINDOWS) return {};
+  const e = process.env;
+  return { PATHEXT: e["PATHEXT"], SystemRoot: e["SystemRoot"], ComSpec: e["ComSpec"], USERPROFILE: e["USERPROFILE"], TEMP: e["TEMP"], TMP: e["TMP"] };
+}
+
 export interface Rig {
   engine: CommandEngine;
   settings: ExecutionSettings;
@@ -26,13 +39,13 @@ export interface Rig {
 
 export async function execRig(t: Tmp, o: EngineOptions = {}): Promise<Rig> {
   const settings: ExecutionSettings = { ...defaultConfig().execution, ...o.exec };
-  const env: Record<string, string | undefined> = { PATH: process.env["PATH"], HOME: process.env["HOME"], ...o.env };
+  const env: Record<string, string | undefined> = { PATH: process.env["PATH"], HOME: process.env["HOME"], ...hostBaseEnv(), ...o.env };
   const mode = { value: o.mode ?? "ask" };
   const engine = new CommandEngine({
     validator: await PathValidator.create(t.root),
     settings: () => settings,
     approvalMode: () => mode.value,
-    platform: { os: o.os ?? "linux", isTermux: false },
+    platform: { os: o.os ?? hostOs, isTermux: false },
     env,
     customEnvVar: () => o.customEnvVar ?? null,
   });

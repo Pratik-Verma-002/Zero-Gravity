@@ -16,6 +16,27 @@ const code = async (p: Promise<unknown>): Promise<string> => {
   }
 };
 
+/** A minimal POSIX ustar archive holding one regular file with exactly the given (possibly hostile) entry name. */
+function tarWithOneFile(name: string, content: string): Buffer {
+  const data = Buffer.from(content);
+  const header = Buffer.alloc(512);
+  header.write(name, 0, 100, "utf8");
+  header.write("0000644\0", 100, 8, "ascii"); // mode
+  header.write("0000000\0", 108, 8, "ascii"); // uid
+  header.write("0000000\0", 116, 8, "ascii"); // gid
+  header.write(data.length.toString(8).padStart(11, "0") + "\0", 124, 12, "ascii"); // size
+  header.write("00000000000\0", 136, 12, "ascii"); // mtime
+  header.write("        ", 148, 8, "ascii"); // checksum field counts as spaces while summing
+  header.write("0", 156, 1, "ascii"); // regular file
+  header.write("ustar\0", 257, 6, "ascii");
+  header.write("00", 263, 2, "ascii");
+  let sum = 0;
+  for (const byte of header) sum += byte;
+  header.write(sum.toString(8).padStart(6, "0") + "\0 ", 148, 8, "ascii");
+  const pad = Buffer.alloc((512 - (data.length % 512)) % 512);
+  return Buffer.concat([header, data, pad, Buffer.alloc(1024)]);
+}
+
 describe("yaml-lite", () => {
   it("parses maps, lists, scalars and comments", () => {
     const v = parseYaml("# c\na: 1\nb: true\nc: hello world\nd:\n  - x\n  - y\ne:\n  f: 'q'\n") as Record<string, unknown>;
@@ -133,11 +154,9 @@ describe("install, update, remove", () => {
     await r.svc.skills.install(tgz, { approve: YES });
     expect((await r.svc.skills.show("packed")).view.id).toBe("packed");
     // hostile archive with ../ entry
-    const evil = path.join(r.base, "evil");
-    mkdirSync(path.join(evil, "x"), { recursive: true });
-    writeFileSync(path.join(evil, "x", "skill.yaml"), "name: evil\n");
+    // Built by hand (a ustar header) instead of `tar --transform`, which BSD tar (macOS) does not have.
     const bad = path.join(r.base, "evil.tar");
-    execFileSync("tar", ["-cf", bad, "--transform", "s|^x/skill.yaml|../escape.txt|", "-C", evil, "x/skill.yaml"]);
+    writeFileSync(bad, tarWithOneFile("../escape.txt", "name: evil\n"));
     const res = await r.svc.skills.validatePath(bad);
     expect(res.ok).toBe(false);
     expect(existsSync(path.join(r.base, "escape.txt"))).toBe(false);

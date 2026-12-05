@@ -1,3 +1,4 @@
+import { hostBaseEnv, hostOs } from "./exec-fixtures";
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { defaultConfig, type AdvancedSettings, type Config } from "../../src/config/schema";
@@ -59,7 +60,7 @@ export async function openAdv(o: AdvOptions = {}): Promise<AdvFixture> {
   config.advanced = { indexing: { ...config.advanced.indexing, ...(o.advanced?.indexing ?? {}) }, lsp: { ...config.advanced.lsp, ...(o.advanced?.lsp ?? {}) } };
   const fs = await openFs(t, { mode: o.mode ?? "ask" });
   const backend: { current: ChatBackend | null } = { current: scriptedBackend((c) => (o.reply ? o.reply(c.messages[c.messages.length - 1]?.content ?? "", c.messages[0]?.content ?? "") : "ok")) };
-  const svc = await createAdvancedService({ fs, dataDir: t.data, os: "linux", env: o.env ?? { PATH: process.env["PATH"] }, config: () => config, backend: () => backend.current, git: () => (typeof o.git === "function" ? o.git() : (o.git ?? null)) });
+  const svc = await createAdvancedService({ fs, dataDir: t.data, os: hostOs, env: o.env ?? { PATH: process.env["PATH"], ...hostBaseEnv() }, config: () => config, backend: () => backend.current, git: () => (typeof o.git === "function" ? o.git() : (o.git ?? null)) });
   return { t, svc, config, backend, dataDir: t.data };
 }
 

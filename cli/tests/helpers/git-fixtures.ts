@@ -4,7 +4,7 @@ import path from "node:path";
 import { defaultConfig, type Config, type GitSettings } from "../../src/config/schema";
 import { GitRunner } from "../../src/git/git-runner";
 import { GitError } from "../../src/git/git-errors";
-import { execRig, type EngineOptions, type Rig } from "./exec-fixtures";
+import { execRig, HOST_WINDOWS, hostBaseEnv, type EngineOptions, type Rig } from "./exec-fixtures";
 import type { Tmp } from "./fs-fixtures";
 
 /** Runs real Git in a throwaway repository (tests never touch the real project's repository). */
@@ -12,7 +12,7 @@ export function git(cwd: string, ...args: string[]): string {
   return execFileSync("git", args, {
     cwd,
     encoding: "utf8",
-    env: { PATH: process.env["PATH"] ?? "", HOME: path.join(cwd, ".no-home"), GIT_CONFIG_NOSYSTEM: "1", GIT_TERMINAL_PROMPT: "0", LC_ALL: "C" },
+    env: { PATH: process.env["PATH"] ?? "", HOME: path.join(cwd, ".no-home"), ...(hostBaseEnv() as Record<string, string>), GIT_CONFIG_NOSYSTEM: "1", GIT_TERMINAL_PROMPT: "0", LC_ALL: "C" },
   });
 }
 
@@ -48,7 +48,7 @@ export async function gitRig(t: Tmp, o: EngineOptions & { git?: Partial<GitSetti
   const rig = await execRig(t, o);
   const config = defaultConfig();
   const settings: GitSettings = { ...config.git, ...o.git };
-  const runner = new GitRunner({ engine: rig.engine, settings: () => settings, windows: false });
+  const runner = new GitRunner({ engine: rig.engine, settings: () => settings, windows: HOST_WINDOWS });
   return { rig, runner, settings, config };
 }
 
