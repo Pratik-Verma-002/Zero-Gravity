@@ -1,7 +1,7 @@
 # Upgrading
 
 ```bash
-npm update -g zero-gravity
+npm update -g @zero-gravity/zero-gravity
 zg --version
 zg doctor
 ```
@@ -18,4 +18,4 @@ zg follows Semantic Versioning. Breaking changes only happen in a MAJOR version 
 
 ## Downgrading
 
-`npm install -g zero-gravity@<version>`. A configuration migrated by a newer version may not be readable by an older one; zg then refuses to load it instead of overwriting it. Keep a copy of the config directory before a major upgrade if you may want to go back.
+`npm install -g @zero-gravity/zero-gravity@<version>`. A configuration migrated by a newer version may not be readable by an older one; zg then refuses to load it instead of overwriting it. Keep a copy of the config directory before a major upgrade if you may want to go back.

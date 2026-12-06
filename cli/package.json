@@ -1,5 +1,5 @@
 {
-  "name": "zero-gravity",
+  "name": "@zero-gravity/zero-gravity",
   "version": "0.1.0",
   "description": "ZERO GRAVITY (zg): an independent AI coding terminal. Multi-provider chat, agents, file editing, commands, Git, MCP, plugins and a permission system.",
   "homepage": "https://github.com/Pratik-Verma-002/Zero-Gravity#readme",

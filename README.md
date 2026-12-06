@@ -100,7 +100,7 @@ zero-gravity/
 
 ## Install from source
 
-The npm package (`zero-gravity`, proposed name, availability **not verified**) is **not published yet**. See [docs/INSTALLATION.md](docs/INSTALLATION.md) and [docs/RELEASING.md](docs/RELEASING.md).
+The npm package (`@zero-gravity/zero-gravity`) is **not published yet**. See [docs/INSTALLATION.md](docs/INSTALLATION.md) and [docs/RELEASING.md](docs/RELEASING.md).
 
 ```bash
 git clone <repository-url> zero-gravity

@@ -11,6 +11,10 @@ npm whoami
 
 On Termux or a server without a browser, `npm login` prints a URL: open it on any device, sign in there, and the terminal completes the login. Use two-factor authentication on the npm account.
 
+## Package name and scope
+
+The package is `@zero-gravity/zero-gravity` (command `zg`). The unscoped name `zero-gravity` was refused by npm on 2026-12-06 ("too similar to existing package zerogravity"); `release:check --registry` cannot detect that rule, because it only asks whether the exact name exists. A scoped package needs the npm organization `zero-gravity` (free, created at npmjs.com > Add Organization) with your account as an owner, and `npm publish --access public`.
+
 ## 1. Preflight (read-only)
 
 ```bash
@@ -36,7 +40,7 @@ npm publish --access public     # prepublishOnly re-runs typecheck, lint, tests,
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-Then create a GitHub Release from the tag using the matching CHANGELOG section, set `npmPublished: true` in `website/lib/site.ts`, and only then verify `npm view zero-gravity` and `npm install -g zero-gravity` on a clean machine.
+Then create a GitHub Release from the tag using the matching CHANGELOG section, set `npmPublished: true` in `website/lib/site.ts`, and only then verify `npm view @zero-gravity/zero-gravity` and `npm install -g @zero-gravity/zero-gravity` on a clean machine.
 
 ## Or publish from GitHub Actions
 
@@ -44,4 +48,4 @@ Then create a GitHub Release from the tag using the matching CHANGELOG section, 
 
 ## Rollback
 
-`npm deprecate zero-gravity@<version> "reason"` for a bad release; `npm unpublish` is only allowed in limited cases (within 72 hours or with no dependants). Publish a fixed PATCH version instead.
+`npm deprecate @zero-gravity/zero-gravity@<version> "reason"` for a bad release; `npm unpublish` is only allowed in limited cases (within 72 hours or with no dependants). Publish a fixed PATCH version instead.

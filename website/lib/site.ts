@@ -19,9 +19,9 @@ export const site = {
   url: siteUrl,
   /** null until configured: the UI then shows a disabled "link pending" state instead of a dead link. */
   repoUrl: repoUrl === "" ? null : repoUrl,
-  npmPackage: "zero-gravity",
+  npmPackage: "@zero-gravity/zero-gravity",
   /**
-   * Flip to true ONLY after `npm view zero-gravity` shows a published
+   * Flip to true ONLY after `npm view @zero-gravity/zero-gravity` shows a published
    * version. Until then every install command is labelled "coming soon".
    */
   npmPublished: false,

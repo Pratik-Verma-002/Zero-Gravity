@@ -57,11 +57,11 @@ jobs:
           npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/zg-pack"
           npm install -g --prefix "$PREFIX" "$RUNNER_TEMP"/zg-pack/*.tgz
           ROOT="$(npm root -g --prefix "$PREFIX")"
-          echo "Installed package folder: $ROOT/zero-gravity"
-          ls "$ROOT/zero-gravity" "$ROOT/zero-gravity/dist" | head -20
+          echo "Installed package folder: $ROOT/@zero-gravity/zero-gravity"
+          ls "$ROOT/@zero-gravity/zero-gravity" "$ROOT/@zero-gravity/zero-gravity/dist" | head -20
           # Run the installed entry point directly. Git Bash's "zg" shim mixes C:\ and /c/ paths on Windows runners,
           # which would test the shell, not the package. The bin link itself is checked on Linux and macOS below.
-          ZG="$ROOT/zero-gravity/dist/index.js"
+          ZG="$ROOT/@zero-gravity/zero-gravity/dist/index.js"
           node "$ZG" --version
           node "$ZG" --help > /dev/null
           node "$ZG" doctor

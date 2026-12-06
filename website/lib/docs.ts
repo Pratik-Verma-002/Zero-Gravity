@@ -46,7 +46,7 @@ export const docPages: DocPage[] = [
     summary: "Install options and requirements.",
     blocks: [
       { type: "p", text: "Requirements: Node.js 22 or newer and npm. No native dependencies, Bash, systemd or Docker are required." },
-      { type: "p", text: "The npm package (provisionally named zero-gravity) is not published yet. See the Installation page for per-platform commands and their current status." },
+      { type: "p", text: "The npm package (named @zero-gravity/zero-gravity) is not published yet. See the Installation page for per-platform commands and their current status." },
       { type: "h", text: "From source (works today)" },
       { type: "code", text: sourceInstall },
     ],

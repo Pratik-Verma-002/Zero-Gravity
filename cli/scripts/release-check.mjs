@@ -19,7 +19,7 @@ const pkg = JSON.parse(read(path.join(cliDir, "package.json")));
 const site = path.join(root, "website", "lib", "site.ts");
 const web = path.join(root, "website", "package.json");
 
-check("name", pkg.name === "zero-gravity", `package name is "${pkg.name}"`);
+check("name", pkg.name === "@zero-gravity/zero-gravity", `package name is "${pkg.name}"`);
 check("version-semver", /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version), `version ${pkg.version}`);
 check("bin", pkg.bin?.zg === "./dist/index.js", `bin.zg = ${pkg.bin?.zg}`);
 check("type", pkg.type === "module", `type = ${pkg.type}`);

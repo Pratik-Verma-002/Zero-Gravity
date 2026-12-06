@@ -17,7 +17,7 @@ Evidence is the maintainer's GitHub Actions run after commit "ci: run installed 
 | 7 | Regression tests | CI-PASS | part of the suite |
 | 8 | Security tests | CI-PASS | part of the suite |
 | 9 | Package contents reviewed | PASS | 73 files, about 385 kB packed, 1.4 MB unpacked; no maps, tests, env files or keys |
-| 10 | npm package name verified | PASS (2026-12-06) | `release:check --registry`: "zero-gravity" is not on the registry. Names can be taken at any time; it is re-checked at publish |
+| 10 | npm package name verified | PASS (2026-12-06) | `release:check --registry`: "zero-gravity" (unscoped) was REJECTED by npm on 2026-12-06 as too similar to "zerogravity"; the package is now @zero-gravity/zero-gravity (needs the npm organization "zero-gravity"). Names can be taken at any time; it is re-checked at publish |
 | 11 | Version verified | PASS | 0.1.0 consistent (`release:check`) |
 | 12 | Executable tested | CI-PASS | packed tarball installed into a temporary prefix and run on every matrix job. On Windows the installed entry point is run with `node` directly, not the `zg.cmd` shim |
 | 13 | Termux | UNVERIFIED | no device run |

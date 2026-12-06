@@ -7,12 +7,12 @@ An independent AI coding terminal. It runs on your computer, talks to the AI pro
 ## Install
 
 ```bash
-npm install -g zero-gravity
+npm install -g @zero-gravity/zero-gravity
 zg --version
 zg doctor
 ```
 
-Requires **Node.js 22 or newer**. Update with `npm update -g zero-gravity` (or `npm install -g zero-gravity@latest`). Your configuration, sessions and memory are kept in your own config directory and are not touched by upgrades.
+Requires **Node.js 22 or newer**. Update with `npm update -g @zero-gravity/zero-gravity` (or `npm install -g @zero-gravity/zero-gravity@latest`). Your configuration, sessions and memory are kept in your own config directory and are not touched by upgrades.
 
 ## Quick start
 

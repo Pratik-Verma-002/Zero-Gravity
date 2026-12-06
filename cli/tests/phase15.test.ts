@@ -13,7 +13,7 @@ describe("phase 15: package identity", () => {
   it("registers the zg executable from the build output, as an ES module", () => {
     expect(pkg.bin["zg"]).toBe("./dist/index.js");
     expect(pkg["type"]).toBe("module");
-    expect(pkg["name"]).toBe("zero-gravity");
+    expect(pkg["name"]).toBe("@zero-gravity/zero-gravity");
   });
   it("ships only the intended files and runs nothing at install time", () => {
     expect(pkg.files).toEqual(["dist", "README.md", "LICENSE", "CHANGELOG.md", "THIRD-PARTY-NOTICES.md"]);
