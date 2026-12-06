@@ -7,13 +7,14 @@ import { parseCallback } from "../src/mcp/auth";
 import { McpError } from "../src/mcp/errors";
 import { McpService } from "../src/mcp/service";
 import { cleanupMcp, startHttpMock, tmpDir } from "./helpers/mcp-fixtures";
+import { HOST_WINDOWS } from "./helpers/exec-fixtures";
 
 afterAll(cleanupMcp);
 
 function svcFor(server: unknown, env: Record<string, string | undefined> = {}) {
   const dir = tmpDir();
   let cur = addServer({ ...defaultConfig().mcp, enabled: true, connectTimeoutSeconds: 8, requestTimeoutSeconds: 8 }, "web", server);
-  const svc = new McpService({ settings: () => cur, update: async (n) => void (cur = n), configDir: path.join(dir, "cfg"), env, windows: false, termux: false, projectRoot: () => null });
+  const svc = new McpService({ settings: () => cur, update: async (n) => void (cur = n), configDir: path.join(dir, "cfg"), env, windows: HOST_WINDOWS, termux: false, projectRoot: () => null });
   return { svc, dir, cur: () => cur };
 }
 

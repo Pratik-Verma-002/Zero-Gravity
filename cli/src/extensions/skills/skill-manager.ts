@@ -286,7 +286,9 @@ export class SkillManager {
     if (r.record.scope === "builtin") throw new ExtensionError("invalid-state", `"${id}" is built in and cannot be removed.`, `Turn it off instead: zg skills disable ${id}`);
     if (r.record.scope === "workspace") throw new ExtensionError("invalid-state", `"${id}" lives in your repository (${r.record.dir}). zg does not delete repository files.`, `Delete the folder yourself, or: zg skills disable ${id}`);
     const roots = [this.#d.layout.skillsUser, (await this.#d.projectId().then((p) => (p ? this.#d.layout.skillsProject(p) : null))) ?? ""];
-    if (!roots.some((x) => x !== "" && path.dirname(r.record.dir) === x)) throw new ExtensionError("unsafe-path", "That skill is not inside zg's skill folders, so zg will not delete it.");
+    // compare resolved paths; Windows file names are not case-sensitive
+    const norm = (v: string): string => (process.platform === "win32" ? path.resolve(v).toLowerCase() : path.resolve(v));
+    if (!roots.some((x) => x !== "" && norm(path.dirname(r.record.dir)) === norm(x))) throw new ExtensionError("unsafe-path", "That skill is not inside zg's skill folders, so zg will not delete it.");
     await rm(r.record.dir, { recursive: true, force: true });
     this.#active.delete(id);
     await this.#d.audit.record("user", "skill-remove", `${id} (${r.record.scope})`);

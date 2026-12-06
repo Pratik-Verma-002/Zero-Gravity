@@ -66,7 +66,7 @@ jobs:
         run: npx tsx scripts/stress.mts medium
       - name: Audit production dependencies
         if: matrix.os == 'ubuntu-latest' && matrix.node == 22
-        run: npm audit --omit=dev --audit-level=high
+        run: npm run audit:gate
       - name: License check
         if: matrix.os == 'ubuntu-latest' && matrix.node == 22
         run: npm run license:check

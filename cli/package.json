@@ -34,7 +34,8 @@
     "license:check": "npx --yes license-checker-rseidelsohn --production --onlyAllow \"MIT;ISC;BSD-2-Clause;BSD-3-Clause;Apache-2.0;0BSD;CC0-1.0;Unlicense;BlueOak-1.0.0\"",
     "prepublishOnly": "npm run typecheck && npm run lint && npm run test && npm run build && node scripts/release-check.mjs --pack",
     "release:check": "node scripts/release-check.mjs",
-    "pack:check": "npm pack --dry-run --json > /dev/null && node scripts/release-check.mjs --pack"
+    "pack:check": "npm pack --dry-run --json > /dev/null && node scripts/release-check.mjs --pack",
+    "audit:gate": "node scripts/audit-gate.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

@@ -1,3 +1,4 @@
+import { HOST_WINDOWS, hostBaseEnv } from "./exec-fixtures";
 import { mkdtempSync, rmSync, readFileSync, existsSync } from "node:fs";
 import http from "node:http";
 import { tmpdir } from "node:os";
@@ -40,13 +41,13 @@ export async function mcpRig(opts: { settings?: Partial<McpSettings>; server?: P
   const log = path.join(dir, "calls.log");
   let current: McpSettings = { ...defaultConfig().mcp, enabled: true, connectTimeoutSeconds: 10, requestTimeoutSeconds: 10, ...opts.settings };
   if (opts.add !== false) current = addServer(current, opts.name ?? "mock", stdioServer({ env: { MOCK_LOG: "MOCK_LOG", ...(opts.server?.env ?? {}) }, ...opts.server }));
-  const env = { PATH: process.env["PATH"], HOME: dir, MOCK_LOG: log, ...opts.env };
+  const env = { PATH: process.env["PATH"], HOME: dir, MOCK_LOG: log, ...hostBaseEnv(), ...opts.env };
   const svc = new McpService({
     settings: () => current,
     update: async (n) => void (current = n),
     configDir: path.join(dir, "cfg"),
     env,
-    windows: false,
+    windows: HOST_WINDOWS,
     termux: false,
     projectRoot: () => opts.projectRoot ?? null,
   });
