@@ -67,7 +67,7 @@ export class McpConnection {
       conn.#closed = true;
       await transport.close().catch(() => undefined);
       const e = toMcpError(err, "connect-failed");
-      const tail = conn.#stderr.trim().split("\n").slice(-2).join(" ").slice(0, 200);
+      const tail = conn.#stderr.split("\n").map((l) => l.trim()).filter((l) => l !== "" && !/^Node\.js v\d/.test(l)).slice(-2).join(" ").slice(0, 200);
       throw tail && e.code !== "auth-required" ? new McpError(e.code, `${e.message} Server said: ${tail}`, e.hint) : e;
     }
     return conn;

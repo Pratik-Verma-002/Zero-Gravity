@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, readFileSync, existsSync } from "node:fs";
 import http from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
@@ -12,7 +13,7 @@ import { addServer } from "../../src/mcp/config";
 
 export const MOCK_SERVER = path.resolve(__dirnameOf(), "../fixtures/mock-mcp-server.mjs");
 function __dirnameOf(): string {
-  return path.dirname(new URL(import.meta.url).pathname);
+  return path.dirname(fileURLToPath(import.meta.url)); // not URL.pathname: on Windows that is "/C:/..."
 }
 
 const made: string[] = [];

@@ -25,7 +25,9 @@ beforeEach(() => {
 afterEach(() => process.chdir(startCwd));
 afterAll(() => {
   // Windows keeps a folder busy for a moment after a child process or the working directory used it
-  for (const d of made) rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  for (const d of made) {
+    try { rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { /* a temp folder that stays busy must not fail the suite; the OS cleans it */ }
+  }
 });
 
 function ctxFor(input = "", env: Record<string, string | undefined> = {}) {
