@@ -13,7 +13,7 @@
     "license:check": "npx --yes license-checker-rseidelsohn --production --excludePackages \"zero-gravity-website@0.1.0\" --onlyAllow \"MIT;ISC;BSD-2-Clause;BSD-3-Clause;Apache-2.0;0BSD;CC0-1.0;Unlicense;BlueOak-1.0.0;MPL-2.0;LGPL-3.0-or-later;CC-BY-4.0\""
   },
   "dependencies": {
-    "next": "^15.5.0",
+    "next": "^16.5.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
