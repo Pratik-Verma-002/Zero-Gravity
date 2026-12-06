@@ -141,6 +141,6 @@ describe("phase 14: source hygiene", () => {
 
   it("no source file has unfinished-work markers", () => {
     const marker = new RegExp(["TO" + "DO", "FIX" + "ME", "XX" + "X"].join("|"));
-    for (const f of files.filter((x) => !x.endsWith("review/rules.ts"))) expect({ f, hit: marker.test(readFileSync(f, "utf8")) }).toEqual({ f, hit: false });
+    for (const f of files.filter((x) => !x.split(path.sep).join("/").endsWith("review/rules.ts"))) expect({ f, hit: marker.test(readFileSync(f, "utf8")) }).toEqual({ f, hit: false });
   });
 });

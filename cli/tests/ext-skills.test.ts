@@ -150,7 +150,7 @@ describe("install, update, remove", () => {
     const r = extRig();
     const dir = writeSkill(r.src, { id: "packed" });
     const tgz = path.join(r.base, "packed.tar.gz");
-    execFileSync("tar", ["-czf", tgz, "-C", r.src, "packed"]);
+    execFileSync("tar", ["-czf", "packed.tar.gz", "-C", "src", "packed"], { cwd: r.base }); // relative names: GNU tar on Windows reads "C:" as a remote host
     await r.svc.skills.install(tgz, { approve: YES });
     expect((await r.svc.skills.show("packed")).view.id).toBe("packed");
     // hostile archive with ../ entry

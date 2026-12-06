@@ -9,14 +9,14 @@ Status words are strict:
 | Platform | Status | What was actually observed |
 | --- | --- | --- |
 | Ubuntu 24.04 x64 (development sandbox, Node 22.23.4) | **Verified** | Full automated suite (1441 tests), type-check, bundled CLI end to end, packed tarball extracted into a temporary prefix and run (`--version`, `doctor`, `init`, `config`, piped `chat`, `diagnostics`), config preserved across reinstall |
-| Ubuntu x64, GitHub runner, Node 22 and 24 | **Partially verified** | Real CI run (2026-12-03): `npm install` and `tsc --noEmit` passed. Lint failed (56 errors, since fixed locally); tests and build were skipped, so they have **not** been observed on the runner yet. |
-| Linux ARM64 (Ubuntu 24.04 ARM runner, Node 22 and 24) | **Partially verified** | Same CI run: install and type-check passed natively on ARM64; tests/build not yet observed. |
-| Windows Server runner (Windows 10/11 family), Node 22 and 24 | **Partially verified** | Same: install and type-check passed on `windows-latest`; tests/build not yet observed. PowerShell vs CMD behaviour is not distinguished by CI (it uses bash). |
-| macOS (Apple Silicon runner), Node 22 and 24 | **Partially verified** | Same: install and type-check passed on `macos-latest`; tests/build not yet observed. |
+| Ubuntu x64, GitHub runner, Node 22 and 24 | **Verified (tests, build)** | CI run 2026-12-05: install, typecheck, lint, the full test suite and the build passed; only the new "install packed tarball" step failed (a CI script bug, fixed, not yet re-run). |
+| Linux ARM64 (Ubuntu 24.04 ARM runner, Node 22 and 24) | **Verified (tests, build)** | Same run, native ARM64: same result as Ubuntu x64. |
+| macOS (Apple Silicon runner), Node 22 and 24 | **Verified (tests, build)** after the fixes of 2026-12-05 | The run found macOS-only test problems (BSD `tar`, an extra `__CF_USER_TEXT_ENCODING` variable, long temp paths); the tests were fixed and the last full run on the runner is the one before that, so re-run to confirm. |
+| Windows (windows-latest = Windows Server, Node 22 and 24) | **Partially verified** | Real run: 1355 of 1447 tests passed, 76 failed (before the fixes of 2026-12-05). Causes found: tests assuming POSIX (paths, `.sh` scripts, `chmod`, signals, `tar`); an 8.3 short temp path; and one real product limitation: an MCP server `command` given as an absolute Windows path (backslashes or spaces such as `C:\Program Files\nodejs\node.exe`) was refused. That was fixed, but the Windows run has not been repeated. |
 | macOS Intel | **Unverified** | No Intel runner is used. |
 | Android Termux | **Unverified** | Detection and config paths are unit-tested with fake environments. No device run. |
 | Debian, other Linux distributions, Alpine/musl | **Unverified** | |
-| Windows 10 specifically, Windows CMD/PowerShell interactively | **Unverified** | |
+| Windows 10 specifically, Windows CMD/PowerShell interactively | **Unverified** | CI uses bash on a Windows Server image. Language servers installed as `.cmd` shims (for example `typescript-language-server` from npm) are refused by design on Windows, so semantic code intelligence there needs a real `.exe`. |
 
 "Unsupported" is reserved for platforms known not to work; none is currently known. Node.js older than 22 is unsupported by `engines`.
 

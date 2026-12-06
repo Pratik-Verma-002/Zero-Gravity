@@ -97,7 +97,7 @@ describe("plugin install and validation", () => {
     const r = extRig();
     writePlugin(r.src, { id: "zipped" });
     const tgz = path.join(r.base, "zipped.tar.gz");
-    execFileSync("tar", ["-czf", tgz, "-C", r.src, "zipped"]);
+    execFileSync("tar", ["-czf", "zipped.tar.gz", "-C", "src", "zipped"], { cwd: r.base }); // relative names: GNU tar on Windows reads "C:" as a remote host
     await r.svc.plugins.install(tgz, { approve: YES });
     expect((await r.svc.plugins.list()).map((p) => p.id)).toContain("zipped");
   });
@@ -221,7 +221,7 @@ describe("isolation and permission enforcement", () => {
     const out = await r.svc.plugins.callTool("envy", "echo", {});
     expect(out).not.toContain("OPENAI_API_KEY");
     expect(out).not.toContain("MY_SECRET");
-    expect(JSON.parse(out).length).toBeLessThan(8);
+    expect(JSON.parse(out).length).toBeLessThan(process.platform === "win32" ? 20 : 8); // Windows adds system variables
   });
 
   it("network access is blocked unless the plugin declared and was granted the network permission (best-effort guard, disclosed)", async () => {

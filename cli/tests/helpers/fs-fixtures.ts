@@ -15,7 +15,7 @@ const made: string[] = [];
 
 /** A throwaway workspace under the OS temp dir (never a real project), plus sibling "outside" and data folders. */
 export function tmpWorkspace(files: Record<string, string | Buffer> = {}): Tmp {
-  const base = realpathSync(mkdtempSync(path.join(os.tmpdir(), "zg-fs-test-")));
+  const base = realpathSync.native(mkdtempSync(path.join(os.tmpdir(), "zg-fs-test-")));
   made.push(base);
   const root = path.join(base, "project");
   const data = path.join(base, "data");

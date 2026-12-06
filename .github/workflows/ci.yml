@@ -53,6 +53,7 @@ jobs:
         run: |
           set -e
           PREFIX="$RUNNER_TEMP/zg-prefix"
+          mkdir -p "$RUNNER_TEMP/zg-pack"
           npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/zg-pack"
           npm install -g --prefix "$PREFIX" "$RUNNER_TEMP"/zg-pack/*.tgz
           export PATH="$PREFIX/bin:$PREFIX:$PATH"

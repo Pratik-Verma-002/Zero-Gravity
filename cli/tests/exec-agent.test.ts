@@ -91,7 +91,7 @@ describe("agent + command execution: the approval workflow end to end", () => {
     const prompt = r.backend.ofKind("command")[0]!.messages.map((m) => m.content).join("\n");
     expect(prompt).toContain("test: node t.js");
     expect(prompt).toContain('<untrusted source="project-facts">');
-    expect(prompt).toContain("Platform: linux");
+    expect(prompt).toContain(`Platform: ${hostOs}`);
     // approval runs it
     const out: string[] = [];
     r.events.length = 0;

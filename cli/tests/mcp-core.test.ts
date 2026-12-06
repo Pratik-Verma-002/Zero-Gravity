@@ -35,7 +35,9 @@ describe("MCP settings", () => {
     expect(() => validateServer({ transport: "http", url: "https://a.b/mcp", authMethod: "env" })).toThrow();
   });
   it("never accepts a shell string as the command or a credential as an argument or env value", () => {
-    for (const bad of ["npx -y x", "node;rm", "a|b", "$(x)", "a b", "`x`", "a&b"]) expect(() => validateServer({ ...stdio, command: bad })).toThrow(/no spaces or shell/);
+    for (const bad of ["npx -y x", "node;rm", "a|b", "$(x)", "a b", "`x`", "a&b", "C:\\Program Files\\x.exe;calc", "/opt/my tool/x --flag|y"]) expect(() => validateServer({ ...stdio, command: bad })).toThrow(/no spaces or shell/);
+    // absolute paths may contain spaces and backslashes (Windows: C:\Program Files\nodejs\node.exe); no shell is involved
+    for (const ok of ["C:\\Program Files\\nodejs\\node.exe", "C:/Program Files/nodejs/node.exe", "/opt/my tool/server"]) expect(validateServer({ ...stdio, command: ok }).command).toBe(ok);
     expect(() => validateServer({ ...stdio, args: ["--token", "ghp_abcdefghijklmnopqrstuvwxyz0123456789"] })).toThrow(/credential/);
     expect(() => validateServer({ ...stdio, env: { TOKEN: "ghp_abcdefghijklmnopqrstuvwxyz0123456789" } })).toThrow();
     expect(() => validateServer({ ...stdio, env: { TOKEN: "has space" } })).toThrow();
@@ -182,7 +184,8 @@ describe("child process environment and executable lookup", () => {
     expect(w["SystemRoot"]).toBe("C:\\Windows");
     expect(w["HOME"]).toBeUndefined();
   });
-  it("resolves bare names only in absolute PATH entries and path commands only when absolute", async () => {
+  // POSIX-only: builds PATH with ":" and a "/node" suffix; the Windows form (";", node.exe) is covered by the resolver tests with windows: true
+  it.skipIf(process.platform === "win32")("resolves bare names only in absolute PATH entries and path commands only when absolute", async () => {
     const node = process.execPath;
     expect(await resolveCommand("node", { env: { PATH: `.:relative:${node.replace(/\/node$/, "")}` }, windows: false, termux: false })).toBe(node);
     await expect(resolveCommand("node", { env: { PATH: ".:relative" }, windows: false, termux: false })).rejects.toThrow(/not found/);

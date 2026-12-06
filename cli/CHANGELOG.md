@@ -19,6 +19,10 @@ First release candidate. Nothing has been published to npm yet; the date is adde
 ### Performance
 - Lazy loading of the MCP SDK and of command modules, plus code splitting; the index is no longer rewritten when nothing changed; indexing cancels promptly on large projects.
 
+### Fixed
+- MCP stdio `command` may now be an absolute Windows path (backslashes, spaces); a bare program name must still be one plain word and shell characters are still refused.
+- Pressing Ctrl+D while a response streams no longer causes a "readline was closed" error.
+
 ### Known limitations
 - Verified only on Ubuntu x64 and (through CI) the runners listed in `docs/COMPATIBILITY.md`. Termux, Windows and macOS behaviour is otherwise unverified.
 - No live AI provider has been tested; providers are tested against local fake servers.

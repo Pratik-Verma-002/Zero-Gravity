@@ -43,7 +43,7 @@ export interface Opts {
 
 /** A throwaway data folder + project, with plugins switched on (they are off by default). */
 export function extRig(o: Partial<Opts> = {}): ExtRig {
-  const base = realpathSync(mkdtempSync(path.join(os.tmpdir(), "zg-ext-")));
+  const base = realpathSync.native(mkdtempSync(path.join(os.tmpdir(), "zg-ext-")));
   made.push(base);
   const data = path.join(base, "data");
   const project = path.join(base, "project");

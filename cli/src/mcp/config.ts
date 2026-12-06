@@ -2,7 +2,12 @@ import { McpServerSchema, mcpServerName, type McpServerConfig, type McpSettings 
 import { looksLikeSecretValue, redactSecrets } from "../utils/redact";
 import { McpError } from "./errors";
 
-const SHELL_CHARS = /[\s;|&$`<>(){}*?!\\"'\n\r]/;
+// zg starts servers without a shell, so spaces and backslashes are harmless inside an ABSOLUTE path (for example
+// C:\Program Files\nodejs\node.exe); a bare program name must still be one plain word.
+const SHELL_CHARS = /[;|&$`<>(){}*?!"'\n\r]/;
+const WORD_BREAKERS = /[\s\\]/;
+const ABSOLUTE_PATH = /^(?:\/|[A-Za-z]:[\\/]|\\\\)/;
+const isPlainCommand = (c: string): boolean => !SHELL_CHARS.test(c) && (!WORD_BREAKERS.test(c) || ABSOLUTE_PATH.test(c));
 
 export function validateServerName(name: string): string {
   const r = mcpServerName.safeParse(name);
@@ -37,7 +42,7 @@ export function validateServer(input: unknown): McpServerConfig {
   if (!parsed.success) throw new McpError("invalid-config", `Invalid server settings: ${parsed.error.issues.slice(0, 3).map((i) => `${i.path.join(".") || "server"}: ${i.message}`).join("; ")}`);
   const v = parsed.data;
   if (v.command !== undefined) {
-    if (SHELL_CHARS.test(v.command)) throw new McpError("invalid-config", "The command must be one program name or path, with no spaces or shell characters.", "Put arguments in --arg options. zg starts servers without a shell.");
+    if (!isPlainCommand(v.command)) throw new McpError("invalid-config", "The command must be one program name or path, with no spaces or shell characters.", "Put arguments in --arg options. zg starts servers without a shell.");
   }
   for (const [k, h] of [...Object.entries(v.env), ...(v.credentialEnv ? [["credentialEnv", v.credentialEnv] as const] : [])]) {
     if (looksLikeSecretValue(h) || looksLikeSecretValue(k)) throw new McpError("invalid-config", "An environment setting holds what looks like a credential instead of a variable NAME. It was not saved.", "Give the NAME of a variable in your own environment (zg never stores values).");

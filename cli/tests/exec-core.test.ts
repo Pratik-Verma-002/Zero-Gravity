@@ -158,7 +158,8 @@ describe("preparing a command (validation before anything runs)", () => {
     const r = await execRig(t, { env: { PATH: `${path.join(t.root, "bin")}${path.delimiter}.${path.delimiter}relative/dir` } });
     expect(await codeOf(r.engine.prepareTyped("planted"))).toBe("not-found");
   });
-  it("runs a project script only by an explicit project-relative path, and rates it high", async () => {
+  // POSIX-only: needs an executable #!/bin/sh script (not runnable on Windows)
+  it.skipIf(process.platform === "win32")("runs a project script only by an explicit project-relative path, and rates it high", async () => {
     const t = tmpWorkspace({ "package.json": "{}" });
     makeExecutable(path.join(t.root, "tool.sh"), "#!/bin/sh\necho from-tool\n");
     const r = await execRig(t);
@@ -318,12 +319,16 @@ describe("running real processes through the engine", () => {
     expect(bad.status).toBe("failed");
     expect(bad.exitCode).toBe(7);
     expect(outcomeLine(bad)).toBe("Failed with exit code 7");
-    const sig = await runTyped(r, script(t, "sig.js", "process.kill(process.pid, 'SIGKILL')"));
-    expect(sig.status).toBe("failed");
-    expect(sig.exitCode).toBe(null);
-    expect(outcomeLine(sig)).toContain("SIGKILL");
+    if (process.platform !== "win32") {
+      // Windows has no signal exits: a killed process just reports an exit code
+      const sig = await runTyped(r, script(t, "sig.js", "process.kill(process.pid, 'SIGKILL')"));
+      expect(sig.status).toBe("failed");
+      expect(sig.exitCode).toBe(null);
+      expect(outcomeLine(sig)).toContain("SIGKILL");
+    }
   });
-  it("passes arguments exactly as given: no globbing, no variable expansion, no injection", async () => {
+  // POSIX quoting: single quotes are not quotes for cmd.exe
+  it.skipIf(process.platform === "win32")("passes arguments exactly as given: no globbing, no variable expansion, no injection", async () => {
     const t = tmpWorkspace({ "package.json": "{}", "a.txt": "x" });
     const r = await execRig(t);
     writeFileSync(path.join(t.root, "args.js"), "console.log(JSON.stringify(process.argv.slice(2)))");
@@ -340,7 +345,12 @@ describe("running real processes through the engine", () => {
     const res = await r.engine.execute(p, approve(p));
     const [cwd, keys] = res.output.split("\n");
     expect(cwd).toBe("sub");
-    expect(JSON.parse(keys as string)).toEqual(["HOME", "PATH"]);
+    const names = JSON.parse(keys as string) as string[];
+    if (process.platform === "win32") {
+      // Windows programs need a few system variables (SystemRoot, ComSpec, ...); what matters is that no secret is passed
+      expect(names.includes("HOME") && names.includes("PATH")).toBe(true);
+      for (const secret of ["OPENAI_API_KEY", "ZG_CONFIG_DIR", "GITHUB_TOKEN"]) expect(names.includes(secret)).toBe(false);
+    } else expect(names).toEqual(["HOME", "PATH"]);
   });
   it("closes standard input so a program waiting for input ends instead of hanging", async () => {
     const t = tmpWorkspace({ "package.json": "{}" });
@@ -392,7 +402,8 @@ describe("timeouts, cancellation and cleanup", () => {
     const r = await execRig(t, { exec: { timeoutSeconds: 1, killGraceSeconds: 2 } });
     const res = await runTyped(r, script(t, "slow.js", "console.log('started'); setInterval(()=>{},1000)"));
     expect(res.status).toBe("timed-out");
-    expect(res.termination).toBe("graceful");
+    // Windows ends a process tree with taskkill, which is always "forced"
+    expect(res.termination).toBe(process.platform === "win32" ? "forced" : "graceful");
     expect(res.output).toBe("started");
     expect(outcomeLine(res)).toContain("Timed out after");
     expect(res.durationMs).toBeLessThan(5_000);
@@ -461,7 +472,8 @@ describe("approval rules enforced by the engine", () => {
     expect(await codeOf(r.engine.execute(b, approve(a)))).toBe("not-approved");
     expect((await import("node:fs")).existsSync(path.join(t.root, "ran.txt"))).toBe(false);
   });
-  it("needs the stronger confirmation for high risk and shell, and refuses blocked commands whatever is approved", async () => {
+  // POSIX-only: needs an executable #!/bin/sh script (not runnable on Windows)
+  it.skipIf(process.platform === "win32")("needs the stronger confirmation for high risk and shell, and refuses blocked commands whatever is approved", async () => {
     const t = tmpWorkspace({ "package.json": "{}" });
     makeExecutable(path.join(t.root, "tool.sh"), "#!/bin/sh\necho hi\n");
     const r = await execRig(t);
@@ -478,7 +490,8 @@ describe("approval rules enforced by the engine", () => {
     expect((await r.engine.execute(p, approve(p))).status).toBe("completed");
     expect(await codeOf(r.engine.execute(p, approve(p)))).toBe("duplicate");
   });
-  it("refuses when the program changed after the user reviewed the command", async () => {
+  // POSIX-only: needs an executable #!/bin/sh script (not runnable on Windows)
+  it.skipIf(process.platform === "win32")("refuses when the program changed after the user reviewed the command", async () => {
     const t = tmpWorkspace({ "package.json": "{}" });
     const binA = path.join(t.outside, "a");
     const binB = path.join(t.outside, "b");
@@ -518,7 +531,8 @@ describe("approval rules enforced by the engine", () => {
 });
 
 describe("process start-up problems", () => {
-  it("reports a program that cannot be started instead of hanging or crashing", async () => {
+  // POSIX-only: needs an executable #!/bin/sh script (not runnable on Windows) and Unix file permissions
+  it.skipIf(process.platform === "win32")("reports a program that cannot be started instead of hanging or crashing", async () => {
     const t = tmpWorkspace({ "package.json": "{}" });
     const { ProcessManager } = await import("../src/execution/process-manager");
     const { OutputCollector: OC } = await import("../src/execution/output-stream");
@@ -593,7 +607,7 @@ describe("platform-specific behaviour", () => {
     const t = tmpWorkspace({ "package.json": "{}" });
     const r = await execRig(t, { exec: { shell: "ask" } });
     const res = await runTyped(r, "echo one && echo two", true);
-    expect(res.output).toBe("one\ntwo");
+    expect(res.output.split("\n").map((l) => l.trimEnd()).join("\n")).toBe("one\ntwo"); // cmd.exe leaves a trailing space after echo
     expect(res.status).toBe("completed");
   });
 });

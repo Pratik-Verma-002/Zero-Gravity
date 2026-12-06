@@ -99,7 +99,7 @@ describe("OAuth sign-in", () => {
     expect(mock.tokens).toHaveLength(1);
     const file = env.svc.tokens.file("web");
     expect(existsSync(file)).toBe(true);
-    expect(statSync(file).mode & 0o777).toBe(0o600);
+    if (process.platform !== "win32") expect(statSync(file).mode & 0o777).toBe(0o600); // Windows has no POSIX file modes
     const st = await env.svc.manager.connect("web");
     expect(st.state).toBe("connected");
     expect((await env.svc.manager.callTool("web.echo", { text: "z" })).text).toBe("http-echo:z");

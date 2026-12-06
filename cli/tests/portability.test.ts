@@ -9,7 +9,7 @@ function walk(dir: string): string[] {
     return statSync(p).isDirectory() ? walk(p) : p.endsWith(".ts") ? [p] : [];
   });
 }
-const sources = walk(path.join(root, "src")).map((f) => ({ file: path.relative(root, f), text: readFileSync(f, "utf8") }));
+const sources = walk(path.join(root, "src")).map((f) => ({ file: path.relative(root, f).split(path.sep).join("/"), text: readFileSync(f, "utf8") }));
 
 /** Static checks that protect Termux/Windows/macOS compatibility. They do not replace running on those systems. */
 describe("portability (static checks)", () => {

@@ -216,7 +216,8 @@ describe("reading files", () => {
     expect(await code(fs.read("nope.txt"))).toBe("not-found");
     expect(await code(fs.read("dir"))).toBe("is-directory");
   });
-  it("reports permission errors clearly (when not running as root)", async () => {
+  // Unix file permissions: chmod 000 does not block reading on Windows
+  it.skipIf(process.platform === "win32")("reports permission errors clearly (when not running as root)", async () => {
     if (process.getuid?.() === 0) return;
     const t = tmpWorkspace({ "locked.txt": "x" });
     chmodSync(path.join(t.root, "locked.txt"), 0o000);

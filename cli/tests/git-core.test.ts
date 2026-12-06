@@ -191,7 +191,7 @@ describe("repository detection (real Git in temporary repositories)", () => {
     const d = await detectRepository(g.runner, t.root);
     expect(d.state).toBe("ok");
     if (d.state !== "ok") return;
-    expect(d.repo.root).toBe(t.root);
+    expect(path.resolve(d.repo.root)).toBe(path.resolve(t.root)); // Git reports forward slashes on Windows
     expect(d.repo).toMatchObject({ prefix: "", branch: "main", detached: false, unborn: false, worktree: false });
     expect(d.repo.headOid).toBe(git(t.root, "rev-parse", "HEAD").trim());
   });
@@ -209,7 +209,10 @@ describe("repository detection (real Git in temporary repositories)", () => {
     const g = await gitRig(t);
     const d = await detectRepository(g.runner, t.root);
     expect(d.state).toBe("ok");
-    if (d.state === "ok") expect(d.repo).toMatchObject({ root: base, prefix: "project/" });
+    if (d.state === "ok") {
+      expect(d.repo.prefix).toBe("project/");
+      expect(path.resolve(d.repo.root)).toBe(path.resolve(base)); // Git reports forward slashes on Windows
+    }
     const m = await mgrRig(t);
     write(base, "top.txt", "changed outside\n");
     write(t, "inner.txt", "changed inside\n");

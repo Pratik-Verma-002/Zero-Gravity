@@ -112,7 +112,8 @@ describe("/exec in the chat", () => {
     h.input.end();
     await h.done;
   });
-  it("a high-risk command needs 'confirm'; a plain approve is refused and the command stays waiting", async () => {
+  // POSIX-only: needs an executable #!/bin/sh script (not runnable on Windows)
+  it.skipIf(process.platform === "win32")("a high-risk command needs 'confirm'; a plain approve is refused and the command stays waiting", async () => {
     const t = proj();
     writeFileSync(path.join(t.root, "tool.sh"), "#!/bin/sh\necho from-tool\n");
     chmodSync(path.join(t.root, "tool.sh"), 0o755);
