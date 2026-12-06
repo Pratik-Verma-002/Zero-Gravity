@@ -86,7 +86,7 @@ jobs:
           registry-url: https://registry.npmjs.org
       - name: Use an npm that supports trusted publishing (11.5.1 or newer)
         run: npm install -g npm@^11.5.1
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: zero-gravity-tarball
           path: ${{ runner.temp }}/pack
