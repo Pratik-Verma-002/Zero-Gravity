@@ -62,7 +62,7 @@ describe("zg commands", () => {
   });
 
   it("`zg chat` opens the same chat screen as `zg`", async () => {
-    const normalise = (s: string) => s.replace(/Active . [0-9a-f]{8}/, "Active <id>");
+    const normalise = (s: string) => s.replace(/Active . [0-9a-f]{8}/, "Active <id>").replace(/Session [0-9a-f]{8} /, "Session <id> ");
     await run();
     const bare = normalise(out.join(""));
     out.length = 0;

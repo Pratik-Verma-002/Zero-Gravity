@@ -12,5 +12,12 @@ if (major < 22) {
   process.exit(1);
 }
 
+// `zg --version` is answered here, without loading the command code (it is the most common start-up probe).
+if (process.argv.length === 3 && (process.argv[2] === "-v" || process.argv[2] === "--version")) {
+  const { VERSION } = await import("../core/version");
+  process.stdout.write(`${VERSION}\n`);
+  process.exit(0);
+}
+
 const { run } = await import("./main");
 await run(process.argv);

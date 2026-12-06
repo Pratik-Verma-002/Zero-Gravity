@@ -2,7 +2,7 @@
 
 An independent AI coding terminal. Command: `zg`.
 
-> **Status: Phase 15 (release preparation), version 0.1.0. Not published to npm yet.**
+> **Status: Phase 15 (release preparation), version 0.1.0. Published to npm as `@zero-gravity/zero-gravity`.**
 > Providers (OpenAI, Anthropic Claude, Google Gemini, Ollama, OpenAI-compatible) stream through a unified event engine with idle timeouts, bounded retry and cancellation. Conversations are budgeted against a configurable context window, with explicit, user-triggered compaction. All of it is tested with automated fakes and a local test server, **not against the live services** (see [docs/STREAMING.md](docs/STREAMING.md#provider-compatibility)). The agent can plan tasks, read and search your project and, after you approve a diff, edit files with backups. There is no command execution yet.
 
 ## What works today
@@ -100,7 +100,7 @@ zero-gravity/
 
 ## Install from source
 
-The npm package (`@zero-gravity/zero-gravity`) is **not published yet**. See [docs/INSTALLATION.md](docs/INSTALLATION.md) and [docs/RELEASING.md](docs/RELEASING.md).
+The npm package `@zero-gravity/zero-gravity` (0.1.0) is published; install with `npm install -g @zero-gravity/zero-gravity`. To build from source instead, see [docs/INSTALLATION.md](docs/INSTALLATION.md) and [docs/RELEASING.md](docs/RELEASING.md).
 
 ```bash
 git clone <repository-url> zero-gravity

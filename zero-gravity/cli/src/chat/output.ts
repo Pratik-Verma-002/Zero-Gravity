@@ -3,6 +3,10 @@ import type { ProviderStatus } from "../providers/registry";
 import type { CompactionPlan } from "../context/compaction";
 import type { ContextStatus } from "../context/context-manager";
 import type { ContextPolicy } from "../context/context-policy";
+import type { ProgressModel } from "../agent/reporting/progress-reporter";
+import type { TaskSummary } from "../agent/reporting/task-summary";
+import type { TaskView } from "../agent/agent-state";
+import type { GitView } from "../ui/git-renderer";
 import type { Message } from "./message";
 import type { CompactionState, MessageCounts, UsageSummary } from "./session";
 import type { ProviderView } from "./view";
@@ -47,4 +51,14 @@ export type OutputBlock =
   | { kind: "usage"; usage: UsageSummary; view: ProviderView }
   | { kind: "context"; status: ContextStatus; policy: ContextPolicy; compaction: CompactionState | null; usage: UsageSummary; view: ProviderView; hasSystemPrompt: boolean }
   | { kind: "compact-plan"; plan: CompactionPlan; policy: ContextPolicy; view: ProviderView; compaction: CompactionState | null }
+  | { kind: "task-plan"; task: TaskView; unavailable: readonly string[]; approvalMode: string }
+  | { kind: "task-status"; progress: ProgressModel; task: TaskView }
+  | { kind: "tasks"; tasks: readonly TaskView[]; activeId: string | null }
+  | { kind: "task-summary"; summary: TaskSummary }
+  | { kind: "raw"; text: string }
+  | { kind: "git-view"; view: GitView }
+  | { kind: "git-operation"; preview: string; manual: boolean }
+  | { kind: "git-result"; title: string; lines: readonly string[] }
+  | { kind: "command-preview"; preview: string; needsConfirm: boolean; manual: boolean }
+  | { kind: "fs-view"; title: string; lines: readonly string[]; diff: boolean; footer?: string }
   | { kind: "version"; version: string; node: string; platform: string };

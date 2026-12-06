@@ -1,7 +1,9 @@
+import os from "node:os";
 import type { Command } from "commander";
 import { runChat } from "../../chat/chat-loop";
 import { ChatRuntime } from "../../chat/runtime";
 import { defaultConfig } from "../../config/schema";
+import { setConfigValue } from "../../config/keys";
 import { ProviderFailure } from "../../providers/errors";
 import { UnknownProviderError } from "../../providers/registry";
 import { formatProviderError } from "../../chat/slash-commands";
@@ -13,9 +15,11 @@ import { createStyle } from "../../ui/style";
 import { isInteractive } from "../../ui/terminal";
 import { ZgError } from "../../utils/errors";
 import type { CliContext } from "../context";
+import { backendFactory } from "../ext-context";
+import { currentProjectRoot } from "../memory-context";
 
 /** Start the interactive chat. Shared by `zg` (no arguments) and `zg chat`. */
-export async function launchChat(ctx: CliContext): Promise<void> {
+export async function launchChat(ctx: CliContext, opts: { resume?: string } = {}): Promise<void> {
   const notices: string[] = [];
   let config: Config = defaultConfig();
 
@@ -56,6 +60,30 @@ export async function launchChat(ctx: CliContext): Promise<void> {
     terminal: ctx.platform.terminal,
     runtime: { node: ctx.platform.node.version, platform: `${describePlatform(ctx.platform)} (${ctx.platform.rawArch})` },
     notices,
+    workspace: { cwd: process.cwd(), homedir: os.homedir(), dataDir: ctx.configDir },
+    memory: {
+      dataDir: ctx.configDir,
+      os: ctx.platform.os,
+      resume: opts.resume ?? null,
+      saveSetting: async (key, value) => {
+        const { config: current } = await ctx.manager.load();
+        await ctx.manager.save(setConfigValue(current, key, String(value)));
+      },
+    },
+    advanced: { dataDir: ctx.configDir, os: ctx.platform.os, env: ctx.env },
+    security: { dataDir: ctx.configDir, os: ctx.platform.os, env: ctx.env },
+    mcp: {
+      dataDir: ctx.configDir,
+      os: ctx.platform.os,
+      isTermux: ctx.platform.isTermux,
+      env: ctx.env,
+      save: async (next) => {
+        const { config: current } = await ctx.manager.load();
+        await ctx.manager.save({ ...current, mcp: next });
+      },
+    },
+    extensions: { dataDir: ctx.configDir, os: ctx.platform.os, termux: ctx.platform.isTermux, env: ctx.env, projectRoot: await currentProjectRoot(config, process.cwd(), os.homedir()), backendFor: backendFactory(ctx, config) },
+    exec: { platform: { os: ctx.platform.os, isTermux: ctx.platform.isTermux }, env: ctx.env, customEnvVar: config.customEndpoint?.envVar ?? null },
   });
 }
 

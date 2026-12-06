@@ -24,8 +24,8 @@ export const features: Feature[] = [
   },
   {
     slug: "in-memory-sessions",
-    title: "In-memory sessions",
-    description: "Each run has a unique session id, creation time and ordered message history. Nothing is saved to disk.",
+    title: "Session history",
+    description: "Each run has a unique session id, creation time and ordered message history.",
     status: "implemented",
   },
   {
@@ -78,13 +78,61 @@ export const features: Feature[] = [
     description: "Keys are read from environment variables only. They are never printed, logged, stored in the config or sent to any host other than the provider's own endpoint.",
     status: "implemented",
   },
+  {
+    slug: "task-planning",
+    title: "Task planning agent",
+    description: "/task new analyses a request with your configured provider and proposes a validated plan (dependencies, risks, completion criteria). Nothing runs until you approve; reasoning steps run through the provider, with pause, cancel and retry. Command steps show a preview and run only after you approve them.",
+    status: "implemented",
+  },
+  {
+    slug: "file-system-editing",
+    title: "File system and code editing",
+    description: "Project discovery, safe reading and search inside one workspace folder, and edits shown as a unified diff that change nothing until you approve. Originals are backed up first and can be restored. Secrets (.env, keys), symlink escapes and path traversal are blocked. Tested on Linux only; not yet on Termux, Windows or macOS.",
+    status: "implemented",
+  },
+  {
+    slug: "terminal-execution",
+    title: "Terminal command execution",
+    description: "Commands are shown as a preview with risk and working directory, and run only after you approve. Direct execution without a shell by default, bounded streaming output, timeouts, Ctrl+C cancellation and secret redaction. It is not a sandbox. Tested on Linux only.",
+    status: "implemented",
+  },
+  {
+    slug: "git-integration",
+    title: "Git integration and diff review",
+    description: "Real Git status, diffs, history, branches and conflict inspection. Staging of named files, commits and branch changes are shown as a preview and run only after you approve. No push, pull, force-push, reset or history rewriting. Tested on Linux only.",
+    status: "implemented",
+  },
+  {
+    slug: "memory-sessions",
+    title: "Memory and saved sessions",
+    description: "Chats are saved locally (turn off any time) and can be listed, searched, exported and resumed in the same project. Persistent project memory and global preferences are off until you enable them; secrets are never stored (detection is pattern-based, not perfect). Nothing is deleted without confirmation. Tested on Linux only.",
+    status: "implemented",
+  },
+  {
+    slug: "mcp",
+    title: "MCP integration and integrations catalog",
+    description: "Connect MCP servers (stdio and Streamable HTTP) through the official SDK. Off until enabled; credentials are only environment-variable names or an owner-only OAuth token store; every tool call is validated, risk-classified and approved. A catalog lists 18 services with honest verification status. Tested against local mock servers only; no live vendor server, Windows, macOS or Termux run.",
+    status: "implemented",
+  },
+  {
+    slug: "extensions",
+    title: "Skills, plugins and custom agents",
+    description: "14 built-in skills and 8 agent templates; local install of skills and plugins; skills are untrusted guidance you activate yourself; plugins are third-party code, off until enabled, run in a separate process (Node.js permission model where available; network cannot be restricted); agents never exceed your approvals, with delegation limits and conflict blocking. No marketplace or remote install. Tested on Linux with mocks only.",
+    status: "implemented",
+  },
+  {
+    slug: "advanced-coding",
+    title: "Advanced coding features",
+    description: "Code intelligence from text patterns (TypeScript/JavaScript, Python, Java/Kotlin, C/C++, Go, Rust, HTML/CSS/JSON), an optional local index that never stores secrets, language-server support only for servers you install yourself (zg never installs one and labels fallback results as textual), previewed renames, failure analysis, test discovery and drafts, rule-based code review with confidence levels, dependency analysis (no outdated or vulnerability data) and documentation drafts. Every change is a diff you approve; zg never runs generated code. Tested on Linux with a mock language server; no real language server, Windows, macOS or Termux run.",
+    status: "implemented",
+  },
+  {
+    slug: "security",
+    title: "Security and permission system",
+    description: "One central engine that file changes, commands, Git changes and external (MCP and plugin) tool calls pass through: eight independent permission levels, strict / balanced / custom modes, mandatory protections that no setting or project file can switch off (secret files, .git, project boundary, private-network addresses), approvals bound to the exact operation, a hash-chained audit log with redaction, SSRF checks, prompt-injection caution that raises approval requirements, and secret redaction. It adds checks on top of the earlier approvals; it is not a sandbox, the injection scanner is a heuristic, credentials stay in environment variables (no OS keychain), and no independent security audit or penetration test has been done. Tested on Linux only.",
+    status: "implemented",
+  },
   // Planned: nothing below exists yet.
-  { slug: "coding-agent", title: "AI coding agent", description: "An agent that can read your project and propose changes.", status: "planned" },
-  { slug: "file-editing", title: "File editing", description: "Reviewable, approval-gated edits to files in your project.", status: "planned" },
-  { slug: "terminal-execution", title: "Terminal execution", description: "Running commands only with explicit approval.", status: "planned" },
-  { slug: "mcp", title: "MCP integration", description: "Connect external tools through the Model Context Protocol.", status: "planned" },
-  { slug: "skills", title: "Skills", description: "Reusable instruction packs for repeatable workflows.", status: "planned" },
-  { slug: "persistent-sessions", title: "Persistent sessions", description: "Save, list and resume conversations across runs.", status: "planned" },
   {
     slug: "verified-platforms",
     title: "Verified cross-platform support",

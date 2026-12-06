@@ -69,8 +69,7 @@ export default function InstallationPage() {
         </div>
         {!site.npmPublished && (
           <p className="mt-2 max-w-2xl rounded-lg border border-amber-400/30 bg-amber-400/5 p-3 text-sm text-amber-200">
-            The package is not published yet and the name <code className="font-mono">{pkg}</code> is provisional
-            (availability not verified). These commands will not work until the first release.
+            The package <code className="font-mono">{pkg}</code> is not available on npm yet. These commands will not work.
           </p>
         )}
         <div className="mt-5 grid gap-5 md:grid-cols-2">

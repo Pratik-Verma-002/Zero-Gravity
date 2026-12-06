@@ -1,11 +1,11 @@
 import { CommanderError } from "commander";
 import { formatError } from "../utils/errors";
-import { buildProgram } from "./program";
+import { buildProgramLazy } from "./lazy-program";
 
 export async function run(argv: string[]): Promise<void> {
   const debug = argv.includes("--debug");
   try {
-    await buildProgram().parseAsync(argv);
+    await (await buildProgramLazy(argv)).parseAsync(argv);
   } catch (err) {
     if (err instanceof CommanderError) {
       // Commander already printed its message (help, version, usage errors).

@@ -42,7 +42,7 @@ export default function HomePage() {
           />
         </div>
         <div className="animate-fade-up">
-          <Badge kind="in-progress">Phase 4 awaiting review · v{site.version}</Badge>
+          <Badge kind={site.npmPublished ? "implemented" : "in-progress"}>v{site.version}{site.npmPublished ? " · on npm" : " · pre-release"}</Badge>
           <h1 id="hero-title" className="mx-auto mt-5 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-6xl">
             An independent <span className="text-gradient">AI coding terminal</span>
           </h1>
@@ -147,9 +147,9 @@ export default function HomePage() {
           <div>
             <div className="mb-3 flex items-center gap-2">
               <h3 className="font-medium text-white">From npm</h3>
-              <Badge kind="soon">Coming soon</Badge>
+              <Badge kind={site.npmPublished ? "implemented" : "soon"}>{site.npmPublished ? "Published" : "Coming soon"}</Badge>
             </div>
-            <CodeBlock code={`npm install -g ${site.npmPackage}`} label="Not published yet" />
+            <CodeBlock code={`npm install -g ${site.npmPackage}`} label={site.npmPublished ? "Requires Node.js 22+" : "Not published yet"} />
           </div>
         </div>
         <p className="mt-5 text-sm">

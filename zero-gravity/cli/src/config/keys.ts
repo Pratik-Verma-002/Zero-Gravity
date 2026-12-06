@@ -18,6 +18,85 @@ export const SETTABLE_KEYS = [
   "network.requestTimeoutSeconds",
   "network.retry.maxAttempts",
   "network.retry.baseDelayMs",
+  "agent.enabled",
+  "agent.maxSteps",
+  "agent.maxPlanRepairs",
+  "filesystem.projectRoot",
+  "filesystem.maxFileBytes",
+  "filesystem.search.maxResults",
+  "filesystem.search.maxFilesScanned",
+  "filesystem.backups",
+  "filesystem.diffPreview",
+  "filesystem.permissions.<read|search|create|edit|delete|rename|move>",
+  "execution.permission",
+  "execution.timeoutSeconds",
+  "execution.maxOutputBytes",
+  "execution.maxConcurrent",
+  "execution.killGraceSeconds",
+  "execution.shell",
+  "execution.confirmMedium",
+  "execution.defaultCwd",
+  "execution.envAllowlist",
+  "execution.extraBlockedPrograms",
+  "git.permission",
+  "git.staging",
+  "git.commit",
+  "git.branches",
+  "git.logLimit",
+  "git.statusMaxFiles",
+  "git.diffMaxLines",
+  "git.diffMaxFiles",
+  "git.diffMaxBytes",
+  "git.conflictMaxRegions",
+  "git.conflictPreviewLines",
+  "git.suggestCommitMessage",
+  "memory.enabled",
+  "memory.projectMemory",
+  "memory.globalPreferences",
+  "memory.autoSave",
+  "memory.autoSummarize",
+  "memory.excludeSensitiveData",
+  "memory.maxEntries",
+  "memory.maxEntryChars",
+  "sessions.autoSave",
+  "sessions.autoSummarize",
+  "sessions.retentionDays",
+  "sessions.confirmBeforeDelete",
+  "sessions.maxMessages",
+  "sessions.maxSessions",
+  "mcp.enabled",
+  "mcp.connectTimeoutSeconds",
+  "mcp.requestTimeoutSeconds",
+  "mcp.maxResultBytes",
+  "mcp.maxResourceBytes",
+  "mcp.maxToolsPerServer",
+  "extensions.skills.enabled",
+  "extensions.skills.maxActive",
+  "extensions.skills.maxContextChars",
+  "extensions.plugins.enabled",
+  "extensions.plugins.startTimeoutSeconds",
+  "extensions.plugins.callTimeoutSeconds",
+  "extensions.plugins.maxResultBytes",
+  "extensions.agents.enabled",
+  "extensions.agents.maxDelegationDepth",
+  "extensions.agents.maxConcurrent",
+  "extensions.agents.timeoutSeconds",
+  "extensions.agents.maxRuns",
+  "advanced.indexing.enabled",
+  "advanced.indexing.maxFiles",
+  "advanced.indexing.maxFileBytes",
+  "advanced.indexing.contextChars",
+  "advanced.lsp.enabled",
+  "advanced.lsp.startTimeoutSeconds",
+  "advanced.lsp.requestTimeoutSeconds",
+  "security.mode",
+  "security.levels.<level>",
+  "security.audit.enabled",
+  "security.audit.retentionDays",
+  "security.audit.maxBytes",
+  "security.allowSessionGrants",
+  "security.allowPersistentGrants",
+  "security.grantMinutes",
   "approvalMode",
   "ollamaEndpoint",
   "customEndpoint.url",
@@ -66,7 +145,76 @@ const NESTED_KEYS: Readonly<Record<string, NestedKind>> = {
   "network.requestTimeoutSeconds": "int",
   "network.retry.maxAttempts": "int",
   "network.retry.baseDelayMs": "int",
+  "agent.enabled": "boolean",
+  "agent.maxSteps": "int",
+  "agent.maxPlanRepairs": "int",
+  "filesystem.maxFileBytes": "int",
+  "filesystem.search.maxResults": "int",
+  "filesystem.search.maxFilesScanned": "int",
+  "filesystem.backups": "boolean",
+  "filesystem.diffPreview": "boolean",
+  "execution.timeoutSeconds": "int",
+  "execution.maxOutputBytes": "int",
+  "execution.maxConcurrent": "int",
+  "execution.killGraceSeconds": "int",
+  "execution.confirmMedium": "boolean",
+  "git.logLimit": "int",
+  "git.statusMaxFiles": "int",
+  "git.diffMaxLines": "int",
+  "git.diffMaxFiles": "int",
+  "git.diffMaxBytes": "int",
+  "git.conflictMaxRegions": "int",
+  "git.conflictPreviewLines": "int",
+  "git.suggestCommitMessage": "boolean",
+  "memory.enabled": "boolean",
+  "memory.projectMemory": "boolean",
+  "memory.globalPreferences": "boolean",
+  "memory.autoSave": "boolean",
+  "memory.autoSummarize": "boolean",
+  "memory.excludeSensitiveData": "boolean",
+  "memory.maxEntries": "int",
+  "memory.maxEntryChars": "int",
+  "sessions.autoSave": "boolean",
+  "sessions.autoSummarize": "boolean",
+  "sessions.retentionDays": "int",
+  "sessions.confirmBeforeDelete": "boolean",
+  "sessions.maxMessages": "int",
+  "sessions.maxSessions": "int",
+  "mcp.enabled": "boolean",
+  "mcp.connectTimeoutSeconds": "int",
+  "mcp.requestTimeoutSeconds": "int",
+  "mcp.maxResultBytes": "int",
+  "mcp.maxResourceBytes": "int",
+  "mcp.maxToolsPerServer": "int",
+  "advanced.indexing.enabled": "boolean",
+  "advanced.indexing.maxFiles": "int",
+  "advanced.indexing.maxFileBytes": "int",
+  "advanced.indexing.contextChars": "int",
+  "advanced.lsp.enabled": "boolean",
+  "advanced.lsp.startTimeoutSeconds": "int",
+  "advanced.lsp.requestTimeoutSeconds": "int",
+  "security.audit.enabled": "boolean",
+  "security.audit.retentionDays": "int",
+  "security.audit.maxBytes": "int",
+  "security.allowSessionGrants": "boolean",
+  "security.allowPersistentGrants": "boolean",
+  "security.grantMinutes": "int",
+  "extensions.skills.enabled": "boolean",
+  "extensions.skills.maxActive": "int",
+  "extensions.skills.maxContextChars": "int",
+  "extensions.plugins.enabled": "boolean",
+  "extensions.plugins.startTimeoutSeconds": "int",
+  "extensions.plugins.callTimeoutSeconds": "int",
+  "extensions.plugins.maxResultBytes": "int",
+  "extensions.agents.enabled": "boolean",
+  "extensions.agents.maxDelegationDepth": "int",
+  "extensions.agents.maxConcurrent": "int",
+  "extensions.agents.timeoutSeconds": "int",
+  "extensions.agents.maxRuns": "int",
 };
+const GIT_ENUMS = new Set(["git.permission", "git.staging", "git.commit", "git.branches"]);
+const EXEC_ENUMS: Readonly<Record<string, readonly string[]>> = { "execution.permission": ["ask", "deny"], "execution.shell": ["deny", "ask"] };
+const EXEC_LISTS = new Set(["execution.envAllowlist", "execution.extraBlockedPrograms"]);
 
 function parseInteger(raw: string): number {
   const t = raw.trim().replace(/[_,]/g, "");
@@ -93,6 +241,16 @@ export function getConfigValue(config: Config, key: string): unknown {
     for (const part of key.split(".")) node = (node as Record<string, unknown> | undefined)?.[part];
     return node ?? null;
   }
+  if (key === "filesystem.projectRoot") return config.filesystem.projectRoot;
+  if (key in EXEC_ENUMS || EXEC_LISTS.has(key) || key === "execution.defaultCwd") return (config.execution as Record<string, unknown>)[key.slice("execution.".length)];
+  if (GIT_ENUMS.has(key)) return (config.git as Record<string, unknown>)[key.slice("git.".length)];
+  if (key.startsWith("filesystem.permissions.")) {
+    const v = (config.filesystem.permissions as Record<string, unknown>)[key.slice("filesystem.permissions.".length)];
+    if (v === undefined) throw new ZgError(`unknown config key "${key}"`, { hint: `valid keys: ${SETTABLE_KEYS.join(", ")}` });
+    return v;
+  }
+  if (key === "security.mode") return config.security.mode;
+  if (key.startsWith("security.levels.")) return (config.security.levels as Record<string, unknown>)[key.slice("security.levels.".length)] ?? null;
   if (key.startsWith("preferences.")) {
     return config.preferences[key.slice("preferences.".length)] ?? null;
   }
@@ -125,9 +283,32 @@ export function setConfigValue(config: Config, key: string, raw: string): Config
     });
   }
 
+  if (key === "security.mode") return validate(withPath(config, ["security", "mode"], raw.toLowerCase()));
+  if (key.startsWith("security.levels.")) {
+    const lv = key.slice("security.levels.".length);
+    if (!["read-only", "analyze", "modify", "command", "dependency", "git", "external", "admin"].includes(lv)) throw new ZgError(`unknown permission level "${lv}"`, { hint: "levels: read-only, analyze, modify, command, dependency, git, external, admin" });
+    return validate(withPath(config, ["security", "levels", lv], NULLISH.has(raw.toLowerCase()) ? undefined : raw.toLowerCase()));
+  }
   if (key.startsWith("preferences.")) {
     const name = key.slice("preferences.".length);
     return validate({ ...config, preferences: { ...config.preferences, [name]: parsePreference(raw) } });
+  }
+
+  if (key === "filesystem.projectRoot") {
+    if (NULLISH.has(raw.toLowerCase())) return validate(withPath(config, ["filesystem", "projectRoot"], null));
+    return validate(withPath(config, ["filesystem", "projectRoot"], raw));
+  }
+  if (key in EXEC_ENUMS) return validate(withPath(config, ["execution", key.slice("execution.".length)], raw.toLowerCase()));
+  if (GIT_ENUMS.has(key)) return validate(withPath(config, ["git", key.slice("git.".length)], raw.toLowerCase()));
+  if (key === "execution.defaultCwd") return validate(withPath(config, ["execution", "defaultCwd"], raw));
+  if (EXEC_LISTS.has(key)) {
+    const items = NULLISH.has(raw.toLowerCase()) ? [] : raw.split(/[,\s]+/).filter((x) => x !== "");
+    return validate(withPath(config, ["execution", key.slice("execution.".length)], items));
+  }
+  if (key.startsWith("filesystem.permissions.")) {
+    const name = key.slice("filesystem.permissions.".length);
+    if (!["read", "search", "create", "edit", "delete", "rename", "move"].includes(name)) throw new ZgError(`unknown config key "${key}"`, { hint: `valid keys: ${SETTABLE_KEYS.join(", ")}` });
+    return validate(withPath(config, ["filesystem", "permissions", name], raw.toLowerCase()));
   }
 
   if (key.startsWith("customEndpoint.")) return setCustomEndpointField(config, key.slice("customEndpoint.".length), raw);

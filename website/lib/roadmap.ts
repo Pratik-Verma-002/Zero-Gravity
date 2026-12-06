@@ -8,7 +8,7 @@ export interface Phase {
 }
 
 /**
- * Phases 1 to 13 follow the project briefs. Phase 14 is awaiting review;
+ * Phases 1 to 13 follow the project briefs. Phase 15 is awaiting review;
  * later phases are a PROVISIONAL outline. Only change a status
  * to "completed" after the phase has been reviewed and approved.
  */
@@ -27,5 +27,5 @@ export const phases: Phase[] = [
   { number: 12, title: "Advanced coding features", summary: "Text-pattern code intelligence for 9 language families, an optional local index (never stores secrets), language-server support for servers you install (honest fallback, never installs), previewed renames, failure analysis, test discovery and drafts, rule-based review with confidence levels, dependency analysis and documentation drafts. Every change is a diff you approve. Linux and mocks only.", status: "completed" },
   { number: 13, title: "Security and permission system", summary: "One central engine that every file change, command, Git change and external tool call passes through: eight permission levels, strict/balanced/custom modes, protected files, exact-operation approvals, a tamper-evident audit log, network (SSRF) checks, prompt-injection caution and secret redaction. A heuristic layer on top of the earlier approvals, not a sandbox and not a security audit. Linux and mocks only. Awaiting review.", status: "completed" },
   { number: 14, title: "Testing, optimization and compatibility", summary: "Project audit, regression tests across phases, lazy loading and faster startup, large-project benchmarks on generated fixtures, zg diagnostics, CI matrix and an honest compatibility matrix (verified / partial / unverified).", status: "completed" },
-  { number: 15, title: "npm publishing and production release", summary: "Package metadata, reproducible build, tarball and install tests, release checklist, release workflow and documentation. Nothing is published until the maintainer approves the checklist.", status: "in-progress" },
+  { number: 15, title: "npm publishing and production release", summary: "Package metadata, reproducible build, tarball and install tests, release checklist, release workflow and documentation. Version 0.1.0 was published to npm on 2026-12-06 after the maintainer approved the checklist; review of the phase is pending.", status: "in-progress" },
 ];

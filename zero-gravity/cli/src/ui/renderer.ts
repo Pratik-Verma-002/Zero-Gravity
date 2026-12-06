@@ -7,6 +7,10 @@ import type { ProviderStatus } from "../providers/registry";
 import type { ModelList, TokenUsage } from "../providers/types";
 import type { UsageSummary } from "../chat/session";
 import type { Style } from "./style";
+import { renderPlan, renderProgress, renderTaskList, renderTaskSummary } from "./agent-renderer";
+import { renderCommandPreview } from "./exec-renderer";
+import { renderFsView } from "./fs-renderer";
+import { renderGitOperation, renderGitResult, renderGitView } from "./git-renderer";
 import { symbolsFor } from "./symbols";
 
 /** Everything here returns strings; nothing writes to the terminal. */
@@ -278,6 +282,26 @@ export function renderBlock(env: RenderEnv, block: OutputBlock): string {
       return renderContext(env, block);
     case "compact-plan":
       return renderCompactPlan(env, block);
+    case "task-plan":
+      return renderPlan(env, block.task, block.unavailable, block.approvalMode);
+    case "task-status":
+      return renderProgress(env, block.progress);
+    case "tasks":
+      return renderTaskList(env, block.tasks, block.activeId);
+    case "raw":
+      return block.text;
+    case "command-preview":
+      return renderCommandPreview(env, block.preview, block.needsConfirm, { manual: block.manual });
+    case "git-view":
+      return renderGitView(env, block.view);
+    case "git-operation":
+      return renderGitOperation(env, block.preview, { manual: block.manual });
+    case "git-result":
+      return renderGitResult(env, block.title, block.lines);
+    case "fs-view":
+      return renderFsView(env, block.title, block.lines, { diff: block.diff, ...(block.footer ? { footer: block.footer } : {}) });
+    case "task-summary":
+      return renderTaskSummary(env, block.summary);
     case "version":
       return [
         `${INDENT}${env.style.bold("ZERO GRAVITY")} ${block.version}`,
@@ -287,6 +311,6 @@ export function renderBlock(env: RenderEnv, block: OutputBlock): string {
   }
 }
 
-export function renderGoodbye(env: RenderEnv): string {
-  return `${INDENT}${env.style.dim("Session ended. History was in memory only and has not been saved.")}`;
+export function renderGoodbye(env: RenderEnv, saved: string | null = null): string {
+  return `${INDENT}${env.style.dim(saved ? `Session ended. ${saved}` : "Session ended. History was in memory only and has not been saved.")}`;
 }

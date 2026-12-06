@@ -1,3 +1,5 @@
+import { openSecurity } from "../security/factory";
+import type { ReportEnv } from "../security/report";
 import readline from "node:readline";
 import type { TerminalInfo } from "../platform/detect";
 import { renderStartup } from "../ui/banner";
@@ -15,6 +17,40 @@ import { ContextManager } from "../context/context-manager";
 import { ContextError } from "../context/context-errors";
 import { policyFromSettings } from "../context/context-policy";
 import { defaultConfig, type Config } from "../config/schema";
+import { AgentController } from "../agent/agent-controller";
+import { createProposer } from "../agent/execution/change-proposer";
+import { FsToolGateway } from "../agent/execution/fs-gateway";
+import { CommandToolGateway } from "../agent/execution/command-gateway";
+import { createCommandProposer } from "../agent/execution/command-proposer";
+import { CompositeToolGateway } from "../agent/execution/composite-gateway";
+import { CommandEngine, type PlatformFacts } from "../execution/command-engine";
+import type { ProcessManager } from "../execution/process-manager";
+import { ExecController } from "./exec-session";
+import { GitController } from "./git-session";
+import { McpService } from "../mcp/service";
+import { McpToolGateway } from "../agent/execution/mcp-gateway";
+import { ExtensionService } from "../extensions/service";
+import { allowedCapabilities, RestrictedGateway, toolAllowed } from "../extensions/agents/agent-permissions";
+import { withGuidance } from "../extensions/guided-backend";
+import type { ChatBackend } from "../providers/backend";
+import { createMcpProposer } from "../agent/execution/mcp-proposer";
+import type { McpSettings } from "../config/schema";
+import { MemoryController } from "./memory-session";
+import { MemoryManager } from "../memory/memory-manager";
+import { SessionManager } from "../memory/session-manager";
+import { Layout, MemoryStore, projectIdFor } from "../memory/memory-store";
+import type { OsFamily } from "../platform/detect";
+import { GitManager } from "../git/git-manager";
+import { createAdvancedService } from "../workflows/factory";
+import type { AdvancedService } from "../workflows/service";
+import { GitRunner } from "../git/git-runner";
+import { GitToolGateway } from "../agent/execution/git-gateway";
+import { createCommitSuggester, createConflictExplainer, createGitProposer } from "../agent/execution/git-proposer";
+import type { FilesystemManager } from "../filesystem/filesystem-manager";
+import { openWorkspace, type Workspace, type WorkspaceInput } from "../filesystem/workspace";
+import type { ToolGateway } from "../agent/execution/tool-gateway";
+import { buildTaskSummary, summaryToText } from "../agent/reporting/task-summary";
+import { renderAgentEvent } from "../ui/agent-renderer";
 import { runTurn } from "./engine";
 import type { OutputBlock } from "./output";
 import type { ChatRuntime } from "./runtime";
@@ -39,7 +75,23 @@ export interface ChatLoopOptions {
   /** The `streaming` setting. False asks providers for one complete response instead of a stream. */
   streaming?: boolean;
   /** Context, network and system-prompt settings. Defaults are used for anything omitted. */
-  config?: Pick<Config, "context" | "network" | "systemPrompt">;
+  config?: Pick<Config, "context" | "network" | "systemPrompt" | "approvalMode" | "agent"> & Partial<Pick<Config, "filesystem" | "execution" | "git" | "memory" | "sessions" | "mcp" | "extensions" | "advanced" | "security">>;
+  /** Where zg was started. Without it, file access is off (used by tests and embedding). */
+  workspace?: WorkspaceInput;
+  /** Command execution facts. Defaults to the real host; tests inject their own. */
+  /** Memory and saved sessions (Phase 9). Without it nothing is saved and /memory and /session say so. */
+  memory?: { dataDir: string; os: OsFamily; /** Overrides the project folder found by the workspace. */ projectRoot?: string; saveSetting?: (key: string, value: boolean) => Promise<void>; /** Session id (or prefix) to resume at start. */ resume?: string | null };
+  /** MCP servers and integrations (Phase 10). Without it /mcp and /integrations say MCP is not set up. */
+  /** Advanced coding features (Phase 12): where zg keeps its index, and the environment language servers inherit from. */
+  advanced?: { dataDir: string; os: OsFamily; env: Readonly<Record<string, string | undefined>> };
+  /** Security (Phase 13): where the audit log and saved approvals live. Without it they are kept in memory for this session only. */
+  security?: { dataDir: string; os: OsFamily; env: Readonly<Record<string, string | undefined>> };
+  mcp?: { dataDir: string; os: OsFamily; isTermux?: boolean; env: Readonly<Record<string, string | undefined>>; projectRoot?: string | null; /** Persists new MCP settings to the config file. */ save?: (next: McpSettings) => Promise<void> };
+  /** Skills, plugins and custom agents (Phase 11). Without it /skills, /plugins and /agents say they are not set up. */
+  extensions?: { dataDir: string; os: OsFamily; termux?: boolean; env: Readonly<Record<string, string | undefined>>; projectRoot?: string | null; /** Builds a backend for an agent that names its own provider (null when it is not ready). */ backendFor?: (provider: string, model: string | null) => Promise<ChatBackend | null>; /** Overrides the Node.js flag check (tests). */ permissionFlag?: () => string | null };
+  exec?: { platform?: PlatformFacts; env?: Readonly<Record<string, string | undefined>>; processes?: ProcessManager; customEnvVar?: string | null };
+  /** Tool gateway for agent steps. Phase 5 has none (steps that need tools are reported as blocked). */
+  gateway?: ToolGateway;
   session: ChatSession;
   version: string;
   terminal: TerminalInfo;
@@ -65,9 +117,214 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   const settings = {
     context: options.config?.context ?? defaultConfig().context,
     network: options.config?.network ?? defaultConfig().network,
+    approvalMode: defaultConfig().approvalMode,
+    agent: defaultConfig().agent,
+    filesystem: defaultConfig().filesystem,
+    execution: defaultConfig().execution,
+    git: defaultConfig().git,
+    memory: defaultConfig().memory,
+    sessions: defaultConfig().sessions,
+    mcp: defaultConfig().mcp,
+    extensions: defaultConfig().extensions,
+    advanced: defaultConfig().advanced,
+    security: defaultConfig().security,
   };
   const systemPrompt = options.config?.systemPrompt ?? null;
+  settings.approvalMode = options.config?.approvalMode ?? defaultConfig().approvalMode;
+  settings.agent = options.config?.agent ?? defaultConfig().agent;
+  settings.filesystem = options.config?.filesystem ?? defaultConfig().filesystem;
+  settings.execution = options.config?.execution ?? defaultConfig().execution;
+  settings.git = options.config?.git ?? defaultConfig().git;
+  settings.memory = options.config?.memory ?? defaultConfig().memory;
+  settings.sessions = options.config?.sessions ?? defaultConfig().sessions;
+  settings.mcp = options.config?.mcp ?? defaultConfig().mcp;
+  settings.advanced = options.config?.advanced ?? defaultConfig().advanced;
+  settings.security = options.config?.security ?? defaultConfig().security;
+  settings.extensions = options.config?.extensions ?? defaultConfig().extensions;
+  const workspace: Workspace | null = options.workspace ? await openWorkspace(options.workspace, () => settings.filesystem, () => settings.approvalMode, options.now) : null;
+  // The central security engine: every guarded layer below gets it, so nothing sensitive bypasses it.
+  const secOpened = await openSecurity({ configDir: options.security?.dataDir ?? "", projectRoot: workspace?.manager?.root ?? null, settings: () => settings.security, persist: options.security !== undefined, now });
+  const secEngine = secOpened.engine;
+  const secReport: ReportEnv = { engine: secEngine, projectRoot: workspace?.manager?.root ?? null, projectPolicyProblem: secOpened.projectPolicyProblem, projectPolicyFile: secOpened.projectPolicyFile, platform: options.security?.os ?? "linux", configDir: options.security?.dataDir ?? "", env: options.security?.env ?? {} };
+  workspace?.manager?.setSecurity(secEngine);
   const contextManager = new ContextManager(session, () => policyFromSettings(settings.context));
+  const fsGateway = (manager: FilesystemManager): ToolGateway =>
+    new FsToolGateway({
+      fs: manager,
+      settings: () => settings.filesystem,
+      approvalMode: () => settings.approvalMode,
+      repairs: 1,
+      proposer: createProposer({
+        backend: () => runtime.backend,
+        network: () => settings.network,
+        policy: () => policyFromSettings(settings.context),
+        repairs: () => settings.agent.maxPlanRepairs,
+        onUsage: (usage) => session.recordRequest(usage),
+      }),
+    });
+  const platformFacts: PlatformFacts = options.exec?.platform ?? hostPlatform();
+  const cmdProposer = createCommandProposer({
+    backend: () => runtime.backend,
+    network: () => settings.network,
+    policy: () => policyFromSettings(settings.context),
+    repairs: () => settings.agent.maxPlanRepairs,
+    onUsage: (usage) => session.recordRequest(usage),
+  });
+  let exec: ExecController | null = null;
+  let commandGateway: ToolGateway | null = null;
+  let git: GitController | null = null;
+  let gitMgr: GitManager | null = null;
+  let adv: AdvancedService | null = null;
+  let gitGateway: ToolGateway | null = null;
+  if (workspace?.manager) {
+    const engine = new CommandEngine({
+      validator: workspace.manager.validator,
+      settings: () => settings.execution,
+      approvalMode: () => settings.approvalMode,
+      platform: platformFacts,
+      env: options.exec?.env ?? process.env,
+      customEnvVar: () => options.exec?.customEnvVar ?? null,
+      ...(options.exec?.processes ? { processes: options.exec.processes } : {}),
+      now,
+    });
+    engine.setSecurity(secEngine);
+    const parts = { fs: workspace.manager, proposer: cmdProposer, settings: () => settings.execution, platform: platformFacts, repairs: 1 };
+    exec = new ExecController(engine, parts);
+    commandGateway = new CommandToolGateway({ engine, ...parts });
+    const fsm = workspace.manager;
+    const gitAi = {
+      backend: () => runtime.backend,
+      network: () => settings.network,
+      policy: () => policyFromSettings(settings.context),
+      repairs: () => settings.agent.maxPlanRepairs,
+      onUsage: (usage: Parameters<typeof session.recordRequest>[0]) => session.recordRequest(usage),
+    };
+    const gitManager = new GitManager({
+      runner: new GitRunner({ engine, settings: () => settings.git, windows: platformFacts.os === "windows" }),
+      settings: () => settings.git,
+      approvalMode: () => settings.approvalMode,
+      projectRoot: fsm.root,
+      readFile: async (p) => (await fsm.readForModel(p)).content,
+      fileHash: async (p) => {
+        try {
+          return (await fsm.readForModel(p)).hash;
+        } catch {
+          return null;
+        }
+      },
+      suggester: createCommitSuggester(gitAi),
+    });
+    gitManager.setSecurity(secEngine);
+    fsm.setApplyHooks(gitManager.hooks());
+    gitMgr = gitManager;
+    git = new GitController(gitManager, createConflictExplainer(gitAi));
+    gitGateway = new GitToolGateway({ git: gitManager, proposer: createGitProposer(gitAi), settings: () => settings.git, repairs: 1 });
+  }
+  if (workspace?.manager && options.advanced) {
+    const ao = options.advanced;
+    adv = await createAdvancedService({ fs: workspace.manager, dataDir: ao.dataDir, os: ao.os, env: ao.env, config: () => ({ advanced: settings.advanced, filesystem: settings.filesystem, network: settings.network, context: settings.context }), backend: () => runtime.backend, git: () => gitMgr, width: () => (output as { columns?: number }).columns ?? 80 });
+  }
+  let mcpService: McpService | null = null;
+  let mcpGateway: ToolGateway | null = null;
+  let ext: ExtensionService | null = null;
+  let mainGateway: ToolGateway | null = null;
+  const mcpProposer = createMcpProposer({
+    backend: () => runtime.backend,
+    network: () => settings.network,
+    policy: () => policyFromSettings(settings.context),
+    repairs: () => settings.agent.maxPlanRepairs,
+    onUsage: (usage) => session.recordRequest(usage),
+  });
+  if (options.extensions) {
+    const xo = options.extensions;
+    const fsm = workspace?.manager ?? null;
+    ext = new ExtensionService({
+      dataDir: xo.dataDir,
+      os: xo.os,
+      termux: xo.termux ?? xo.os === "android",
+      env: xo.env,
+      projectRoot: xo.projectRoot ?? fsm?.root ?? null,
+      zgVersion: options.version,
+      settings: () => settings.extensions,
+      config: () => ({ ...settings, streaming: streamingSetting }),
+      currentBackend: () => runtime.backend,
+      ...(xo.backendFor ? { backendFor: xo.backendFor } : {}),
+      gatewayFor: (def) =>
+        new RestrictedGateway(
+          new CompositeToolGateway({ files: fsm ? fsGateway(fsm) : null, commands: commandGateway, git: gitGateway, mcp: new McpToolGateway({ ...(mcpService ? { mcp: mcpService.manager } : {}), sources: [ext!.pluginTools], approvalMode: () => settings.approvalMode, repairs: 1, proposer: mcpProposer, security: secEngine, toolFilter: () => (id) => toolAllowed(def, id) }) }),
+          () => allowedCapabilities(def),
+        ),
+      available: () => mainGateway?.available(),
+      ...(fsm ? { readProjectFile: async (p: string) => (await fsm.readForModel(p)).content } : {}),
+      ...(xo.permissionFlag ? { permissionFlag: xo.permissionFlag } : {}),
+    });
+  }
+  if (options.mcp) {
+    const mo = options.mcp;
+    mcpService = new McpService({
+      settings: () => settings.mcp,
+      update: async (next) => {
+        if (mo.save) await mo.save(next);
+        settings.mcp = next; // the live session sees the change at once
+      },
+      configDir: mo.dataDir,
+      env: mo.env,
+      windows: mo.os === "windows",
+      termux: mo.isTermux ?? mo.os === "android",
+      projectRoot: () => mo.projectRoot ?? workspace?.manager?.root ?? null,
+      now,
+    });
+  }
+  if (options.mcp || ext) {
+    mcpGateway = new McpToolGateway({
+      ...(mcpService ? { mcp: mcpService.manager } : {}),
+      ...(ext ? { sources: [ext.pluginTools] } : {}),
+      approvalMode: () => settings.approvalMode,
+      repairs: 1,
+      proposer: mcpProposer,
+      security: secEngine,
+      toolFilter: () => ext?.agents.toolFilter() ?? null,
+    });
+  }
+  let memoryCtl: MemoryController | null = null;
+  const background: string[] = [];
+  if (options.memory) {
+    const mo = options.memory;
+    const root = mo.projectRoot ?? workspace?.manager?.root ?? null;
+    const project = root ? await projectIdFor(root, mo.os) : null;
+    const store = new MemoryStore(new Layout(mo.dataDir, mo.os), now);
+    memoryCtl = new MemoryController({
+      memory: new MemoryManager({ store, settings: () => settings.memory, project, now }),
+      sessions: new SessionManager({ store, settings: () => settings.sessions, project, os: mo.os, now }),
+      session,
+      runtime,
+      memorySettings: () => settings.memory,
+      sessionSettings: () => settings.sessions,
+      timeoutMs: () => settings.network.requestTimeoutSeconds * 1000,
+      ...(mo.saveSetting ? { saveSetting: mo.saveSetting } : {}),
+      dataDir: mo.dataDir,
+      onProblem: (t) => background.push(t),
+    });
+  }
+  let effectiveSystem: string | null = systemPrompt;
+  if (!options.gateway && (workspace?.manager || mcpGateway)) {
+    const composite = new CompositeToolGateway({ files: workspace?.manager ? fsGateway(workspace.manager) : null, commands: commandGateway, git: gitGateway, mcp: mcpGateway });
+    mainGateway = ext ? new RestrictedGateway(composite, () => ext?.agents.allowedCaps() ?? null) : composite;
+  }
+  if (ext) {
+    await ext.refresh().catch(() => undefined);
+  }
+  const guided = (): ChatBackend | null => {
+    const b = runtime.backend;
+    return b && ext ? withGuidance(b, () => ext?.guidance() ?? "") : b;
+  };
+  const agent = new AgentController({
+    backend: guided,
+    config: () => ({ ...settings, streaming: streamingSetting }),
+    ...(options.gateway ? { gateway: options.gateway } : mainGateway ? { gateway: mainGateway } : {}),
+    now,
+    onUsage: (usage) => session.recordRequest(usage),
+  });
   const env = (): RenderEnv => ({ style, width: getTerminalWidth(output) });
   const println = (text: string): void => {
     output.write(`${text}\n`);
@@ -97,7 +354,9 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   });
   // Closing an interactive terminal (Ctrl+D) abandons any running request. For piped input, EOF just means
   // "no more lines": a request already running must still be allowed to finish and print.
+  let rlClosed = false;
   rl.on("close", () => {
+    rlClosed = true;
     if (interactive || exitReason !== "eof") inflight?.abort();
   });
 
@@ -106,9 +365,19 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     chat: runtime,
     signal,
     streaming: streamingSetting,
+    agent,
     context: contextManager,
+    workspace,
+    exec,
+    git,
+    memory: memoryCtl,
+    mcp: mcpService,
+    ext,
+    adv,
+    sec: secReport,
+    live: { write: (t) => println(t), style, width: () => getTerminalWidth(output) },
     settings,
-    systemPrompt,
+    systemPrompt: effectiveSystem,
     version: options.version,
     terminal: {
       interactive,
@@ -128,6 +397,39 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   };
   const notice = (level: "info" | "warn" | "error", text: string): void => println(`${renderNotice(env(), level, text)}\n`);
 
+  // Live task progress. Agent events are rendered here; the controller never touches the terminal.
+  let stepWriter: StreamRenderer | null = null;
+  agent.bus.subscribe((e) => {
+    const agentEnv = { style, width: getTerminalWidth(output) };
+    const title = (id: string): string | null => agent.stepTitle(e.taskId, id);
+    if (e.type === "task_created") spinner.start(`Understanding the task${symbolsFor(style.unicode).ellipsis}`);
+    else if (e.type === "task_analyzed") {
+      spinner.stop();
+      if (!e.needsClarification) spinner.start(`Planning${symbolsFor(style.unicode).ellipsis}`);
+    } else if (e.type === "plan_validated" && !e.valid) {
+      spinner.stop();
+      spinner.start(`Asking the model to correct the plan${symbolsFor(style.unicode).ellipsis}`);
+    } else if (e.type === "step_progress") {
+      stepWriter?.push(e.text);
+    } else {
+      stepWriter?.finish();
+      stepWriter = null;
+      const line = renderAgentEvent(agentEnv, e, title);
+      if (line !== null) {
+        spinner.stop();
+        println(line);
+      }
+      if (e.type === "step_started") stepWriter = new StreamRenderer({ write: (t) => void output.write(t), width: () => getTerminalWidth(output), indent: "      " });
+      if (e.type === "task_finished" && (e.status === "completed" || e.status === "incomplete")) {
+        const view = agent.list().find((t) => t.id === e.taskId);
+        if (view) {
+          session.add("user", `[Agent task ${view.id}] ${view.request}`);
+          session.add("assistant", summaryToText(buildTaskSummary(view)));
+        }
+      }
+    }
+  });
+
   async function requestReply(text: string): Promise<void> {
     const backend = runtime.backend;
     if (backend === null) {
@@ -141,7 +443,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     // The new message is sent with the history but only becomes part of the history if the turn completes.
     let prepared;
     try {
-      prepared = contextManager.prepare({ text, provider: view.providerId ?? backend.id, model: view.model, systemPrompt });
+      prepared = contextManager.prepare({ text, provider: view.providerId ?? backend.id, model: view.model, systemPrompt: effectiveSystem });
     } catch (err) {
       inflight = null;
       if (!(err instanceof ContextError)) throw err;
@@ -222,6 +524,12 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
 
   /** Returns true when the loop should end. */
   async function handleLine(raw: string): Promise<boolean> {
+    if (memoryCtl || ext) {
+      const base = memoryCtl ? await memoryCtl.systemPrompt(systemPrompt) : systemPrompt;
+      const g = ext?.guidance() ?? "";
+      effectiveSystem = g === "" ? base : `${base ?? ""}${base ? "\n\n" : ""}${g}`;
+    }
+    for (const b of background.splice(0)) notice("warn", b);
     const text = sanitizeForDisplay(raw).trim();
     if (text === "") return false;
 
@@ -234,6 +542,9 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
         outcome = await executeSlashCommand(parsed, slashContext(controller.signal));
       } finally {
         inflight = null;
+        spinner.stop();
+        stepWriter?.finish();
+        stepWriter = null;
       }
       if (outcome.effect === "exit") {
         exitReason = "command";
@@ -254,8 +565,20 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   printStartup();
   for (const text of options.notices ?? []) notice("warn", redactSecrets(text));
 
+  if (memoryCtl) {
+    const mc = memoryCtl;
+    println(`  ${style.dim(`Session ${session.shortId} ${style.unicode ? "·" : "-"} ${mc.saving ? `saved on this computer for ${settings.sessions.retentionDays === 0 ? "as long as you keep it" : `${settings.sessions.retentionDays} days`}` : "not saved"} ${style.unicode ? "·" : "-"} memory ${settings.memory.enabled ? "on" : "off"}`)}\n`);
+    if (options.memory?.resume) {
+      rl.pause(); // piped lines must wait: the loop below is not reading yet
+      const outcome = await executeSlashCommand({ name: "session", args: `resume ${options.memory.resume}` }, slashContext(new AbortController().signal));
+      printBlocks(outcome.blocks);
+      rl.resume();
+    }
+  }
+
   const prompt = (): void => {
-    if (interactive) rl.prompt();
+    // Ctrl+D can close the terminal while a response is still streaming; prompting a closed interface throws.
+    if (interactive && !rlClosed) rl.prompt();
   };
 
   try {
@@ -275,12 +598,36 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   } finally {
     spinner.stop();
     rl.close();
+    // Servers zg started are stopped when the chat ends (only the ones it started itself).
+    await mcpService?.manager.shutdown();
+    await ext?.shutdown();
+    await adv?.lsp.stopAll();
     // Make sure nothing keeps the process alive: a TTY stdin left flowing (for example after Ctrl+D
     // arrives while a response is streaming) would otherwise stop Node from exiting.
     options.input.pause?.();
   }
 
   if (interactive && exitReason !== "command") output.write("\n");
-  println(renderGoodbye(env()));
+  let saved: string | null = null;
+  if (memoryCtl) {
+    const mc = memoryCtl;
+    const wait = mc.hasSaved && settings.sessions.autoSummarize && runtime.backend !== null;
+    if (wait) spinner.start(`Saving the session summary${symbolsFor(style.unicode).ellipsis}`);
+    const fin = await mc.finalize(AbortSignal.timeout(Math.max(5, settings.network.requestTimeoutSeconds) * 1000));
+    spinner.stop();
+    for (const b of background.splice(0)) notice("warn", b);
+    if (fin.note) notice("warn", fin.note);
+    if (mc.hasSaved) saved = `Session ${session.shortId} was saved on this computer${fin.summary ? ` with a ${fin.summary === "ai" ? "summary" : "plain summary"}` : ""}${fin.remembered ? " and added to project memory" : ""}. Continue it later with: zg sessions resume ${session.shortId}`;
+    else saved = settings.sessions.autoSave ? "Nothing was saved (the session had no messages, or there is no project folder)." : "Session saving is off (sessions.autoSave), so nothing was saved.";
+  }
+  println(renderGoodbye(env(), saved));
   return exitReason;
+}
+
+/** What the host looks like to the command engine (Termux is detected separately from other Linux). */
+function hostPlatform(): PlatformFacts {
+  const termux = Boolean(process.env["TERMUX_VERSION"]) || (process.env["PREFIX"]?.includes("com.termux") ?? false);
+  const raw = process.platform as string;
+  const os = termux || raw === "android" ? "android" : raw === "linux" ? "linux" : raw === "darwin" ? "macos" : raw === "win32" ? "windows" : "other";
+  return { os, isTermux: termux };
 }

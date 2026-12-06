@@ -34,7 +34,7 @@ export async function systemChecks(ctx: CliContext): Promise<Check[]> {
   const win = ctx.platform.os === "windows";
   const [git, npm] = await Promise.all([probe("git", ["--version"], { windows: win, env: ctx.env }), probe("npm", ["--version"], { windows: win, env: ctx.env })]);
   const checks: Check[] = [
-    { id: "zg-version", label: "ZERO GRAVITY", status: "info", detail: `version ${VERSION} (pre-release, not published to npm)` },
+    { id: "zg-version", label: "ZERO GRAVITY", status: "info", detail: `version ${VERSION}` },
     git.ok
       ? { id: "git", label: "Git", status: "pass", detail: git.text }
       : { id: "git", label: "Git", status: "warn", detail: `${git.text}; Git features are unavailable`, hint: ctx.platform.isTermux ? "install it with: pkg install git" : "install Git from https://git-scm.com/downloads" },

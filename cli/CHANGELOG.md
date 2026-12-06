@@ -2,9 +2,14 @@
 
 All notable changes to ZERO GRAVITY (`zg`) are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/): MAJOR for incompatible changes, MINOR for backwards-compatible features, PATCH for backwards-compatible fixes.
 
-## [0.1.0] - Unreleased
+## [Unreleased]
 
-First release candidate. Nothing has been published to npm yet; the date is added when it is.
+### Fixed
+- `zg doctor` no longer says "pre-release, not published to npm" (it did in 0.1.0, which is already on npm).
+
+## [0.1.0] - 2026-12-06
+
+First release, published to npm as `@zero-gravity/zero-gravity`. Windows is partially verified, Termux and Intel macOS are unverified; see `docs/COMPATIBILITY.md`. The zod 3.x memory-exhaustion advisory (GHSA-mrhx-c7xc-m3w5) is an accepted, documented risk.
 
 ### Added
 - Interactive terminal chat with streaming responses, slash commands, context budgeting and manual compaction.

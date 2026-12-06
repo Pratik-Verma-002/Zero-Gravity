@@ -14,17 +14,17 @@ export const site = {
   command: "zg",
   tagline: "An independent AI coding terminal.",
   description:
-    "ZERO GRAVITY (zg) is an independent, cross-platform AI coding terminal built with TypeScript. It is pre-release and not published to npm yet. It has a multi-provider streaming chat, agents and task plans, reviewed file edits, approved command execution, Git integration, memory and sessions, MCP, skills and plugins, advanced coding helpers and a central permission system. Automated tests run on Linux; other platforms are unverified.",
+    "ZERO GRAVITY (zg) is an independent, cross-platform AI coding terminal built with TypeScript. It is an early release (0.1.0), available on npm. It has a multi-provider streaming chat, agents and task plans, reviewed file edits, approved command execution, Git integration, memory and sessions, MCP, skills and plugins, advanced coding helpers and a central permission system. Automated tests run on Linux; other platforms are unverified.",
   version: "0.1.0",
   url: siteUrl,
   /** null until configured: the UI then shows a disabled "link pending" state instead of a dead link. */
   repoUrl: repoUrl === "" ? null : repoUrl,
   npmPackage: "@zero-gravity/zero-gravity",
   /**
-   * Flip to true ONLY after `npm view @zero-gravity/zero-gravity` shows a published
-   * version. Until then every install command is labelled "coming soon".
+   * Published 2026-12-06 (`npm view @zero-gravity/zero-gravity` shows 0.1.0; install verified by the maintainer).
+   * Keep this true only while a version is available on npm.
    */
-  npmPublished: false,
+  npmPublished: true,
 } as const;
 
 export function repoHref(path = ""): string | null {

@@ -10,7 +10,7 @@ export function renderBanner(style: Style): string {
     "",
     `  ${style.accent(mark)} ${style.brand(PRODUCT_NAME)} ${style.dim(`v${VERSION}`)}`,
     `  ${style.dim("An independent AI coding terminal.")}`,
-    `  ${style.dim("Phase 1 foundation: the AI agent is not implemented yet.")}`,
+    `  ${style.dim("Type a message to start, or /help for commands.")}`,
     "",
   ];
   return lines.join("\n");
@@ -77,6 +77,9 @@ export function renderStartup(style: Style, info: StartupInfo): string {
     row("Session", `${style.ok("Active")} ${style.dim(`${sym.info} ${info.sessionId}`)}`),
     row("Status", connectionLabel(style, info.view)),
     row("Streaming", info.view.providerId === null ? style.dim("n/a") : info.streaming && info.view.supportsStreaming ? "on" : "off"),
+    ...(info.view.providerId === null
+      ? ["", `  ${style.gold("First run:")} no AI provider is set up yet.`, `  Run ${style.gold("zg provider")} to choose one. Keys are read`, `  from environment variables (see ${style.gold("zg auth")}).`]
+      : []),
     "",
     `  Type ${style.gold("/help")} to see available commands.`,
     `  ${style.dim("Ctrl+C cancels input or a response, Ctrl+D exits.")}`,

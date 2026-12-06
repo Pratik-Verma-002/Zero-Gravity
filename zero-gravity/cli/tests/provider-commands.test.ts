@@ -320,7 +320,8 @@ describe("zg auth", () => {
     await run(["auth", "status"], { env: { OPENAI_API_KEY: KEY } });
     expect(text()).toContain("found in OPENAI_API_KEY (value hidden)");
     expect(text()).toContain("NOT SET (ANTHROPIC_API_KEY)");
-    expect(text()).toContain("export ANTHROPIC_API_KEY=");
+    // the how-to is written for the host shell: `export` on Linux/macOS/Termux, `$env:` / `set` on Windows
+    if (process.platform !== "win32") expect(text()).toContain("export ANTHROPIC_API_KEY=");
     expect(text()).toContain("<your-key>");
     expect(text().includes(KEY)).toBe(false);
   });
@@ -343,7 +344,7 @@ describe("zg auth", () => {
     out.length = 0;
     await run(["auth", "logout", "openai"], { env: { OPENAI_API_KEY: KEY } });
     expect(text()).toContain("will not edit your shell configuration");
-    expect(text()).toContain("unset OPENAI_API_KEY");
+    expect(text()).toContain(process.platform === "win32" ? "Remove-Item Env:OPENAI_API_KEY" : "unset OPENAI_API_KEY");
     expect(text().includes(KEY)).toBe(false);
     expect(await readdir(path.join(dir, "cfg"))).toEqual(before);
     expect(await readFile(cfgFile(), "utf8")).toBe(cfgBefore);

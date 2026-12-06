@@ -15,23 +15,25 @@ concurrency:
 
 jobs:
   cli:
-    name: CLI (${{ matrix.os }}, Node 22)
+    name: CLI (${{ matrix.os }}, Node ${{ matrix.node }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # ubuntu-24.04-arm is the native Linux ARM64 runner (macos-latest is Apple Silicon; windows-latest is x64).
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]
+        node: [22, 24]
     defaults:
       run:
         working-directory: cli
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: ${{ matrix.node }}
       - name: Install dependencies
         run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
       - run: npm run typecheck
@@ -43,11 +45,39 @@ jobs:
           node dist/index.js --version
           node dist/index.js --help
           node dist/index.js doctor
+          node dist/index.js diagnostics --json > /dev/null
+      - name: Package checks (metadata, tarball contents, no secrets)
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        run: npm run release:check -- --pack
+      - name: Install the packed tarball globally into a temporary prefix and run zg
+        run: |
+          set -e
+          PREFIX="$RUNNER_TEMP/zg-prefix"
+          mkdir -p "$RUNNER_TEMP/zg-pack"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/zg-pack"
+          npm install -g --prefix "$PREFIX" "$RUNNER_TEMP"/zg-pack/*.tgz
+          ROOT="$(npm root -g --prefix "$PREFIX")"
+          echo "Installed package folder: $ROOT/@zero-gravity/zero-gravity"
+          ls "$ROOT/@zero-gravity/zero-gravity" "$ROOT/@zero-gravity/zero-gravity/dist" | head -20
+          # Run the installed entry point directly. Git Bash's "zg" shim mixes C:\ and /c/ paths on Windows runners,
+          # which would test the shell, not the package. The bin link itself is checked on Linux and macOS below.
+          ZG="$ROOT/@zero-gravity/zero-gravity/dist/index.js"
+          node "$ZG" --version
+          node "$ZG" --help > /dev/null
+          node "$ZG" doctor
+          node "$ZG" diagnostics --json > /dev/null
+          if [ "$RUNNER_OS" != "Windows" ]; then
+            export PATH="$PREFIX/bin:$PATH"
+            zg --version
+          fi
+      - name: Large-project benchmark (generated fixtures only)
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        run: npx tsx scripts/stress.mts medium
       - name: Audit production dependencies
-        if: matrix.os == 'ubuntu-latest'
-        run: npm audit --omit=dev --audit-level=high
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        run: npm run audit:gate
       - name: License check
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
         run: npm run license:check
 
   website:
@@ -57,10 +87,10 @@ jobs:
       run:
         working-directory: website
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Install dependencies
@@ -76,12 +106,13 @@ jobs:
 
   dependency-review:
     name: Dependency review
-    if: github.event_name == 'pull_request'
+    # Needs the Dependency graph (and GitHub Advanced Security on private repositories); skipped where that is unavailable.
+    if: github.event_name == 'pull_request' && github.event.repository.private == false
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - uses: actions/dependency-review-action@v4

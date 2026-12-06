@@ -1,7 +1,16 @@
 {
-  "name": "zero-gravity-cli",
+  "name": "@zero-gravity/zero-gravity",
   "version": "0.1.0",
-  "description": "ZERO GRAVITY (zg): an independent AI coding terminal. Phase 1 foundation: no AI agent yet.",
+  "description": "ZERO GRAVITY (zg): an independent AI coding terminal. Multi-provider chat, agents, file editing, commands, Git, MCP, plugins and a permission system.",
+  "homepage": "https://github.com/Pratik-Verma-002/Zero-Gravity#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pratik-Verma-002/Zero-Gravity.git",
+    "directory": "cli"
+  },
+  "bugs": {
+    "url": "https://github.com/Pratik-Verma-002/Zero-Gravity/issues"
+  },
   "type": "module",
   "bin": {
     "zg": "./dist/index.js"
@@ -9,7 +18,9 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md",
+    "THIRD-PARTY-NOTICES.md"
   ],
   "engines": {
     "node": ">=22"
@@ -21,9 +32,13 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "license:check": "npx --yes license-checker-rseidelsohn --production --onlyAllow \"MIT;ISC;BSD-2-Clause;BSD-3-Clause;Apache-2.0;0BSD;CC0-1.0;Unlicense;BlueOak-1.0.0\"",
-    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+    "prepublishOnly": "npm run typecheck && npm run lint && npm run test && npm run build && node scripts/release-check.mjs --pack",
+    "release:check": "node scripts/release-check.mjs",
+    "pack:check": "npm pack --dry-run --json > /dev/null && node scripts/release-check.mjs --pack",
+    "audit:gate": "node scripts/audit-gate.mjs"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "chalk": "^5.6.2",
     "commander": "^13.1.0",
     "zod": "^3.25.76"
@@ -38,6 +53,20 @@
     "typescript-eslint": "^8.38.0",
     "vitest": "^3.2.4"
   },
-  "keywords": ["cli", "ai", "coding", "terminal", "zero-gravity"],
-  "license": "MIT"
+  "keywords": [
+    "cli",
+    "ai",
+    "coding",
+    "terminal",
+    "agent",
+    "mcp",
+    "llm",
+    "developer-tools",
+    "zero-gravity",
+    "zg"
+  ],
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
 }
