@@ -17,5 +17,12 @@ All 8 CLI jobs failed at ESLint with the same 56 errors (typecheck had passed; t
 ## Measured here
 Packed tarball: 73 files, 375 kB (1358 kB unpacked). Extracted into a temporary prefix with only the production dependency closure (93 packages): `zg --version`, `doctor`, `init`, `config`, piped `chat`, `diagnostics --json` ran; reinstall and removal left the config unchanged; a config with an unknown version is refused and left untouched.
 
+## CI result (2026-12-06)
+After several rounds of the maintainer's logs: lint (56 errors), vitest timeouts on slow machines (now 60 s), macOS test differences, a Ctrl+D readline bug, a real Windows bug (absolute Windows MCP command paths), Windows test fixtures (hard-coded POSIX platform, `URL.pathname` instead of `fileURLToPath`), website license check, and the zod advisory (audit gate) were fixed. The maintainer reports every CI job green. The assistant could not run Windows, macOS, real vitest, ESLint, tsup or Next here; all of those results come from the maintainer's CI.
+
 ## Not done / needs you
-Registry name check, lockfiles, real ESLint/vitest/tsup/Next builds, real `npm install -g`, Termux/Windows/macOS runs, trusted-publisher setup, Vercel deployment. Exact manual commands: `docs/RELEASING.md`.
+- Release approval (nothing is published). See the gate in `docs/PRODUCTION-READINESS.md` and the manual commands in `docs/RELEASING.md`.
+- Decide whether the accepted zod 3.x advisory is acceptable for 0.1.0, or migrate to zod 4 first.
+- Real Windows PowerShell check of `npm install -g` + `zg`; Termux and Intel macOS stay unverified.
+- `release.yml` / trusted publishing is untested; configure it on npm after the first manual publish.
+- Vercel: confirm the production site yourself; the assistant did not deploy or check it.
