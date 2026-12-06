@@ -3,6 +3,7 @@ import { addServer } from "../src/mcp/config";
 import { defaultConfig, type McpSettings } from "../src/config/schema";
 import { scriptedBackend } from "./helpers/agent-fixtures";
 import { startChat, waitFor, type Harness } from "./helpers/harness";
+import { hostBaseEnv, hostOs } from "./helpers/exec-fixtures";
 import { cleanupMcp, stdioServer, tmpDir } from "./helpers/mcp-fixtures";
 
 afterAll(cleanupMcp);
@@ -15,7 +16,7 @@ function chat(opts: { enabled?: boolean; withServer?: boolean } = {}): { h: Harn
   const h = startChat({
     backend: scriptedBackend(() => "plain reply"),
     config: { ...defaultConfig(), mcp },
-    mcp: { dataDir: dir, os: "linux", env: { PATH: process.env["PATH"] }, projectRoot: null, save: async (n) => void saved.push(n) },
+    mcp: { dataDir: dir, os: hostOs, env: { PATH: process.env["PATH"], ...hostBaseEnv() }, projectRoot: null, save: async (n) => void saved.push(n) },
   });
   return { h, saved, dir };
 }

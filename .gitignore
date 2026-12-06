@@ -12,5 +12,3 @@ next-env.d.ts
 .DS_Store
 npm-debug.log*
 *.log
-failed.txt
-new-failed*.txt

@@ -1,0 +1,696 @@
+CLI (windows-latest, Node 22)	Run npm run test	﻿2026-12-06T04:24:02.6272776Z ##[group]Run npm run test
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:24:02.6273273Z [36;1mnpm run test[0m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:24:02.6301187Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:24:02.6301861Z ##[endgroup]
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:24:03.2284280Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:24:03.2285012Z > zero-gravity@0.1.0 test
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:24:03.2286262Z > vitest run
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:24:03.2286494Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:24:03.9491053Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:24:03.9494543Z [1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mD:/a/Zero-Gravity/Zero-Gravity/cli[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:24:03.9495473Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3817601Z  [32m✓[39m tests/git-core.test.ts [2m([22m[2m62 tests[22m[2m)[22m[33m 56193[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3820157Z    [33m[2m✓[22m[39m repository detection (real Git in temporary repositories)[2m > [22mdetects a repository, its root, branch and HEAD [33m 428[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3824351Z    [33m[2m✓[22m[39m repository detection (real Git in temporary repositories)[2m > [22mfinds the root of a repository above the project folder (nested project directory) [33m 801[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3827076Z    [33m[2m✓[22m[39m repository detection (real Git in temporary repositories)[2m > [22mdetects detached HEAD, an unborn branch and linked worktrees [33m 1382[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3830067Z    [33m[2m✓[22m[39m repository detection (real Git in temporary repositories)[2m > [22mdetects bare repositories and repositories with a missing git program [33m 477[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3832352Z    [33m[2m✓[22m[39m repository detection (real Git in temporary repositories)[2m > [22mnever modifies the repository while detecting or reading status [33m 820[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3833853Z    [33m[2m✓[22m[39m repository detection (real Git in temporary repositories)[2m > [22mreads a repository with a hostile fsmonitor and hook configuration without running them [33m 3915[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3835112Z    [33m[2m✓[22m[39m status[2m > [22mlists modified, staged, untracked, deleted and renamed files from real Git data [33m 667[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3836053Z    [33m[2m✓[22m[39m status[2m > [22mapplies the display limit but keeps full counts [33m 728[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3838220Z    [33m[2m✓[22m[39m status[2m > [22mreports a clean repository, an unborn branch and ahead/behind when an upstream exists [33m 1400[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3840078Z    [33m[2m✓[22m[39m status[2m > [22mdetects merge conflicts and the merge in progress [33m 1337[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3842440Z    [33m[2m✓[22m[39m diff[2m > [22mshows working and staged diffs with real additions and deletions, and never changes files [33m 912[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3844522Z    [33m[2m✓[22m[39m diff[2m > [22mdiffs one file, commit comparisons, branch comparisons, renames and binary files [33m 1390[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3846469Z    [33m[2m✓[22m[39m diff[2m > [22mhides the contents of secret files and redacts secret-looking values in diffs [33m 427[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3848277Z    [33m[2m✓[22m[39m diff[2m > [22mtruncates large diffs with clear notices and keeps real totals [33m 630[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3850143Z    [33m[2m✓[22m[39m diff[2m > [22mterminal escape sequences in file names and contents cannot reach the screen [33m 396[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3852744Z    [33m[2m✓[22m[39m history, branches and remotes[2m > [22mlists recent commits with limits and inspects one commit, without e-mail addresses [33m 1541[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3855013Z    [33m[2m✓[22m[39m history, branches and remotes[2m > [22mlists branches with the current one marked, and no network access [33m 416[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3858067Z    [33m[2m✓[22m[39m history, branches and remotes[2m > [22mlists remotes with credentials removed and reports missing remotes [33m 573[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3865846Z    [33m[2m✓[22m[39m staging and unstaging (approval-gated)[2m > [22mpreviews exactly the named files, runs nothing until approved, then stages only those [33m 1605[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3868894Z    [33m[2m✓[22m[39m staging and unstaging (approval-gated)[2m > [22mrefuses wrong approvals, repeated use and discarded operations [33m 1971[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3872554Z    [33m[2m✓[22m[39m staging and unstaging (approval-gated)[2m > [22mnever stages everything: '.', folders, globs, -A, outside paths and unknown files are refused [33m 4757[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3885642Z    [33m[2m✓[22m[39m staging and unstaging (approval-gated)[2m > [22mnever stages secret files [33m 1085[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3887855Z    [33m[2m✓[22m[39m staging and unstaging (approval-gated)[2m > [22mdetects a file that changed between review and approval and stages nothing [33m 2167[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3890019Z    [33m[2m✓[22m[39m staging and unstaging (approval-gated)[2m > [22mstages deletions and handles files with spaces and brackets [33m 1565[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3892139Z    [33m[2m✓[22m[39m staging and unstaging (approval-gated)[2m > [22munstages selected files (keeping edits), including both halves of a staged rename [33m 3237[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3894153Z    [33m[2m✓[22m[39m staging and unstaging (approval-gated)[2m > [22mrespects read-only mode and git.staging=deny [33m 769[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3896085Z    [33m[2m✓[22m[39m commits (approval-gated)[2m > [22mshows a preview from the real staged state and creates the commit only after approval [33m 1354[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3898516Z    [33m[2m✓[22m[39m commits (approval-gated)[2m > [22mnever includes unstaged files and never amends, pushes or rewrites history [33m 1339[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3900583Z    [33m[2m✓[22m[39m commits (approval-gated)[2m > [22mrefuses empty stages, bad messages, secrets and in-progress rebase/conflict states [33m 1432[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3902717Z    [33m[2m✓[22m[39m commits (approval-gated)[2m > [22mdetects changes made between preview and approval (staged set, HEAD) and commits nothing [33m 2247[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3904845Z    [33m[2m✓[22m[39m commits (approval-gated)[2m > [22mis not usable in read-only mode or when git.commit=deny, and explains a missing identity [33m 1530[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3906919Z    [33m[2m✓[22m[39m commits (approval-gated)[2m > [22mwarns about long subjects, detached HEAD and unborn repositories in the preview [33m 1874[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3909244Z    [33m[2m✓[22m[39m commits (approval-gated)[2m > [22msuggests a message through the injected AI function: validated text only, with the staged diff as untrusted input [33m 984[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3911435Z    [33m[2m✓[22m[39m branches (approval-gated)[2m > [22mcreates a branch after approval and keeps uncommitted changes [33m 1620[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3913506Z    [33m[2m✓[22m[39m branches (approval-gated)[2m > [22mswitches only to existing local branches and refuses when tracked files have uncommitted changes [33m 2220[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3915463Z    [33m[2m✓[22m[39m branches (approval-gated)[2m > [22mdetects a change between preview and approval [33m 1150[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3917655Z    [33m[2m✓[22m[39m branches (approval-gated)[2m > [22mnever deletes branches (no such operation exists) and respects git.branches=deny [33m 329[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3919831Z    [33m[2m✓[22m[39m restore and discard protection[2m > [22mpreviews what discarding would affect, with the diff, and offers no way to discard [33m 1277[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3922321Z    [33m[2m✓[22m[39m review of changes (separating zg's changes from yours)[2m > [22mlabels files zg edited, files that already had your changes, and unrelated files; flags unexpected ones [33m 910[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3925973Z    [33m[2m✓[22m[39m review of changes (separating zg's changes from yours)[2m > [22mtreats every change as the user's when zg has edited nothing, and never stages or commits during review [33m 624[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:01.3929113Z    [33m[2m✓[22m[39m the runner is not a second command system[2m > [22mgit output cannot leak provider keys or custom endpoint keys [33m 383[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:03.6368107Z  [32m✓[39m tests/fs-core.test.ts [2m([22m[2m64 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 1586[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:03.6370237Z    [33m[2m✓[22m[39m project discovery and tree[2m > [22mrecognises project types, source dirs and config files [33m 532[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:19.7982401Z  [32m✓[39m tests/exec-core.test.ts [2m([22m[2m126 tests[22m[2m | [22m[33m5 skipped[39m[2m)[22m[33m 15634[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:19.7984643Z    [33m[2m✓[22m[39m running real processes through the engine[2m > [22mbounds captured output even for huge output, and still finishes [33m 521[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:19.7986346Z    [33m[2m✓[22m[39m timeouts, cancellation and cleanup[2m > [22mstops a command that exceeds the time limit and says so [33m 3248[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:19.7987682Z    [33m[2m✓[22m[39m timeouts, cancellation and cleanup[2m > [22mcancels on request, reports it, and a stubborn process is force-stopped only after the grace period [33m 1277[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:19.7989270Z    [33m[2m✓[22m[39m timeouts, cancellation and cleanup[2m > [22mcancelActive() stops what is running and reports whether anything was [33m 3234[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:19.7990693Z    [33m[2m✓[22m[39m timeouts, cancellation and cleanup[2m > [22mends the whole process tree, not just the first process [33m 2853[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:19.7992143Z    [33m[2m✓[22m[39m timeouts, cancellation and cleanup[2m > [22mreports the process as possibly still running if it cannot be stopped [33m 2074[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:19.7993305Z    [33m[2m✓[22m[39m process start-up problems[2m > [22menforces the concurrency limit and refuses a repeated operation id [33m 750[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:20.4571517Z  [32m✓[39m tests/providers-adapters.test.ts [2m([22m[2m70 tests[22m[2m)[22m[32m 130[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:21.1016014Z  [32m✓[39m tests/sec-core.test.ts [2m([22m[2m92 tests[22m[2m)[22m[32m 128[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:22.2528877Z  [32m✓[39m tests/memory-core.test.ts [2m([22m[2m37 tests[22m[2m)[22m[33m 462[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:27.0242072Z  [32m✓[39m tests/adv-features.test.ts [2m([22m[2m40 tests[22m[2m)[22m[33m 3956[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:27.0243910Z    [33m[2m✓[22m[39m code review engine[2m > [22mreviews only the lines a diff adds (Phase 8 Git), staged or not [33m 1178[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:29.6977969Z  [32m✓[39m tests/ext-agents.test.ts [2m([22m[2m33 tests[22m[2m)[22m[33m 1629[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:29.6980227Z    [33m[2m✓[22m[39m limits: depth, concurrency, time, recursion[2m > [22ma hanging run is cancelled by its time limit and reported as timed-out [33m 1023[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:36.1951737Z unknown command 'bogus'
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:36.1952665Z (run `zg --help` for usage)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:36.1993078Z  [32m✓[39m tests/provider-commands.test.ts [2m([22m[2m59 tests[22m[2m)[22m[33m 4765[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:36.1995128Z    [33m[2m✓[22m[39m doctor and regression of earlier commands[2m > [22mdoctor reports the provider state locally (no network) [33m 2367[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:36.1997304Z    [33m[2m✓[22m[39m doctor and regression of earlier commands[2m > [22mdoctor warns when the selected provider has no key [33m 1880[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:37.2283012Z  [32m✓[39m tests/fs-agent.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 553[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:38.0207432Z  [32m✓[39m tests/mcp-core.test.ts [2m([22m[2m28 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[32m 86[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:42.6123980Z  [32m✓[39m tests/ext-plugins.test.ts [2m([22m[2m29 tests[22m[2m)[22m[33m 4047[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:42.6125839Z    [33m[2m✓[22m[39m failure handling[2m > [22ma call that never finishes times out; cancelling stops it [33m 1158[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:43.3717839Z  [32m✓[39m tests/agent-execution.test.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 260[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:47.9120963Z  [32m✓[39m tests/sec-integration.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 3754[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:47.9122963Z    [33m[2m✓[22m[39m git guard[2m > [22man approved Git change is audited at level 6 with the exact command [33m 2069[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:47.9125498Z    [33m[2m✓[22m[39m git guard[2m > [22mlevel 6 denied: nothing is staged [33m 1059[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:57.2347181Z  [32m✓[39m tests/exec-agent.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 8725[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:57.2349655Z    [33m[2m✓[22m[39m agent + command execution: the approval workflow end to end[2m > [22ma timeout is reported as a timeout [33m 4194[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:57.2352812Z    [33m[2m✓[22m[39m agent + command execution: the approval workflow end to end[2m > [22mcancelling (Ctrl+C) while the command runs stops the process and pauses the task; resuming asks for approval again [33m 3363[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:57.8300115Z  [32m✓[39m tests/agent-planning.test.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 127[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:59.1583902Z  [32m✓[39m tests/ext-skills.test.ts [2m([22m[2m30 tests[22m[2m)[22m[33m 784[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:25:59.7282042Z  [32m✓[39m tests/context.test.ts [2m([22m[2m33 tests[22m[2m)[22m[32m 133[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:00.8440777Z  [32m✓[39m tests/chat-loop.test.ts [2m([22m[2m37 tests[22m[2m)[22m[33m 331[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:03.3678752Z  [32m✓[39m tests/exec-chat.test.ts [2m([22m[2m18 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 1743[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:03.9804813Z  [32m✓[39m tests/streaming.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 228[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:05.6191948Z  [32m✓[39m tests/memory-chat.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 846[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:07.7459258Z  [32m✓[39m tests/ext-chat-cli.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1262[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:07.7461137Z    [33m[2m✓[22m[39m zg agents[2m > [22mdoctor and zg doctor include the extension checks [33m 376[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:11.9013468Z  [32m✓[39m tests/adv-cli.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 3304[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:11.9015926Z    [33m[2m✓[22m[39m read-only commands[2m > [22mzg test discover / analyze, zg refactor suggestions, zg lsp status [33m 808[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:11.9017591Z    [33m[2m✓[22m[39m slash commands in the chat[2m > [22m/analyze /search /index /lsp /test /debug /review answer from the project [33m 493[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:13.7493489Z  [32m✓[39m tests/adv-intel.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 1304[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:21.0752762Z  [32m✓[39m tests/mcp-agent.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 6642[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:21.0755747Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22mprepares the call, shows the exact preview, and calls the tool only after /task approve-step [33m 459[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:21.0758279Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22ma destructive tool needs the stronger confirmation, and plain approval is refused [33m 367[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:21.0760670Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22mdeclining the step never calls the tool [33m 332[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:21.0762636Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22mauto-edit mode does not skip the preview for external tools [33m 342[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:21.0765305Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22mread-only mode blocks tools that may change things but allows read-only ones the user marked allow [33m 691[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:21.0766923Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22ma saved 'allow' cannot skip the preview of a tool that writes; 'deny' blocks even a read tool [33m 702[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:21.0768416Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22mthe gateway refuses an unapproved call even when asked twice, and a stale approval [33m 342[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:21.0769879Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22msends an invalid proposal back once, then fails without calling anything [33m 1033[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:21.0771192Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22mrefuses a model that tries to pass a credential to a tool [33m 354[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:21.0772604Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22mnever combines with files, commands or git, and reports clearly when no server is connected [33m 330[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:21.0774007Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22moffers the model only namespaced tools, with server text fenced as untrusted [33m 345[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:21.0775667Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22ma tool's error result is a failed step with a short message [33m 343[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:21.0776923Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22ma tool that dies mid-call fails the step and is reported, not hidden [33m 624[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:21.0778361Z    [33m[2m✓[22m[39m plan validation of the mcp-call capability[2m > [22mis a known capability, floors risk at medium and is offered to the planner only when available [33m 365[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:21.6986524Z  [32m✓[39m tests/portability.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 117[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:22.8880026Z  [32m✓[39m tests/memory-cli.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 458[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:56.5994630Z  [32m✓[39m tests/mcp-cli.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 32661[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:56.5996643Z    [33m[2m✓[22m[39m zg mcp[2m > [22minspect, tools, resources and prompts connect once, show the data, and stop the server [33m 1843[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:56.5998416Z    [33m[2m✓[22m[39m zg mcp[2m > [22mdoctor shows names and states but no values [33m 398[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:56.6000501Z    [33m[2m✓[22m[39m zg integrations[2m > [22mrefuses entries zg cannot configure honestly, and binds a connection to this project on request [33m 30088[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:57.0207866Z  [32m✓[39m tests/providers-core.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:59.1376148Z  [32m✓[39m tests/fs-chat.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1295[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:26:59.1378395Z    [33m[2m✓[22m[39m filesystem slash commands in the chat[2m > [22m/project, /tree, /read, /search describe and show the real project [33m 589[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:00.2324541Z  [32m✓[39m tests/phase4-chat.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 244[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:12.4166022Z  [32m✓[39m tests/mcp-manager.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 11340[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:12.4170330Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mconnects, discovers namespaced tools with risk labels, calls one, and shuts down cleanly [33m 578[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:12.4173377Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mnever launches a second process for concurrent connects [33m 365[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:12.4176730Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mpasses only configured env variables: the host's other secrets are invisible to the server [33m 384[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:12.4179799Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mreports a missing variable, a missing program and a crash on start with clear, safe errors [33m 489[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:12.4182527Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mtimes out a server that never answers initialize, and stops it [33m 1016[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:12.4184822Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mtimes out a slow call, supports cancellation, and stays usable afterwards [33m 3486[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:12.4186393Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mdetects a server that dies, does not restart it by itself, and can be reconnected by the user [33m 1154[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:12.4187854Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mnormalizes results: error results, huge output, secrets and non-text parts [33m 395[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:12.4189617Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mvalidates arguments before anything is sent: a bad call never reaches the server [33m 382[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:12.4191208Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mhonours enable/disable, project binding and the global switch [33m 409[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:12.4192540Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mhides denied tools from the AI and refreshes the tool list [33m 1404[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:12.4193810Z    [33m[2m✓[22m[39m resources and prompts[2m > [22mlists and reads text resources, describes binary ones, and bounds size [33m 384[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:12.4194912Z    [33m[2m✓[22m[39m resources and prompts[2m > [22mrespects allowResources/allowPrompts switches [33m 378[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:12.4196042Z    [33m[2m✓[22m[39m resources and prompts[2m > [22mshows prompt arguments, validates them, and fetches only on an explicit call [33m 367[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:13.1405358Z  [32m✓[39m tests/slash-commands.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 121[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:13.6627082Z  [32m✓[39m tests/registry-engine.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 68[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:17.3746629Z  [32m✓[39m tests/providers-local-server.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 3297[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:17.3749397Z    [33m[2m✓[22m[39m real HTTP streaming against a loopback fake server[2m > [22maborting mid-stream stops the request, closes the connection, and reports cancellation [33m 3016[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:17.9615048Z [90mstderr[2m | tests/adv-lsp.test.ts
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:17.9621288Z [22m[39mUsing an object as a third argument is deprecated. Vitest 4 will throw an error if the third argument is not a timeout number. Please use the second argument for options. See more at https://vitest.dev/guide/migration
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:17.9623329Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:17.9623955Z [90mstderr[2m | tests/adv-lsp.test.ts
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:17.9626930Z [22m[39mUsing an object as a third argument is deprecated. Vitest 4 will throw an error if the third argument is not a timeout number. Please use the second argument for options. See more at https://vitest.dev/guide/migration
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:17.9630854Z Using an object as a third argument is deprecated. Vitest 4 will throw an error if the third argument is not a timeout number. Please use the second argument for options. See more at https://vitest.dev/guide/migration
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:17.9646224Z Using an object as a third argument is deprecated. Vitest 4 will throw an error if the third argument is not a timeout number. Please use the second argument for options. See more at https://vitest.dev/guide/migration
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:17.9649299Z Using an object as a third argument is deprecated. Vitest 4 will throw an error if the third argument is not a timeout number. Please use the second argument for options. See more at https://vitest.dev/guide/migration
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:17.9656062Z Using an object as a third argument is deprecated. Vitest 4 will throw an error if the third argument is not a timeout number. Please use the second argument for options. See more at https://vitest.dev/guide/migration
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:18.0071797Z Using an object as a third argument is deprecated. Vitest 4 will throw an error if the third argument is not a timeout number. Please use the second argument for options. See more at https://vitest.dev/guide/migration
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:18.0072789Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:18.5490421Z  [32m✓[39m tests/adv-lsp.test.ts [2m([22m[2m17 tests[22m[2m | [22m[33m9 skipped[39m[2m)[22m[33m 581[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:19.2949606Z  [32m✓[39m tests/provider-streaming.test.ts [2m([22m[2m46 tests[22m[2m)[22m[33m 333[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:19.9291949Z  [32m✓[39m tests/fs-diff.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 219[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:21.4125618Z  [32m✓[39m tests/mcp-http.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 739[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:22.6051256Z  [32m✓[39m tests/agent-commands.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 371[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:26.8027255Z  [32m✓[39m tests/sec-cli.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 3271[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:26.8029219Z    [33m[2m✓[22m[39m zg security[2m > [22msecrets explains credential handling, shows names only and says there is no keychain [33m 307[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:26.8030852Z    [33m[2m✓[22m[39m zg security[2m > [22m`zg doctor` includes the security checks [33m 2586[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:52.1711873Z  [31m❯[39m tests/mcp-chat.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 24313[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:52.1713578Z    [32m✓[39m /mcp in the chat[2m > [22msays so when MCP is not set up[32m 36[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:52.1715670Z [31m   [31m×[31m /mcp in the chat[2m > [22mlists servers, connects, shows tools with risk, reads a resource, and disconnects[39m[33m 8081[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:52.1717085Z [31m     → timed out waiting for: "MCP CONNECTED" after /mcp connect mock[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:52.1718612Z [31m   [31m×[31m /mcp in the chat[2m > [22madds a resource or prompt to the conversation only on explicit 'use', fenced as untrusted[39m[33m 8036[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:52.1720902Z [31m     → timed out waiting for: "MCP CONNECTED" after /mcp connect mock[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:52.1723078Z    [32m✓[39m /mcp in the chat[2m > [22mis off by default and explains how to turn it on; a failed connect is reported honestly[32m 47[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:52.1725453Z [31m   [31m×[31m /mcp in the chat[2m > [22mstops the servers it started when the chat ends[39m[33m 8009[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:52.1726986Z [31m     → timed out waiting for: "MCP CONNECTED" after /mcp connect mock[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:52.1728875Z    [32m✓[39m /integrations in the chat[2m > [22mbrowses, searches, inspects with verification details, and lists categories[32m 56[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:27:52.1733541Z    [32m✓[39m /integrations in the chat[2m > [22mshows what a connection accesses and changes nothing until 'confirm'; refuses entries with no verified config[32m 43[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:04.1064657Z  [32m✓[39m tests/git-agent.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 11374[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:04.1067118Z    [33m[2m✓[22m[39m agent + git: approval workflow[2m > [22mstages only after /task approve-step, and commits only what is staged [33m 5855[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:04.1069144Z    [33m[2m✓[22m[39m agent + git: approval workflow[2m > [22mauto-edit mode does not skip the git preview [33m 1465[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:04.1071086Z    [33m[2m✓[22m[39m agent + git: approval workflow[2m > [22mthe gateway refuses to run a git change that is not approved, even when asked twice [33m 2262[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:04.1073567Z    [33m[2m✓[22m[39m agent + git: approval workflow[2m > [22mnever stages secrets or wildcards the model asks for [33m 407[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:04.1075502Z    [33m[2m✓[22m[39m agent + git: approval workflow[2m > [22mread-only mode denies git changes but allows reading [33m 323[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:04.1077062Z    [33m[2m✓[22m[39m agent + git: approval workflow[2m > [22mgit-read steps are analysed from real repository data [33m 970[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2175551Z unknown command 'bogus'
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2176575Z (run `zg --help` for usage)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2242846Z Usage: zg [options] [command]
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2243468Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2246171Z ZERO GRAVITY: an independent AI coding terminal. Run `zg` to start chatting.
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2247059Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2248303Z Options:
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2249121Z   -v, --version                print the version
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2251040Z   --debug                      print stack traces for unexpected errors
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2252771Z   -h, --help                   display help for command
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2253532Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2253905Z Commands:
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2254856Z   doctor [options]             Check this system and your configuration
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2256528Z   diagnostics [options]        Everything `zg doctor` checks, plus system facts,
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2257861Z                                for bug reports (no secret values)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2259830Z   version [options]            Print the version and the runtime it runs on
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2261196Z   status [options]             A short summary: configuration, provider,
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2262333Z                                security mode and project
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2268183Z   init [options]               Create the default configuration file
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2269935Z   config                       View or change configuration (no API keys are
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2270982Z                                ever stored)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2272058Z   chat                         Start the interactive chat (same as running `zg`
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2273104Z                                with no arguments)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2274188Z   providers [options]          List AI providers and whether each is ready
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2275307Z                                (local status, no network)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2276432Z   provider                     Choose and inspect the AI provider (interactive
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2277489Z                                when run with no subcommand)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2278650Z   models [options] [provider]  List model identifiers (known / live / local are
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2279765Z                                labelled separately)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2280724Z   auth                         Check API-key setup (keys live in environment
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2282527Z                                variables, never in zg's files)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2283690Z   memory                       Persistent memory: notes zg keeps between
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2285056Z                                sessions (off until you enable it)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2286063Z   sessions                     Saved chat sessions: list, resume, search,
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2287744Z                                export, delete
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2289063Z   mcp                          MCP servers: tools, resources and prompts from
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2290727Z                                other programs and services (off until you enable
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2291689Z                                it)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2293634Z   integrations                 Connect GitHub, Supabase, Firebase and other
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2295940Z                                services through their MCP servers (catalog with
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2297063Z                                verification status)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2298829Z   skills                       Skills: reusable guidance for the AI (built in,
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2300006Z                                yours, or installed from a local folder or
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2301305Z                                archive)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2302359Z   plugins                      Plugins: third-party code that adds commands and
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2304116Z                                tools (installed disabled; run in a separate
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2305725Z                                process)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2307303Z   agents                       Custom agents: named roles with their own
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2309294Z                                instructions, skills and permissions (they never
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2310369Z                                grant themselves more)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2311454Z   analyze [options]            Understand the project: structure, languages,
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2313451Z                                entry points, dependencies, a file's symbols and
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2314467Z                                imports
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2315534Z   search [options] [query...]  Search the project by keyword or symbol name
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2316677Z                                (text index, not semantic search)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2317802Z   index [options]              Build, update or clear zg's local code index
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2318964Z                                (optional; never stores file contents or secrets)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2320141Z   explain [options] [file]     Explain a file or symbol using the configured AI
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2321346Z                                provider (sends that file's text to the provider)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2322551Z   debug [options]              Analyze a build/compile/test/runtime failure:
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2323641Z                                pipe the output in, or use --file
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2324731Z   review [options] [files...]  Review changes (--staged or --diff) or named
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2325900Z                                files with zg's rules; shows severity, line,
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2327306Z                                evidence and confidence
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2328489Z   refactor [options]           Refactoring suggestions with evidence, or a
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2329662Z                                previewed rename (--symbol <name> --to <new>)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2330837Z   test                         Test assistance: discover tests, find gaps, draft
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2332150Z                                new tests (zg never runs them itself)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2334802Z   docs                         Documentation drafts built from your code (always
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2336967Z                                previewed; written only with --apply)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2338499Z   lsp                          Language servers: see what is installed, set your
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2339520Z                                own command (zg never installs one)
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2340582Z   security                     Permissions, approvals, protected files, audit
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:05.2342849Z                                log and secret handling
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:09.8685796Z 0.1.0
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:09.8764113Z  [32m✓[39m tests/cli.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 4918[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:09.8766423Z    [33m[2m✓[22m[39m zg commands[2m > [22mdoctor --json emits parseable output with a Node check [33m 2718[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:09.8768005Z    [33m[2m✓[22m[39m zg commands[2m > [22mdoctor human output runs [33m 1850[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:16.9569495Z  [32m✓[39m tests/phase14.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 6226[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:16.9571714Z    [33m[2m✓[22m[39m phase 14: version, status, diagnostics[2m > [22mdiagnostics --json is parseable and has checks [33m 2381[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:16.9573410Z    [33m[2m✓[22m[39m phase 14: version, status, diagnostics[2m > [22mdiagnostics never prints the value of an API key [33m 3672[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:17.7554993Z  [32m✓[39m tests/ui.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:25.9476130Z  [32m✓[39m tests/git-chat.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 7409[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:25.9477883Z    [33m[2m✓[22m[39m /git in the chat[2m > [22mstatus and diff show real data [33m 806[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:25.9479295Z    [33m[2m✓[22m[39m /git in the chat[2m > [22mstage previews first, changes nothing until /git approve, and rejects secrets and wildcards [33m 2557[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:25.9480708Z    [33m[2m✓[22m[39m /git in the chat[2m > [22mcommit shows a COMMIT PREVIEW and commits only after approval; reject drops it [33m 2029[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:25.9482139Z    [33m[2m✓[22m[39m /git in the chat[2m > [22mdoes not run destructive or remote operations [33m 1743[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:26.3162766Z  [32m✓[39m tests/platform.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:26.7726078Z  [32m✓[39m tests/config.test.ts [2m([22m[2m13 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[32m 71[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:27.1092802Z  [32m✓[39m tests/stream-renderer.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:27.4636282Z  [32m✓[39m tests/session.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:27.8166463Z  [32m✓[39m tests/sec-redact.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:28.6394583Z  [32m✓[39m tests/phase15.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 73[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.0217693Z  [2m[90m↓[39m[22m tests/live-providers.test.ts [2m([22m[2m6 tests[22m[2m | [22m[33m6 skipped[39m[2m)[22m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.3589284Z  [32m✓[39m tests/paths.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4187517Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4187632Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4370090Z [31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4390275Z [2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m54 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (56)[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4397345Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4398571Z [2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m1420 passed[39m[22m[2m | [22m[33m24 skipped[39m[90m (1447)[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4406642Z [41m[1m FAIL [22m[49m tests/mcp-chat.test.ts[2m > [22m/mcp in the chat[2m > [22mlists servers, connects, shows tools with risk, reads a resource, and disconnects
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4408208Z [2m   Start at [22m 04:24:03
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4414031Z [31m[1mError[22m: timed out waiting for: "MCP CONNECTED" after /mcp connect mock[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4415779Z [2m   Duration [22m 265.44s[2m (transform 3.23s, setup 0ms, collect 18.70s, tests 228.21s, environment 17ms, prepare 7.44s)[22m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4419398Z [36m [2m❯[22m waitFor tests/helpers/harness.ts:[2m115:47[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4419938Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4427646Z     [90m113| [39m  [35mconst[39m start [33m=[39m [33mDate[39m[33m.[39m[34mnow[39m()[33m;[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4428639Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4433144Z     [90m114| [39m  [35mwhile[39m ([33m![39m[34mcondition[39m()) {
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4472850Z ##[error]Error: timed out waiting for: "MCP CONNECTED" after /mcp connect mock
+CLI (windows-latest, Node 22)	Run npm run test	 ❯ waitFor tests/helpers/harness.ts:115:47
+CLI (windows-latest, Node 22)	Run npm run test	 ❯ send tests/mcp-chat.test.ts:24:3
+CLI (windows-latest, Node 22)	Run npm run test	 ❯ tests/mcp-chat.test.ts:49:9
+CLI (windows-latest, Node 22)	Run npm run test	
+CLI (windows-latest, Node 22)	Run npm run test	
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4491014Z     [90m115| [39m    if (Date.now() - start > timeoutMs) throw new Error(`timed out wai…
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4492844Z     [90m   | [39m                                              [31m^[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4494306Z     [90m116| [39m    [35mawait[39m [35mnew[39m [33mPromise[39m((r) [33m=>[39m [34msetTimeout[39m(r[33m,[39m [34m5[39m))[33m;[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4495404Z     [90m117| [39m  }
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4496186Z [90m [2m❯[22m send tests/mcp-chat.test.ts:[2m24:3[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4497076Z [90m [2m❯[22m tests/mcp-chat.test.ts:[2m49:9[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4497554Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4497931Z [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4498332Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4499700Z [41m[1m FAIL [22m[49m tests/mcp-chat.test.ts[2m > [22m/mcp in the chat[2m > [22madds a resource or prompt to the conversation only on explicit 'use', fenced as untrusted
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4501562Z [31m[1mError[22m: timed out waiting for: "MCP CONNECTED" after /mcp connect mock[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4502959Z [36m [2m❯[22m waitFor tests/helpers/harness.ts:[2m115:47[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4504119Z     [90m113| [39m  [35mconst[39m start [33m=[39m [33mDate[39m[33m.[39m[34mnow[39m()[33m;[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4505250Z     [90m114| [39m  [35mwhile[39m ([33m![39m[34mcondition[39m()) {
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4506257Z     [90m115| [39m    if (Date.now() - start > timeoutMs) throw new Error(`timed out wai…
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4507253Z     [90m   | [39m                                              [31m^[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4508561Z     [90m116| [39m    [35mawait[39m [35mnew[39m [33mPromise[39m((r) [33m=>[39m [34msetTimeout[39m(r[33m,[39m [34m5[39m))[33m;[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4509625Z     [90m117| [39m  }
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4510344Z [90m [2m❯[22m send tests/mcp-chat.test.ts:[2m24:3[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4511212Z [90m [2m❯[22m tests/mcp-chat.test.ts:[2m69:5[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4511648Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4512017Z [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4512396Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4513360Z [41m[1m FAIL [22m[49m tests/mcp-chat.test.ts[2m > [22m/mcp in the chat[2m > [22mstops the servers it started when the chat ends
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4514957Z [31m[1mError[22m: timed out waiting for: "MCP CONNECTED" after /mcp connect mock[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4516113Z [36m [2m❯[22m waitFor tests/helpers/harness.ts:[2m115:47[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4517291Z     [90m113| [39m  [35mconst[39m start [33m=[39m [33mDate[39m[33m.[39m[34mnow[39m()[33m;[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4518354Z     [90m114| [39m  [35mwhile[39m ([33m![39m[34mcondition[39m()) {
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4519379Z     [90m115| [39m    if (Date.now() - start > timeoutMs) throw new Error(`timed out wai…
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4520329Z     [90m   | [39m                                              [31m^[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4521645Z     [90m116| [39m    [35mawait[39m [35mnew[39m [33mPromise[39m((r) [33m=>[39m [34msetTimeout[39m(r[33m,[39m [34m5[39m))[33m;[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4523850Z     [90m117| [39m  }
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4524503Z [90m [2m❯[22m send tests/mcp-chat.test.ts:[2m24:3[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4525635Z [90m [2m❯[22m tests/mcp-chat.test.ts:[2m101:5[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4526031Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4526400Z [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4526738Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4526752Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4529649Z ##[error]Error: timed out waiting for: "MCP CONNECTED" after /mcp connect mock
+CLI (windows-latest, Node 22)	Run npm run test	 ❯ waitFor tests/helpers/harness.ts:115:47
+CLI (windows-latest, Node 22)	Run npm run test	 ❯ send tests/mcp-chat.test.ts:24:3
+CLI (windows-latest, Node 22)	Run npm run test	 ❯ tests/mcp-chat.test.ts:69:5
+CLI (windows-latest, Node 22)	Run npm run test	
+CLI (windows-latest, Node 22)	Run npm run test	
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4531770Z 
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.4537786Z ##[error]Error: timed out waiting for: "MCP CONNECTED" after /mcp connect mock
+CLI (windows-latest, Node 22)	Run npm run test	 ❯ waitFor tests/helpers/harness.ts:115:47
+CLI (windows-latest, Node 22)	Run npm run test	 ❯ send tests/mcp-chat.test.ts:24:3
+CLI (windows-latest, Node 22)	Run npm run test	 ❯ tests/mcp-chat.test.ts:101:5
+CLI (windows-latest, Node 22)	Run npm run test	
+CLI (windows-latest, Node 22)	Run npm run test	
+CLI (windows-latest, Node 22)	Run npm run test	2026-12-06T04:28:29.6982758Z ##[error]Process completed with exit code 1.
+CLI (windows-latest, Node 24)	Run npm run test	﻿2026-12-06T04:24:07.7180148Z ##[group]Run npm run test
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:24:07.7180516Z [36;1mnpm run test[0m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:24:07.7196997Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:24:07.7197416Z ##[endgroup]
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:24:08.8809493Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:24:09.3922964Z > zero-gravity@0.1.0 test
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:24:09.3923519Z > vitest run
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:24:09.3923719Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:24:09.3923731Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:24:09.3924636Z [1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mD:/a/Zero-Gravity/Zero-Gravity/cli[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:24:09.3925208Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6050054Z  [32m✓[39m tests/git-core.test.ts [2m([22m[2m62 tests[22m[2m)[22m[33m 70273[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6052800Z    [33m[2m✓[22m[39m repository detection (real Git in temporary repositories)[2m > [22mdetects a repository, its root, branch and HEAD [33m 443[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6057730Z    [33m[2m✓[22m[39m repository detection (real Git in temporary repositories)[2m > [22mfinds the root of a repository above the project folder (nested project directory) [33m 1014[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6061348Z    [33m[2m✓[22m[39m repository detection (real Git in temporary repositories)[2m > [22mdetects detached HEAD, an unborn branch and linked worktrees [33m 4995[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6064575Z    [33m[2m✓[22m[39m repository detection (real Git in temporary repositories)[2m > [22mdetects bare repositories and repositories with a missing git program [33m 480[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6069783Z    [33m[2m✓[22m[39m repository detection (real Git in temporary repositories)[2m > [22mnever modifies the repository while detecting or reading status [33m 2549[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6073143Z    [33m[2m✓[22m[39m repository detection (real Git in temporary repositories)[2m > [22mreads a repository with a hostile fsmonitor and hook configuration without running them [33m 3727[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6075745Z    [33m[2m✓[22m[39m status[2m > [22mlists modified, staged, untracked, deleted and renamed files from real Git data [33m 4544[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6078316Z    [33m[2m✓[22m[39m status[2m > [22mapplies the display limit but keeps full counts [33m 3408[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6080770Z    [33m[2m✓[22m[39m status[2m > [22mreports a clean repository, an unborn branch and ahead/behind when an upstream exists [33m 1934[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6083621Z    [33m[2m✓[22m[39m status[2m > [22mdetects merge conflicts and the merge in progress [33m 1420[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6086468Z    [33m[2m✓[22m[39m diff[2m > [22mshows working and staged diffs with real additions and deletions, and never changes files [33m 1055[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6088818Z    [33m[2m✓[22m[39m diff[2m > [22mdiffs one file, commit comparisons, branch comparisons, renames and binary files [33m 1413[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6090756Z    [33m[2m✓[22m[39m diff[2m > [22mhides the contents of secret files and redacts secret-looking values in diffs [33m 415[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6092536Z    [33m[2m✓[22m[39m diff[2m > [22mtruncates large diffs with clear notices and keeps real totals [33m 610[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6094381Z    [33m[2m✓[22m[39m diff[2m > [22mterminal escape sequences in file names and contents cannot reach the screen [33m 396[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6096519Z    [33m[2m✓[22m[39m history, branches and remotes[2m > [22mlists recent commits with limits and inspects one commit, without e-mail addresses [33m 1582[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6101928Z    [33m[2m✓[22m[39m history, branches and remotes[2m > [22mlists branches with the current one marked, and no network access [33m 463[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6113921Z    [33m[2m✓[22m[39m history, branches and remotes[2m > [22mlists remotes with credentials removed and reports missing remotes [33m 623[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6119311Z    [33m[2m✓[22m[39m staging and unstaging (approval-gated)[2m > [22mpreviews exactly the named files, runs nothing until approved, then stages only those [33m 1637[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6122086Z    [33m[2m✓[22m[39m staging and unstaging (approval-gated)[2m > [22mrefuses wrong approvals, repeated use and discarded operations [33m 2218[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6124609Z    [33m[2m✓[22m[39m staging and unstaging (approval-gated)[2m > [22mnever stages everything: '.', folders, globs, -A, outside paths and unknown files are refused [33m 5167[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6126801Z    [33m[2m✓[22m[39m staging and unstaging (approval-gated)[2m > [22mnever stages secret files [33m 1171[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6128849Z    [33m[2m✓[22m[39m staging and unstaging (approval-gated)[2m > [22mdetects a file that changed between review and approval and stages nothing [33m 2184[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6131042Z    [33m[2m✓[22m[39m staging and unstaging (approval-gated)[2m > [22mstages deletions and handles files with spaces and brackets [33m 1616[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6133337Z    [33m[2m✓[22m[39m staging and unstaging (approval-gated)[2m > [22munstages selected files (keeping edits), including both halves of a staged rename [33m 3252[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6135413Z    [33m[2m✓[22m[39m staging and unstaging (approval-gated)[2m > [22mrespects read-only mode and git.staging=deny [33m 790[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6137469Z    [33m[2m✓[22m[39m commits (approval-gated)[2m > [22mshows a preview from the real staged state and creates the commit only after approval [33m 1403[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6139696Z    [33m[2m✓[22m[39m commits (approval-gated)[2m > [22mnever includes unstaged files and never amends, pushes or rewrites history [33m 1331[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6142268Z    [33m[2m✓[22m[39m commits (approval-gated)[2m > [22mrefuses empty stages, bad messages, secrets and in-progress rebase/conflict states [33m 1448[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6144807Z    [33m[2m✓[22m[39m commits (approval-gated)[2m > [22mdetects changes made between preview and approval (staged set, HEAD) and commits nothing [33m 2354[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6147044Z    [33m[2m✓[22m[39m commits (approval-gated)[2m > [22mis not usable in read-only mode or when git.commit=deny, and explains a missing identity [33m 1558[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6149314Z    [33m[2m✓[22m[39m commits (approval-gated)[2m > [22mwarns about long subjects, detached HEAD and unborn repositories in the preview [33m 1844[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6151833Z    [33m[2m✓[22m[39m commits (approval-gated)[2m > [22msuggests a message through the injected AI function: validated text only, with the staged diff as untrusted input [33m 1023[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6154209Z    [33m[2m✓[22m[39m branches (approval-gated)[2m > [22mcreates a branch after approval and keeps uncommitted changes [33m 1547[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6156422Z    [33m[2m✓[22m[39m branches (approval-gated)[2m > [22mswitches only to existing local branches and refuses when tracked files have uncommitted changes [33m 2237[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6160272Z    [33m[2m✓[22m[39m branches (approval-gated)[2m > [22mdetects a change between preview and approval [33m 1165[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6163282Z    [33m[2m✓[22m[39m branches (approval-gated)[2m > [22mnever deletes branches (no such operation exists) and respects git.branches=deny [33m 336[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6165596Z    [33m[2m✓[22m[39m restore and discard protection[2m > [22mpreviews what discarding would affect, with the diff, and offers no way to discard [33m 1360[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6169811Z    [33m[2m✓[22m[39m review of changes (separating zg's changes from yours)[2m > [22mlabels files zg edited, files that already had your changes, and unrelated files; flags unexpected ones [33m 925[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6173492Z    [33m[2m✓[22m[39m review of changes (separating zg's changes from yours)[2m > [22mtreats every change as the user's when zg has edited nothing, and never stages or commits during review [33m 616[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:20.6175957Z    [33m[2m✓[22m[39m the runner is not a second command system[2m > [22mgit output cannot leak provider keys or custom endpoint keys [33m 398[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:22.1114518Z  [32m✓[39m tests/fs-core.test.ts [2m([22m[2m64 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 1029[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:38.1675001Z  [32m✓[39m tests/exec-core.test.ts [2m([22m[2m126 tests[22m[2m | [22m[33m5 skipped[39m[2m)[22m[33m 15626[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:38.1677301Z    [33m[2m✓[22m[39m running real processes through the engine[2m > [22mbounds captured output even for huge output, and still finishes [33m 540[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:38.1678743Z    [33m[2m✓[22m[39m timeouts, cancellation and cleanup[2m > [22mstops a command that exceeds the time limit and says so [33m 3227[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:38.1680112Z    [33m[2m✓[22m[39m timeouts, cancellation and cleanup[2m > [22mcancels on request, reports it, and a stubborn process is force-stopped only after the grace period [33m 1281[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:38.1681771Z    [33m[2m✓[22m[39m timeouts, cancellation and cleanup[2m > [22mcancelActive() stops what is running and reports whether anything was [33m 3232[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:38.1682951Z    [33m[2m✓[22m[39m timeouts, cancellation and cleanup[2m > [22mends the whole process tree, not just the first process [33m 2859[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:38.1684173Z    [33m[2m✓[22m[39m timeouts, cancellation and cleanup[2m > [22mreports the process as possibly still running if it cannot be stopped [33m 2075[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:38.1685383Z    [33m[2m✓[22m[39m process start-up problems[2m > [22menforces the concurrency limit and refuses a repeated operation id [33m 751[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:38.7313580Z  [32m✓[39m tests/providers-adapters.test.ts [2m([22m[2m70 tests[22m[2m)[22m[32m 121[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:39.3686721Z  [32m✓[39m tests/sec-core.test.ts [2m([22m[2m92 tests[22m[2m)[22m[32m 93[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:40.2102229Z  [32m✓[39m tests/memory-core.test.ts [2m([22m[2m37 tests[22m[2m)[22m[33m 417[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:45.5019389Z  [32m✓[39m tests/adv-features.test.ts [2m([22m[2m40 tests[22m[2m)[22m[33m 4356[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:45.5021573Z    [33m[2m✓[22m[39m code review engine[2m > [22mreviews only the lines a diff adds (Phase 8 Git), staged or not [33m 1206[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:45.5023921Z    [33m[2m✓[22m[39m refactoring[2m > [22mnever edits protected files such as .env even if the name appears there [33m 583[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:45.5029527Z    [33m[2m✓[22m[39m refactoring[2m > [22mdiscarding a staged change leaves everything untouched [33m 308[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:48.2655887Z  [32m✓[39m tests/ext-agents.test.ts [2m([22m[2m33 tests[22m[2m)[22m[33m 1827[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:48.2657177Z    [33m[2m✓[22m[39m limits: depth, concurrency, time, recursion[2m > [22ma hanging run is cancelled by its time limit and reported as timed-out [33m 1009[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:54.0579179Z unknown command 'bogus'
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:54.0581902Z (run `zg --help` for usage)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:54.0618065Z  [32m✓[39m tests/provider-commands.test.ts [2m([22m[2m59 tests[22m[2m)[22m[33m 4212[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:54.0620659Z    [33m[2m✓[22m[39m doctor and regression of earlier commands[2m > [22mdoctor reports the provider state locally (no network) [33m 2083[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:54.0623712Z    [33m[2m✓[22m[39m doctor and regression of earlier commands[2m > [22mdoctor warns when the selected provider has no key [33m 1671[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:54.9108678Z  [32m✓[39m tests/fs-agent.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 472[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:55.5665000Z  [32m✓[39m tests/mcp-core.test.ts [2m([22m[2m28 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[32m 80[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:59.9058469Z  [32m✓[39m tests/ext-plugins.test.ts [2m([22m[2m29 tests[22m[2m)[22m[33m 3905[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:59.9060857Z    [33m[2m✓[22m[39m isolation and permission enforcement[2m > [22mproject-read: without the permission the plugin cannot read project files; with it, only through zg [33m 313[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:25:59.9062273Z    [33m[2m✓[22m[39m failure handling[2m > [22ma call that never finishes times out; cancelling stops it [33m 1132[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:00.5166273Z  [32m✓[39m tests/agent-execution.test.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 237[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:04.6114053Z  [32m✓[39m tests/sec-integration.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 3406[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:04.6115147Z    [33m[2m✓[22m[39m git guard[2m > [22man approved Git change is audited at level 6 with the exact command [33m 1915[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:04.6116057Z    [33m[2m✓[22m[39m git guard[2m > [22mlevel 6 denied: nothing is staged [33m 968[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:13.6041381Z  [32m✓[39m tests/exec-agent.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 8586[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:13.6043523Z    [33m[2m✓[22m[39m agent + command execution: the approval workflow end to end[2m > [22ma timeout is reported as a timeout [33m 4190[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:13.6045572Z    [33m[2m✓[22m[39m agent + command execution: the approval workflow end to end[2m > [22mcancelling (Ctrl+C) while the command runs stops the process and pauses the task; resuming asks for approval again [33m 3345[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:14.0600642Z  [32m✓[39m tests/agent-planning.test.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 120[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:15.1084060Z  [32m✓[39m tests/ext-skills.test.ts [2m([22m[2m30 tests[22m[2m)[22m[33m 641[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:15.5175882Z  [32m✓[39m tests/context.test.ts [2m([22m[2m33 tests[22m[2m)[22m[32m 86[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:16.4901756Z  [32m✓[39m tests/chat-loop.test.ts [2m([22m[2m37 tests[22m[2m)[22m[32m 287[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:18.7945927Z  [32m✓[39m tests/exec-chat.test.ts [2m([22m[2m18 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 1581[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:19.2929722Z  [32m✓[39m tests/streaming.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 220[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:20.7963111Z  [32m✓[39m tests/memory-chat.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 851[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:22.5611733Z  [32m✓[39m tests/ext-chat-cli.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1089[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:22.5613520Z    [33m[2m✓[22m[39m zg agents[2m > [22mdoctor and zg doctor include the extension checks [33m 358[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:26.2870909Z  [32m✓[39m tests/adv-cli.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 3022[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:26.2872849Z    [33m[2m✓[22m[39m read-only commands[2m > [22mzg test discover / analyze, zg refactor suggestions, zg lsp status [33m 660[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:26.2874376Z    [33m[2m✓[22m[39m slash commands in the chat[2m > [22m/analyze /search /index /lsp /test /debug /review answer from the project [33m 467[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:27.9776254Z  [32m✓[39m tests/adv-intel.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 1261[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:34.4787787Z  [32m✓[39m tests/mcp-agent.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 5947[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:34.4790217Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22mprepares the call, shows the exact preview, and calls the tool only after /task approve-step [33m 391[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:34.4794126Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22ma destructive tool needs the stronger confirmation, and plain approval is refused [33m 319[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:34.4796990Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22mdeclining the step never calls the tool [33m 336[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:34.4798801Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22mauto-edit mode does not skip the preview for external tools [33m 310[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:34.4801047Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22mread-only mode blocks tools that may change things but allows read-only ones the user marked allow [33m 606[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:34.4803630Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22ma saved 'allow' cannot skip the preview of a tool that writes; 'deny' blocks even a read tool [33m 594[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:34.4805909Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22mthe gateway refuses an unapproved call even when asked twice, and a stale approval [33m 309[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:34.4807233Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22msends an invalid proposal back once, then fails without calling anything [33m 963[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:34.4808358Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22mrefuses a model that tries to pass a credential to a tool [33m 305[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:34.4809509Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22moffers the model only namespaced tools, with server text fenced as untrusted [33m 304[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:34.4810623Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22ma tool's error result is a failed step with a short message [33m 305[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:34.4811712Z    [33m[2m✓[22m[39m agent + MCP: approval workflow[2m > [22ma tool that dies mid-call fails the step and is reported, not hidden [33m 599[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:34.4813011Z    [33m[2m✓[22m[39m plan validation of the mcp-call capability[2m > [22mis a known capability, floors risk at medium and is offered to the planner only when available [33m 306[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:34.8718373Z  [32m✓[39m tests/portability.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 76[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:26:35.9813694Z  [32m✓[39m tests/memory-cli.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 422[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:22.6785400Z  [32m✓[39m tests/mcp-cli.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 45794[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:22.6787563Z    [33m[2m✓[22m[39m zg mcp[2m > [22minspect, tools, resources and prompts connect once, show the data, and stop the server [33m 1592[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:22.6789351Z    [33m[2m✓[22m[39m zg mcp[2m > [22mdoctor shows names and states but no values [33m 355[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:22.6791865Z    [33m[2m✓[22m[39m zg integrations[2m > [22mrefuses entries zg cannot configure honestly, and binds a connection to this project on request [33m 30051[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:22.9973874Z  [32m✓[39m tests/providers-core.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:24.4488497Z  [32m✓[39m tests/fs-chat.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 738[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:25.4043873Z  [32m✓[39m tests/phase4-chat.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 247[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:35.6200441Z  [32m✓[39m tests/mcp-manager.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 9639[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:35.6203729Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mconnects, discovers namespaced tools with risk labels, calls one, and shuts down cleanly [33m 502[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:35.6205268Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mnever launches a second process for concurrent connects [33m 329[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:35.6206624Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mpasses only configured env variables: the host's other secrets are invisible to the server [33m 347[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:35.6208063Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mreports a missing variable, a missing program and a crash on start with clear, safe errors [33m 427[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:35.6209425Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mtimes out a server that never answers initialize, and stops it [33m 1021[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:35.6210717Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mtimes out a slow call, supports cancellation, and stays usable afterwards [33m 3461[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:35.6214019Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mdetects a server that dies, does not restart it by itself, and can be reconnected by the user [33m 1040[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:35.6217412Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mnormalizes results: error results, huge output, secrets and non-text parts [33m 331[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:35.6220943Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mvalidates arguments before anything is sent: a bad call never reaches the server [33m 339[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:35.6223950Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mhonours enable/disable, project binding and the global switch [33m 321[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:35.6227014Z    [33m[2m✓[22m[39m MCP manager over stdio (real SDK, mock server)[2m > [22mhides denied tools from the AI and refreshes the tool list [33m 343[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:35.6229659Z    [33m[2m✓[22m[39m resources and prompts[2m > [22mlists and reads text resources, describes binary ones, and bounds size [33m 350[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:35.6231755Z    [33m[2m✓[22m[39m resources and prompts[2m > [22mrespects allowResources/allowPrompts switches [33m 344[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:35.6234185Z    [33m[2m✓[22m[39m resources and prompts[2m > [22mshows prompt arguments, validates them, and fetches only on an explicit call [33m 351[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:36.1971328Z  [32m✓[39m tests/slash-commands.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 72[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:36.6125821Z  [32m✓[39m tests/registry-engine.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 58[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:37.2562158Z  [32m✓[39m tests/providers-local-server.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 324[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:37.7159084Z [90mstderr[2m | tests/adv-lsp.test.ts
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:37.7210904Z [22m[39mUsing an object as a third argument is deprecated. Vitest 4 will throw an error if the third argument is not a timeout number. Please use the second argument for options. See more at https://vitest.dev/guide/migration
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:37.7213336Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:37.7214100Z [90mstderr[2m | tests/adv-lsp.test.ts
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:37.7218315Z [22m[39mUsing an object as a third argument is deprecated. Vitest 4 will throw an error if the third argument is not a timeout number. Please use the second argument for options. See more at https://vitest.dev/guide/migration
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:37.7223123Z Using an object as a third argument is deprecated. Vitest 4 will throw an error if the third argument is not a timeout number. Please use the second argument for options. See more at https://vitest.dev/guide/migration
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:37.7226871Z Using an object as a third argument is deprecated. Vitest 4 will throw an error if the third argument is not a timeout number. Please use the second argument for options. See more at https://vitest.dev/guide/migration
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:37.7230411Z Using an object as a third argument is deprecated. Vitest 4 will throw an error if the third argument is not a timeout number. Please use the second argument for options. See more at https://vitest.dev/guide/migration
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:37.7234285Z Using an object as a third argument is deprecated. Vitest 4 will throw an error if the third argument is not a timeout number. Please use the second argument for options. See more at https://vitest.dev/guide/migration
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:37.7240237Z Using an object as a third argument is deprecated. Vitest 4 will throw an error if the third argument is not a timeout number. Please use the second argument for options. See more at https://vitest.dev/guide/migration
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:37.7242134Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:38.2074360Z  [32m✓[39m tests/adv-lsp.test.ts [2m([22m[2m17 tests[22m[2m | [22m[33m9 skipped[39m[2m)[22m[33m 487[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:38.8333534Z  [32m✓[39m tests/provider-streaming.test.ts [2m([22m[2m46 tests[22m[2m)[22m[32m 297[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:39.2728683Z  [32m✓[39m tests/fs-diff.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 126[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:40.4606552Z  [32m✓[39m tests/mcp-http.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 612[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:41.3820720Z (node:5416) TimeoutNaNWarning: NaN is not a number.
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:41.3836435Z Timeout duration was set to 1.
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:41.3837417Z (Use `node --trace-warnings ...` to show where the warning was created)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:41.5545799Z  [32m✓[39m tests/agent-commands.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 363[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:45.2366843Z  [32m✓[39m tests/sec-cli.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 2936[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:45.2368735Z    [33m[2m✓[22m[39m zg security[2m > [22msecrets explains credential handling, shows names only and says there is no keychain [33m 302[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:27:45.2370063Z    [33m[2m✓[22m[39m zg security[2m > [22m`zg doctor` includes the security checks [33m 2391[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:10.4598121Z  [31m❯[39m tests/mcp-chat.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 24317[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:10.4600107Z    [32m✓[39m /mcp in the chat[2m > [22msays so when MCP is not set up[32m 24[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:10.4602576Z [31m   [31m×[31m /mcp in the chat[2m > [22mlists servers, connects, shows tools with risk, reads a resource, and disconnects[39m[33m 8033[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:10.4604444Z [31m     → timed out waiting for: "MCP CONNECTED" after /mcp connect mock[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:10.4606497Z [31m   [31m×[31m /mcp in the chat[2m > [22madds a resource or prompt to the conversation only on explicit 'use', fenced as untrusted[39m[33m 8017[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:10.4608336Z [31m     → timed out waiting for: "MCP CONNECTED" after /mcp connect mock[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:10.4610096Z    [32m✓[39m /mcp in the chat[2m > [22mis off by default and explains how to turn it on; a failed connect is reported honestly[32m 63[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:10.4612118Z [31m   [31m×[31m /mcp in the chat[2m > [22mstops the servers it started when the chat ends[39m[33m 8021[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:10.4613664Z [31m     → timed out waiting for: "MCP CONNECTED" after /mcp connect mock[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:10.4615780Z    [32m✓[39m /integrations in the chat[2m > [22mbrowses, searches, inspects with verification details, and lists categories[32m 77[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:10.4628391Z    [32m✓[39m /integrations in the chat[2m > [22mshows what a connection accesses and changes nothing until 'confirm'; refuses entries with no verified config[32m 79[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:18.4531397Z  [32m✓[39m tests/git-agent.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 7549[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:18.4533324Z    [33m[2m✓[22m[39m agent + git: approval workflow[2m > [22mstages only after /task approve-step, and commits only what is staged [33m 3588[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:18.4535760Z    [33m[2m✓[22m[39m agent + git: approval workflow[2m > [22mauto-edit mode does not skip the git preview [33m 987[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:18.4537529Z    [33m[2m✓[22m[39m agent + git: approval workflow[2m > [22mthe gateway refuses to run a git change that is not approved, even when asked twice [33m 1835[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:18.4538831Z    [33m[2m✓[22m[39m agent + git: approval workflow[2m > [22mgit-read steps are analysed from real repository data [33m 707[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3166536Z unknown command 'bogus'
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3167549Z (run `zg --help` for usage)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3227158Z Usage: zg [options] [command]
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3227582Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3228153Z ZERO GRAVITY: an independent AI coding terminal. Run `zg` to start chatting.
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3228837Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3230435Z Options:
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3231030Z   -v, --version                print the version
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3232942Z   --debug                      print stack traces for unexpected errors
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3234272Z   -h, --help                   display help for command
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3234789Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3235045Z Commands:
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3236054Z   doctor [options]             Check this system and your configuration
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3238630Z   diagnostics [options]        Everything `zg doctor` checks, plus system facts,
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3240008Z                                for bug reports (no secret values)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3240976Z   version [options]            Print the version and the runtime it runs on
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3242597Z   status [options]             A short summary: configuration, provider,
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3243508Z                                security mode and project
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3244350Z   init [options]               Create the default configuration file
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3245326Z   config                       View or change configuration (no API keys are
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3246126Z                                ever stored)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3246957Z   chat                         Start the interactive chat (same as running `zg`
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3247758Z                                with no arguments)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3249019Z   providers [options]          List AI providers and whether each is ready
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3249900Z                                (local status, no network)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3250770Z   provider                     Choose and inspect the AI provider (interactive
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3251655Z                                when run with no subcommand)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3252547Z   models [options] [provider]  List model identifiers (known / live / local are
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3256092Z                                labelled separately)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3256885Z   auth                         Check API-key setup (keys live in environment
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3258265Z                                variables, never in zg's files)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3259097Z   memory                       Persistent memory: notes zg keeps between
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3259856Z                                sessions (off until you enable it)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3261362Z   sessions                     Saved chat sessions: list, resume, search,
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3264699Z                                export, delete
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3266040Z   mcp                          MCP servers: tools, resources and prompts from
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3267298Z                                other programs and services (off until you enable
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3267974Z                                it)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3268691Z   integrations                 Connect GitHub, Supabase, Firebase and other
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3269544Z                                services through their MCP servers (catalog with
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3272225Z                                verification status)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3273094Z   skills                       Skills: reusable guidance for the AI (built in,
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3273957Z                                yours, or installed from a local folder or
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3274623Z                                archive)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3275419Z   plugins                      Plugins: third-party code that adds commands and
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3277749Z                                tools (installed disabled; run in a separate
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3278938Z                                process)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3279674Z   agents                       Custom agents: named roles with their own
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3281082Z                                instructions, skills and permissions (they never
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3281914Z                                grant themselves more)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3283091Z   analyze [options]            Understand the project: structure, languages,
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3284617Z                                entry points, dependencies, a file's symbols and
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3285660Z                                imports
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3286443Z   search [options] [query...]  Search the project by keyword or symbol name
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3288188Z                                (text index, not semantic search)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3289781Z   index [options]              Build, update or clear zg's local code index
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3290772Z                                (optional; never stores file contents or secrets)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3291800Z   explain [options] [file]     Explain a file or symbol using the configured AI
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3293389Z                                provider (sends that file's text to the provider)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3294388Z   debug [options]              Analyze a build/compile/test/runtime failure:
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3295293Z                                pipe the output in, or use --file
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3296266Z   review [options] [files...]  Review changes (--staged or --diff) or named
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3297240Z                                files with zg's rules; shows severity, line,
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3298021Z                                evidence and confidence
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3298889Z   refactor [options]           Refactoring suggestions with evidence, or a
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3299912Z                                previewed rename (--symbol <name> --to <new>)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3300893Z   test                         Test assistance: discover tests, find gaps, draft
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3301783Z                                new tests (zg never runs them itself)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3302667Z   docs                         Documentation drafts built from your code (always
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3303573Z                                previewed; written only with --apply)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3305081Z   lsp                          Language servers: see what is installed, set your
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3305994Z                                own command (zg never installs one)
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3307390Z   security                     Permissions, approvals, protected files, audit
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:19.3309554Z                                log and secret handling
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:23.0602649Z 0.1.0
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:23.0658050Z  [32m✓[39m tests/cli.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 3941[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:23.0660274Z    [33m[2m✓[22m[39m zg commands[2m > [22mdoctor --json emits parseable output with a Node check [33m 2064[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:23.0662555Z    [33m[2m✓[22m[39m zg commands[2m > [22mdoctor human output runs [33m 1645[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:29.3486972Z  [32m✓[39m tests/phase14.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 5563[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:29.3488869Z    [33m[2m✓[22m[39m phase 14: version, status, diagnostics[2m > [22mdiagnostics --json is parseable and has checks [33m 2193[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:29.3490480Z    [33m[2m✓[22m[39m phase 14: version, status, diagnostics[2m > [22mdiagnostics never prints the value of an API key [33m 3196[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:30.0170330Z  [32m✓[39m tests/ui.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:37.7709626Z  [32m✓[39m tests/git-chat.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 7105[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:37.7711156Z    [33m[2m✓[22m[39m /git in the chat[2m > [22mstatus and diff show real data [33m 730[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:37.7712464Z    [33m[2m✓[22m[39m /git in the chat[2m > [22mstage previews first, changes nothing until /git approve, and rejects secrets and wildcards [33m 2460[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:37.7713723Z    [33m[2m✓[22m[39m /git in the chat[2m > [22mcommit shows a COMMIT PREVIEW and commits only after approval; reject drops it [33m 1952[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:37.7714735Z    [33m[2m✓[22m[39m /git in the chat[2m > [22mdoes not run destructive or remote operations [33m 1722[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:38.0774836Z  [32m✓[39m tests/platform.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:38.4158167Z  [32m✓[39m tests/config.test.ts [2m([22m[2m13 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[32m 57[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:38.6997086Z  [32m✓[39m tests/stream-renderer.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:38.9568938Z  [32m✓[39m tests/session.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:39.2335323Z  [32m✓[39m tests/sec-redact.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:39.9163315Z  [32m✓[39m tests/phase15.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 64[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.2276329Z  [2m[90m↓[39m[22m tests/live-providers.test.ts [2m([22m[2m6 tests[22m[2m | [22m[33m6 skipped[39m[2m)[22m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.4836699Z  [32m✓[39m tests/paths.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.5242307Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.5242401Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.5396893Z [31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.5427620Z [2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m54 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (56)[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.5547747Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.5565586Z [2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m1420 passed[39m[22m[2m | [22m[33m24 skipped[39m[90m (1447)[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.5625286Z [41m[1m FAIL [22m[49m tests/mcp-chat.test.ts[2m > [22m/mcp in the chat[2m > [22mlists servers, connects, shows tools with risk, reads a resource, and disconnects
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.5652258Z [2m   Start at [22m 04:24:08
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.5681912Z [31m[1mError[22m: timed out waiting for: "MCP CONNECTED" after /mcp connect mock[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.5703647Z [2m   Duration [22m 271.49s[2m (transform 3.04s, setup 0ms, collect 16.53s, tests 240.62s, environment 11ms, prepare 5.03s)[22m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.5766512Z [36m [2m❯[22m waitFor tests/helpers/harness.ts:[2m115:47[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.5794323Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.5829201Z     [90m113| [39m  [35mconst[39m start [33m=[39m [33mDate[39m[33m.[39m[34mnow[39m()[33m;[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.5833254Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.5883966Z     [90m114| [39m  [35mwhile[39m ([33m![39m[34mcondition[39m()) {
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6046968Z ##[error]Error: timed out waiting for: "MCP CONNECTED" after /mcp connect mock
+CLI (windows-latest, Node 24)	Run npm run test	 ❯ waitFor tests/helpers/harness.ts:115:47
+CLI (windows-latest, Node 24)	Run npm run test	 ❯ send tests/mcp-chat.test.ts:24:3
+CLI (windows-latest, Node 24)	Run npm run test	 ❯ tests/mcp-chat.test.ts:49:9
+CLI (windows-latest, Node 24)	Run npm run test	
+CLI (windows-latest, Node 24)	Run npm run test	
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6058484Z     [90m115| [39m    if (Date.now() - start > timeoutMs) throw new Error(`timed out wai…
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6059534Z     [90m   | [39m                                              [31m^[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6060941Z     [90m116| [39m    [35mawait[39m [35mnew[39m [33mPromise[39m((r) [33m=>[39m [34msetTimeout[39m(r[33m,[39m [34m5[39m))[33m;[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6062015Z     [90m117| [39m  }
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6062798Z [90m [2m❯[22m send tests/mcp-chat.test.ts:[2m24:3[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6063695Z [90m [2m❯[22m tests/mcp-chat.test.ts:[2m49:9[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6064137Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6064526Z [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6064939Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6066305Z [41m[1m FAIL [22m[49m tests/mcp-chat.test.ts[2m > [22m/mcp in the chat[2m > [22madds a resource or prompt to the conversation only on explicit 'use', fenced as untrusted
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6068081Z [31m[1mError[22m: timed out waiting for: "MCP CONNECTED" after /mcp connect mock[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6070361Z [36m [2m❯[22m waitFor tests/helpers/harness.ts:[2m115:47[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6071539Z     [90m113| [39m  [35mconst[39m start [33m=[39m [33mDate[39m[33m.[39m[34mnow[39m()[33m;[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6072603Z     [90m114| [39m  [35mwhile[39m ([33m![39m[34mcondition[39m()) {
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6073622Z     [90m115| [39m    if (Date.now() - start > timeoutMs) throw new Error(`timed out wai…
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6074584Z     [90m   | [39m                                              [31m^[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6075875Z     [90m116| [39m    [35mawait[39m [35mnew[39m [33mPromise[39m((r) [33m=>[39m [34msetTimeout[39m(r[33m,[39m [34m5[39m))[33m;[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6076933Z     [90m117| [39m  }
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6077917Z [90m [2m❯[22m send tests/mcp-chat.test.ts:[2m24:3[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6078787Z [90m [2m❯[22m tests/mcp-chat.test.ts:[2m69:5[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6079195Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6079577Z [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6079971Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6080970Z [41m[1m FAIL [22m[49m tests/mcp-chat.test.ts[2m > [22m/mcp in the chat[2m > [22mstops the servers it started when the chat ends
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6082407Z [31m[1mError[22m: timed out waiting for: "MCP CONNECTED" after /mcp connect mock[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6083511Z [36m [2m❯[22m waitFor tests/helpers/harness.ts:[2m115:47[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6084612Z     [90m113| [39m  [35mconst[39m start [33m=[39m [33mDate[39m[33m.[39m[34mnow[39m()[33m;[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6085659Z     [90m114| [39m  [35mwhile[39m ([33m![39m[34mcondition[39m()) {
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6086765Z     [90m115| [39m    if (Date.now() - start > timeoutMs) throw new Error(`timed out wai…
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6087710Z     [90m   | [39m                                              [31m^[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6090361Z     [90m116| [39m    [35mawait[39m [35mnew[39m [33mPromise[39m((r) [33m=>[39m [34msetTimeout[39m(r[33m,[39m [34m5[39m))[33m;[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6091454Z     [90m117| [39m  }
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6092160Z [90m [2m❯[22m send tests/mcp-chat.test.ts:[2m24:3[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6093048Z [90m [2m❯[22m tests/mcp-chat.test.ts:[2m101:5[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6093450Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6094092Z [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6094481Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6094502Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6097905Z ##[error]Error: timed out waiting for: "MCP CONNECTED" after /mcp connect mock
+CLI (windows-latest, Node 24)	Run npm run test	 ❯ waitFor tests/helpers/harness.ts:115:47
+CLI (windows-latest, Node 24)	Run npm run test	 ❯ send tests/mcp-chat.test.ts:24:3
+CLI (windows-latest, Node 24)	Run npm run test	 ❯ tests/mcp-chat.test.ts:69:5
+CLI (windows-latest, Node 24)	Run npm run test	
+CLI (windows-latest, Node 24)	Run npm run test	
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6100236Z 
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.6103122Z ##[error]Error: timed out waiting for: "MCP CONNECTED" after /mcp connect mock
+CLI (windows-latest, Node 24)	Run npm run test	 ❯ waitFor tests/helpers/harness.ts:115:47
+CLI (windows-latest, Node 24)	Run npm run test	 ❯ send tests/mcp-chat.test.ts:24:3
+CLI (windows-latest, Node 24)	Run npm run test	 ❯ tests/mcp-chat.test.ts:101:5
+CLI (windows-latest, Node 24)	Run npm run test	
+CLI (windows-latest, Node 24)	Run npm run test	
+CLI (windows-latest, Node 24)	Run npm run test	2026-12-06T04:28:40.7938339Z ##[error]Process completed with exit code 1.
