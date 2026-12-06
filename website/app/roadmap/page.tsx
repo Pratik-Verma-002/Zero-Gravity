@@ -21,25 +21,19 @@ const dot: Record<PhaseStatus, string> = {
   planned: "bg-slate-600",
 };
 
-const card: Record<PhaseStatus, string> = {
-  completed: "border-emerald-400/25 from-emerald-400/[0.07]",
-  "in-progress": "border-cyan-glow/40 from-cyan-glow/[0.12]",
-  planned: "border-line from-slate-400/[0.05]",
-};
-
 export default function RoadmapPage() {
   return (
     <div className="space-y-10">
       <PageHeader
         eyebrow="Roadmap"
-        title="14 phases"
-        intro="Phases 1 to 14 are complete. Phase 15 (npm publishing and production release) is in preparation: nothing has been published or deployed."
+        title="15 phases"
+        intro="Phases 1 to 14 are complete. Phase 15, the npm release, has been published as 0.1.0 and is awaiting final review. Statuses change only after a review."
       />
       <ol className="relative space-y-4 border-l border-line pl-6 sm:pl-8">
         {phases.map((p) => (
           <li key={p.number} className="relative" aria-label={`Phase ${p.number}: ${p.title}, ${label[p.status]}`}>
             <span className={`absolute -left-[31px] top-5 h-3 w-3 rounded-full sm:-left-[39px] ${dot[p.status]}`} aria-hidden="true" />
-            <div className={`flex gap-4 rounded-xl border bg-gradient-to-br to-ink-900/80 p-4 ${card[p.status]}`}>
+            <div className={`glass flex gap-4 rounded-2xl p-4 ${p.status === "in-progress" ? "shadow-[0_0_60px_-30px_rgba(34,211,238,0.7)]" : ""}`}>
               <span className="font-mono text-2xl font-semibold text-slate-500" aria-hidden="true">
                 {String(p.number).padStart(2, "0")}
               </span>

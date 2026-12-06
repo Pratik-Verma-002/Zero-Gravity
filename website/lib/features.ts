@@ -136,7 +136,7 @@ export const features: Feature[] = [
   {
     slug: "verified-platforms",
     title: "Verified cross-platform support",
-    description: "The code is designed for Linux, macOS, Windows and Termux, but only Ubuntu x64 has been tested on a real system so far.",
+    description: "Linux (x64 and ARM64) and macOS (Apple Silicon) pass the test suite in CI; Windows is partially verified; Termux and Intel macOS have not been run.",
     status: "planned",
   },
 ];

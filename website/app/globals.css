@@ -53,7 +53,157 @@ body::before {
 :focus-visible {
   outline: 2px solid var(--color-cyan-glow);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
+}
+
+/* Components layer: Tailwind utilities (position, width, padding, ...) must be able to override these classes. */
+@layer components {
+/* ------------------------------------------------------------------
+   Liquid Glass design system (own CSS, no extra dependency).
+   Fallback chain: (1) frosted glass = blur + tint + rim light,
+   (2) when backdrop-filter is missing: an opaque tinted surface,
+   (3) prefers-reduced-transparency / forced colors: solid surface.
+   No browser-specific effect is needed for readability or navigation.
+   ------------------------------------------------------------------ */
+:root {
+  --glass-tint: rgba(10, 18, 40, 0.55);
+  --glass-tint-strong: rgba(7, 13, 30, 0.78);
+  --glass-solid: #0a1228;
+}
+
+.glass,
+.glass-strong {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 38%),
+    radial-gradient(120% 90% at 100% 0%, rgba(34, 211, 238, 0.07), transparent 55%),
+    var(--glass-tint);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 18px 50px -26px rgba(0, 0, 0, 0.9);
+}
+.glass-strong {
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 40%),
+    var(--glass-tint-strong);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+
+/* Rim lighting: a one pixel gradient border (cyan at the top left, gold at the bottom right). */
+.glass::before,
+.glass-strong::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(155deg, rgba(103, 232, 249, 0.55), rgba(255, 255, 255, 0.05) 32%, rgba(59, 130, 246, 0) 62%, rgba(245, 185, 66, 0.28));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.glass-hover {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+.glass-hover:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 22px 56px -24px rgba(34, 211, 238, 0.28);
+}
+
+/* A solid reading surface for long text: never glass. */
+.surface {
+  background: linear-gradient(180deg, rgba(14, 24, 52, 0.92), rgba(7, 12, 28, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 14px 40px -28px rgba(0, 0, 0, 0.9);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.7rem 1.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: transform 0.15s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+.btn:active { transform: scale(0.97); }
+/* Solid brand call to action: stays opaque so it is readable on any backdrop. */
+.btn-primary {
+  color: var(--color-ink-950);
+  background: linear-gradient(135deg, #67e8f9 0%, #22d3ee 45%, #3b82f6 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 10px 34px -10px rgba(34, 211, 238, 0.65);
+}
+.btn-primary:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 14px 40px -10px rgba(34, 211, 238, 0.85); }
+.btn-glass {
+  color: #f1f5f9;
+  background: rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.btn-glass:hover { background: rgba(255, 255, 255, 0.11); border-color: rgba(103, 232, 249, 0.5); }
+.btn-gold {
+  color: var(--color-gold-soft);
+  background: rgba(245, 185, 66, 0.07);
+  border: 1px solid rgba(245, 185, 66, 0.4);
+}
+.btn-gold:hover { background: rgba(245, 185, 66, 0.13); border-color: rgba(245, 185, 66, 0.7); }
+
+/* Ambient light behind the page. Two soft orbs; decorative only. */
+.ambient { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.ambient i { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: 0.5; }
+.ambient i:nth-child(1) { top: -8%; left: 8%; width: 38rem; height: 38rem; background: rgba(34, 211, 238, 0.16); animation: drift 28s ease-in-out infinite; }
+.ambient i:nth-child(2) { top: 30%; right: -10%; width: 34rem; height: 34rem; background: rgba(59, 130, 246, 0.17); animation: drift 34s ease-in-out infinite reverse; }
+.ambient i:nth-child(3) { bottom: -12%; left: 30%; width: 26rem; height: 26rem; background: rgba(245, 185, 66, 0.07); animation: drift 40s ease-in-out infinite; }
+
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(3%, 4%, 0); }
+}
+
+/* Safe areas for the floating mobile tab bar (notches and gesture bars). */
+.pb-safe { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+.pt-safe { padding-top: max(0.5rem, env(safe-area-inset-top)); }
+.sheet-pos { bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
+.main-pad { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+@media (min-width: 1024px) { .main-pad { padding-bottom: 0; } }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: var(--glass-tint-strong); }
+  .glass-strong { background: var(--glass-solid); }
+  .btn-glass { background: rgba(23, 37, 77, 0.9); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-strong, .btn-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--glass-solid);
+  }
+}
+
+@media (forced-colors: active) {
+  .glass, .glass-strong, .surface { border: 1px solid CanvasText; background: Canvas; }
+  .glass::before, .glass-strong::before { display: none; }
+}
 }
 
 .text-gradient {
@@ -97,5 +247,7 @@ body::before {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .animate-float, .animate-fade-up, .animate-pulse-glow, .animate-blink { animation: none; }
+  .animate-float, .animate-fade-up, .animate-pulse-glow, .animate-blink, .ambient i { animation: none; }
+  .glass-hover, .btn { transition: none; }
+  .glass-hover:hover { transform: none; }
 }

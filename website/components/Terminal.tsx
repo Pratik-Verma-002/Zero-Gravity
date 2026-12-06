@@ -46,8 +46,9 @@ const toneClass: Record<Tone, string> = {
 
 export function Terminal() {
   return (
-    <WindowFrame title="zg: ZERO GRAVITY 0.1.0 (example output, local test server)" tone="cyan" className="shadow-[0_0_80px_-20px_rgba(34,211,238,0.35)]">
+    <WindowFrame title="zg: ZERO GRAVITY 0.1.0 (example output, local test server)" tone="cyan" solidBody className="shadow-[0_0_90px_-30px_rgba(34,211,238,0.5)]">
       <pre
+        tabIndex={0}
         className="overflow-x-auto p-4 font-mono text-[11.5px] leading-[1.65] sm:p-5 sm:text-[13px]"
         aria-label="Example output of the zg interactive chat: the startup screen, a message that gets no AI reply because no provider is connected, and the /history command"
       >

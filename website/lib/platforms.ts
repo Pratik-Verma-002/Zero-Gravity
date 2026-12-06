@@ -1,4 +1,4 @@
-export type Verification = "verified" | "simulated" | "untested";
+export type Verification = "verified" | "partial" | "simulated" | "untested";
 
 export interface PlatformEntry {
   name: string;
@@ -7,49 +7,50 @@ export interface PlatformEntry {
 }
 
 export const verificationLabel: Record<Verification, string> = {
-  verified: "Tested on a real system",
+  verified: "Verified in CI",
+  partial: "Partially verified",
   simulated: "Simulated tests only",
   untested: "Not yet tested",
 };
 
 /**
- * Update an entry only after the CLI has actually been run on that platform.
+ * Mirrors docs/COMPATIBILITY.md. Update an entry only after the CLI has actually been run on that platform.
  * "simulated" means detection logic is unit-tested with fake environments.
  */
 export const platforms: PlatformEntry[] = [
   {
     name: "Ubuntu (x64)",
     verification: "verified",
-    note: "CLI commands, the interactive chat (in a real pseudo-terminal) and the test suite run on Ubuntu 24.04 x64.",
-  },
-  {
-    name: "Debian",
-    verification: "untested",
-    note: "Expected to behave like Ubuntu, but not run on Debian yet.",
-  },
-  {
-    name: "Other Linux",
-    verification: "untested",
-    note: "Uses portable Node.js APIs only; not run on other distributions yet.",
+    note: "Full test suite, build and a global install of the packed tarball pass on GitHub Actions (Node 22 and 24).",
   },
   {
     name: "Linux ARM64",
-    verification: "untested",
-    note: "Architecture detection is unit-tested; not run on real ARM64 hardware yet.",
+    verification: "verified",
+    note: "Same test suite and install check pass on a native Ubuntu ARM64 runner. Also ran on an Android phone through a proot Ubuntu.",
   },
   {
-    name: "Android (Termux)",
-    verification: "simulated",
-    note: "Detection is unit-tested with fake environments. The chat uses plain line input, not full-screen mode, but has not run on a device yet.",
+    name: "macOS (Apple Silicon)",
+    verification: "verified",
+    note: "Test suite, build and install check pass on a GitHub Actions macOS runner.",
   },
   {
     name: "Windows 10/11 (PowerShell, CMD)",
-    verification: "simulated",
-    note: "Path and shell logic is unit-tested with fake environments. CI will run on Windows once the repo is on GitHub.",
+    verification: "partial",
+    note: "Tests and a tarball install pass on Windows Server in CI (run through bash). PowerShell and CMD were not run, and language servers installed as .cmd shims are refused by design.",
   },
   {
-    name: "macOS (Intel, Apple Silicon)",
-    verification: "simulated",
-    note: "Path and architecture logic is unit-tested with fake environments. CI will run on macOS once the repo is on GitHub.",
+    name: "Android (Termux)",
+    verification: "untested",
+    note: "Detection is unit-tested with fake environments. No run in Termux itself yet.",
+  },
+  {
+    name: "macOS (Intel)",
+    verification: "untested",
+    note: "No Intel runner is used.",
+  },
+  {
+    name: "Debian, other Linux, Alpine",
+    verification: "untested",
+    note: "Uses portable Node.js APIs only; not run on these distributions.",
   },
 ];

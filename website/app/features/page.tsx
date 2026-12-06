@@ -20,8 +20,8 @@ export default function FeaturesPage() {
     <div className="space-y-14">
       <PageHeader
         eyebrow="Features"
-        title="What exists, and what does not yet"
-        intro="Version 0.1.0 has an interactive chat with streaming AI providers (tested against local fake servers, not yet against the live services). Anything under “Planned” is not available."
+        title="What exists, and what does not"
+        intro="What ZERO GRAVITY 0.1.0 can do today. AI providers are tested against local fake servers, not yet against the live services. Anything under Planned is not available."
       />
 
       <section aria-labelledby="impl-title">
@@ -33,7 +33,7 @@ export default function FeaturesPage() {
         </div>
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
           {implemented.map((f, i) => (
-            <WindowFrame key={f.slug} title={`~/zg/${f.slug}`} tone={tones[i % tones.length] ?? "cyan"} className="h-full" bodyClassName="h-full p-5">
+            <WindowFrame key={f.slug} title={`~/zg/${f.slug}`} tone={tones[i % tones.length] ?? "cyan"} className="glass-hover h-full" bodyClassName="h-full p-5">
               <div className="flex items-start justify-between gap-3">
                 <h3 className="font-medium text-white">{f.title}</h3>
                 <Badge kind="implemented">Implemented</Badge>

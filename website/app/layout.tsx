@@ -35,14 +35,20 @@ export const viewport: Viewport = {
   themeColor: "#03060f",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body className="antialiased">
+        <div className="ambient" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
         <Header />
-        <main id="main" className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+        <main id="main" className="mx-auto max-w-6xl px-4 pt-24 sm:px-6 lg:pt-32">
           {children}
         </main>
         <Footer />
