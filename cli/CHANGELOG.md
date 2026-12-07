@@ -4,7 +4,12 @@ All notable changes to ZERO GRAVITY (`zg`) are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+- New welcome screen in interactive chat: header with logo and title, welcome panel with version badge, feature overview, Quick Tips, a glowing input line with a placeholder, five action buttons and a status line tied to the real connection state. It adapts to terminal width and height and has ASCII and no-colour fallbacks. Piped (non-interactive) runs keep the plain startup text.
+- `/links` command: shows where the documentation, source and npm package are.
+
 ### Fixed
+- Startup text and the session line now wrap on narrow terminals (about 40 columns).
 - `zg doctor` no longer says "pre-release, not published to npm" (it did in 0.1.0, which is already on npm).
 
 ## [0.1.0] - 2026-12-06

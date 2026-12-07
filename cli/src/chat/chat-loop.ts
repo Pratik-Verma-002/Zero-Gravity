@@ -2,7 +2,10 @@ import { openSecurity } from "../security/factory";
 import type { ReportEnv } from "../security/report";
 import readline from "node:readline";
 import type { TerminalInfo } from "../platform/detect";
+import { wrapText } from "../utils/text";
 import { renderStartup } from "../ui/banner";
+import { renderWelcome, welcomeIndent, welcomeTier } from "../ui/welcome";
+import { InputDock, renderInputPrompt } from "../ui/welcome/dock";
 import { renderBlock, renderGoodbye, renderNotice, renderPrompt, type RenderEnv } from "../ui/renderer";
 import { Spinner } from "../ui/spinner";
 import type { Style } from "../ui/style";
@@ -334,10 +337,17 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     input: options.input,
     output,
     terminal: interactive,
-    prompt: renderPrompt(style),
+    prompt: interactive ? renderInputPrompt(style) : renderPrompt(style),
     historySize: interactive ? 200 : 0,
   });
   const spinner = new Spinner({ output, enabled: interactive, style });
+  const dock = new InputDock({ input: options.input, output, style, currentLine: () => rl.line });
+  if (interactive) {
+    rl.setPrompt(renderInputPrompt(style, welcomeIndent(welcomeTier(getTerminalWidth(output), (output as { rows?: number }).rows ?? null))));
+    dock.start();
+    // The first submitted line moves the cursor below the docked rows (buttons and status).
+    rl.on("line", () => dock.undock(true));
+  }
 
   let inflight: AbortController | null = null;
   let exitReason = "eof" as ChatExitReason; // mutated from event handlers
@@ -357,6 +367,8 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   let rlClosed = false;
   rl.on("close", () => {
     rlClosed = true;
+    dock.undock(false);
+    dock.stop();
     if (interactive || exitReason !== "eof") inflight?.abort();
   });
 
@@ -389,7 +401,22 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     now,
   });
 
-  const printStartup = (): void => {
+  let pendingBelow: string[] = [];
+  let pendingTop = "";
+  const printStartup = (dockable = false): void => {
+    if (interactive) {
+      const w = renderWelcome(style, { version: options.version, sessionId: session.shortId, view: runtime.view, width: getTerminalWidth(output), rows: (output as { rows?: number }).rows ?? null });
+      if (w.tier !== "compact") {
+        if (dockable) {
+          println(w.top.join("\n"));
+          pendingBelow = w.below;
+          pendingTop = w.inputTop;
+        } else {
+          println([...w.top, ...w.below.slice(1)].join("\n"));
+        }
+        return;
+      }
+    }
     println(renderStartup(style, { version: options.version, sessionId: session.shortId, view: runtime.view, streaming: streamingSetting, width: getTerminalWidth(output) }));
   };
   const printBlocks = (blocks: readonly OutputBlock[]): void => {
@@ -562,12 +589,14 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     return false;
   }
 
-  printStartup();
+  printStartup(true);
   for (const text of options.notices ?? []) notice("warn", redactSecrets(text));
 
   if (memoryCtl) {
     const mc = memoryCtl;
-    println(`  ${style.dim(`Session ${session.shortId} ${style.unicode ? "·" : "-"} ${mc.saving ? `saved on this computer for ${settings.sessions.retentionDays === 0 ? "as long as you keep it" : `${settings.sessions.retentionDays} days`}` : "not saved"} ${style.unicode ? "·" : "-"} memory ${settings.memory.enabled ? "on" : "off"}`)}\n`);
+    const sep = style.unicode ? "·" : "-";
+    const sessionLine = `Session ${session.shortId} ${sep} ${mc.saving ? `saved on this computer for ${settings.sessions.retentionDays === 0 ? "as long as you keep it" : `${settings.sessions.retentionDays} days`}` : "not saved"} ${sep} memory ${settings.memory.enabled ? "on" : "off"}`;
+    println(`${wrapText(sessionLine, Math.max(16, getTerminalWidth(output) - 4)).map((l) => `  ${style.dim(l)}`).join("\n")}\n`);
     if (options.memory?.resume) {
       rl.pause(); // piped lines must wait: the loop below is not reading yet
       const outcome = await executeSlashCommand({ name: "session", args: `resume ${options.memory.resume}` }, slashContext(new AbortController().signal));
@@ -578,10 +607,18 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
 
   const prompt = (): void => {
     // Ctrl+D can close the terminal while a response is still streaming; prompting a closed interface throws.
-    if (interactive && !rlClosed) rl.prompt();
+    if (interactive && !rlClosed) {
+      rl.prompt();
+      dock.repaint();
+      dock.showPlaceholder();
+    }
   };
 
   try {
+    if (interactive && pendingBelow.length > 0) {
+      println(pendingTop);
+      dock.dock(pendingBelow);
+    }
     prompt();
     for await (const line of rl) {
       let done = false;

@@ -118,6 +118,26 @@ export const defaultCommands: readonly SlashCommand[] = [
     run: (_args, _ctx, catalog) => ({ blocks: [{ kind: "help", commands: catalog }] }),
   },
   {
+    name: "links",
+    summary: "Show where to find the documentation and the project",
+    run: () => ({
+      blocks: [
+        {
+          kind: "fs-view",
+          title: "DOCS AND LINKS",
+          lines: [
+            "Documentation: https://github.com/Pratik-Verma-002/Zero-Gravity/tree/main/docs",
+            "Source code:   https://github.com/Pratik-Verma-002/Zero-Gravity",
+            "npm package:   https://www.npmjs.com/package/@zero-gravity/zero-gravity",
+            "In this terminal: /help lists commands; zg --help lists the zg subcommands.",
+          ],
+          diff: false,
+          footer: "These are plain links. zg does not open a browser or contact them.",
+        },
+      ],
+    }),
+  },
+  {
     name: "exit",
     summary: "Exit Zero Gravity",
     run: () => ({ blocks: [], effect: "exit" }),

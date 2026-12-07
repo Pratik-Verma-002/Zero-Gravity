@@ -2,6 +2,7 @@ import { PRODUCT_NAME, VERSION } from "../core/version";
 import { CONNECTION_LABEL, type ProviderView } from "../chat/view";
 import type { Style } from "./style";
 import { symbolsFor } from "./symbols";
+import { wrapText } from "../utils/text";
 
 /** Phase 1 banner. Kept for compatibility. */
 export function renderBanner(style: Style): string {
@@ -78,11 +79,15 @@ export function renderStartup(style: Style, info: StartupInfo): string {
     row("Status", connectionLabel(style, info.view)),
     row("Streaming", info.view.providerId === null ? style.dim("n/a") : info.streaming && info.view.supportsStreaming ? "on" : "off"),
     ...(info.view.providerId === null
-      ? ["", `  ${style.gold("First run:")} no AI provider is set up yet.`, `  Run ${style.gold("zg provider")} to choose one. Keys are read`, `  from environment variables (see ${style.gold("zg auth")}).`]
+      ? ["", ...(info.width < 60
+          ? wrapText("First run: no AI provider is set up yet. Run zg provider to choose one. Keys are read from environment variables (see zg auth).", Math.max(16, info.width - 4)).map((l) => `  ${l}`)
+          : [`  ${style.gold("First run:")} no AI provider is set up yet.`, `  Run ${style.gold("zg provider")} to choose one. Keys are read`, `  from environment variables (see ${style.gold("zg auth")}).`])]
       : []),
     "",
-    `  Type ${style.gold("/help")} to see available commands.`,
-    `  ${style.dim("Ctrl+C cancels input or a response, Ctrl+D exits.")}`,
+    ...(info.width < 60
+      ? [`  Type ${style.gold("/help")} for commands.`, `  Also: ${style.gold("/project")} ${style.gold("/exec")} ${style.gold("/links")}`]
+      : [`  Type ${style.gold("/help")} to see available commands.`]),
+    ...wrapText("Ctrl+C cancels input or a response, Ctrl+D exits.", Math.max(16, info.width - 4)).map((l) => `  ${style.dim(l)}`),
     "",
   ].join("\n");
 }
