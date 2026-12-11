@@ -2,9 +2,15 @@
 
 All notable changes to ZERO GRAVITY (`zg`) are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/): MAJOR for incompatible changes, MINOR for backwards-compatible features, PATCH for backwards-compatible fixes.
 
-## [Unreleased]
+## [0.1.2] - 2026-12-11
 
 ### Added
+- Providers: OpenRouter and Groq; seven providers in total.
+- `zg provider setup`: guided setup (provider, hidden key entry, key checked with a read-only request before saving, model picked from the live list). Offered on first run.
+- `zg auth set` and `zg auth remove`; `zg auth status` shows where each key comes from (the value is never shown).
+- API keys can be saved in the OS key store (macOS Keychain, Linux Secret Service via `secret-tool`, Windows DPAPI). An environment variable always wins. Not available on Termux.
+- New chat input: multi-line box with the provider and model shown, Alt+Enter / Ctrl+J for a new line, history, and a `/` command panel that filters as you type.
+- Custom Markdown prompt commands (`/name`, `$ARGUMENTS`, `$1`..`$9`, `/commands`), `@file` mentions (`@src/a.ts#10-20`) and `zg run "prompt"` for one-shot use.
 - New welcome screen in interactive chat: header with logo and title, welcome panel with version badge, feature overview, Quick Tips, a glowing input line with a placeholder, five action buttons and a status line tied to the real connection state. It adapts to terminal width and height and has ASCII and no-colour fallbacks. Piped (non-interactive) runs keep the plain startup text.
 - `/links` command: shows where the documentation, source and npm package are.
 
