@@ -12,6 +12,7 @@ import { registerMcp } from "./commands/mcp";
 import { registerIntegrations } from "./commands/integrations";
 import { registerSkills } from "./commands/skills";
 import { registerPlugins } from "./commands/plugins";
+import { registerRun } from "./commands/run";
 import { registerAgents } from "./commands/agents";
 import { registerAdvanced } from "./commands/advanced";
 import { registerSecurity } from "./commands/security";
@@ -23,6 +24,7 @@ export function buildProgram(ctx: CliContext = createContext()): Command {
   registerInit(program, ctx);
   registerConfig(program, ctx);
   registerChat(program, ctx);
+  registerRun(program, ctx);
   registerProviders(program, ctx);
   registerMemory(program, ctx);
   registerSessions(program, ctx);

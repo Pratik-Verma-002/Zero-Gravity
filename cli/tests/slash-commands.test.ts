@@ -157,7 +157,7 @@ describe("Phase 3 slash commands", () => {
     const block = out.blocks[0];
     expect(block?.kind).toBe("provider");
     if (block?.kind === "provider") {
-      expect(block.providers.map((p) => p.id)).toEqual(["openai", "anthropic", "gemini", "ollama", "openai-compatible"]);
+      expect(block.providers.map((p) => p.id)).toEqual(["openrouter", "groq", "openai", "anthropic", "gemini", "ollama", "openai-compatible"]);
       expect(block.providers.every((p) => p.connectionVerified === false)).toBe(true);
     }
   });

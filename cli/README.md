@@ -27,7 +27,7 @@ Set the key in your shell, for example `export OPENAI_API_KEY=...` (PowerShell: 
 
 ## What it does
 
-- Streaming chat with OpenAI, Anthropic, Gemini, Ollama and OpenAI-compatible servers.
+- Streaming chat with OpenRouter, Groq, OpenAI, Anthropic, Gemini, Ollama and OpenAI-compatible servers.
 - An agent that plans first and waits for your approval; reviewed file edits with backups; approved commands; approved Git changes.
 - Memory and resumable sessions kept locally.
 - MCP servers, skills, plugins and custom agents.

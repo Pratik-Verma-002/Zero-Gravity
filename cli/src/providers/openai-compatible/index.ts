@@ -11,6 +11,8 @@ export interface OpenAICompatibleOptions extends AdapterDeps {
   /** Validated base URL, e.g. https://api.example.com/v1 (chat is POSTed to <base>/chat/completions). */
   endpoint: string;
   displayName?: string;
+  /** Provider id used in errors and status; presets such as OpenRouter and Groq set their own. */
+  id?: string;
   /** Key from the user-named env var. Sent ONLY to `endpoint`. */
   secret: Secret | null;
   envVar: string | null;
@@ -19,7 +21,7 @@ export interface OpenAICompatibleOptions extends AdapterDeps {
 }
 
 export class OpenAICompatibleBackend implements ChatBackend {
-  readonly id = "openai-compatible";
+  readonly id: string;
   readonly displayName: string;
   readonly supportsStreaming = true;
   readonly model: string;
@@ -27,6 +29,7 @@ export class OpenAICompatibleBackend implements ChatBackend {
 
   constructor(options: OpenAICompatibleOptions) {
     this.#o = options;
+    this.id = options.id ?? "openai-compatible";
     this.model = options.model;
     this.displayName = options.displayName ?? "Custom endpoint";
   }

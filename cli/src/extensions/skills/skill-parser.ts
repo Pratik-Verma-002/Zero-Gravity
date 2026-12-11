@@ -15,8 +15,8 @@ export function parseManifestText(text: string, file: string): unknown {
   return parseYaml(text);
 }
 
-export function describeZodIssues(issues: readonly { path: (string | number)[]; message: string }[]): string[] {
-  return issues.slice(0, 8).map((i) => `${i.path.length ? i.path.join(".") : "manifest"}: ${i.message}`);
+export function describeZodIssues(issues: readonly { path: readonly PropertyKey[]; message: string }[]): string[] {
+  return issues.slice(0, 8).map((i) => `${i.path.length ? i.path.map(String).join(".") : "manifest"}: ${i.message}`);
 }
 
 /** Parse and validate manifest text. Throws an ExtensionError that lists what is wrong. */

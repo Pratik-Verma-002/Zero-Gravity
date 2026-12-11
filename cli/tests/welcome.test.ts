@@ -1,4 +1,3 @@
-import { PassThrough } from "node:stream";
 import { describe, expect, it } from "vitest";
 import { defaultCommands } from "../src/chat/slash-commands";
 import { fsCommands } from "../src/chat/fs-commands";
@@ -6,7 +5,6 @@ import { execCommands } from "../src/chat/exec-commands";
 import type { ProviderView } from "../src/chat/view";
 import { createStyle } from "../src/ui/style";
 import { WELCOME_ACTIONS, WELCOME_TIPS, renderWelcome, statusText, welcomeTier } from "../src/ui/welcome";
-import { InputDock, renderInputPrompt } from "../src/ui/welcome/dock";
 import { visibleWidth } from "../src/ui/welcome/panel";
 import { plain, startChat, terminalInfo } from "./helpers/harness";
 
@@ -69,69 +67,6 @@ describe("welcome screen: layout", () => {
     const w = renderWelcome(style, { version: "0.1.0", sessionId: "x", view: view(), width: 110, rows: 40 });
     const all = [...w.top, w.inputTop, ...w.below].join("\n");
     for (const s of ["Your AI Coding Terminal. Without Limits.", "Welcome to Zero Gravity!", "An intelligent CLI powered by AI", "v0.1.0", "Multi-Provider AI Support", "Task Planning & Execution", "And much more...", "Quick Tips", "Ask AI", "Manage Project", "Run Command", "Explore Features", "View Docs", "Ready to assist you..."]) expect(all).toContain(s);
-  });
-});
-
-describe("input dock", () => {
-  const make = (line = "") => {
-    const input = new PassThrough();
-    const chunks: string[] = [];
-    const output = new PassThrough();
-    output.on("data", (d: Buffer) => chunks.push(d.toString()));
-    const style = createStyle(terminalInfo({ colorLevel: 0 }));
-    let current = line;
-    const dock = new InputDock({ input, output, style, currentLine: () => current });
-    return { input, dock, out: () => chunks.join(""), set: (l: string) => (current = l) };
-  };
-  it("prints rows under the input, moves back up, and moves down again when the line is submitted", () => {
-    const t = make();
-    t.dock.dock(["a", "b", "c"]);
-    expect(t.out()).toBe("\na\nb\nc\n\x1b[4A\r");
-    t.dock.undock(true);
-    expect(t.out().endsWith("\x1b[3B\r")).toBe(true);
-    t.dock.undock(true); // second call does nothing
-    expect(t.out().match(/\[3B/g)).toHaveLength(1);
-  });
-  it("moves one row further when the chat ends without a submitted line", () => {
-    const t = make();
-    t.dock.dock(["a", "b"]);
-    t.dock.undock(false);
-    expect(t.out().endsWith("\x1b[3B\r")).toBe(true);
-  });
-  it("shows the placeholder only on an empty line and clears it on the first key", () => {
-    const t = make();
-    t.dock.start();
-    t.dock.showPlaceholder();
-    expect(t.out()).toContain("What would you like to do?");
-    t.input.emit("keypress", "h", { name: "h", sequence: "h" });
-    expect(t.out().endsWith("\x1b[K")).toBe(true);
-    const u = make("typed");
-    u.dock.showPlaceholder();
-    expect(u.out()).toBe("");
-  });
-  it("does not erase the rows below when Enter is pressed", () => {
-    const t = make();
-    t.dock.start();
-    t.dock.showPlaceholder();
-    const before = t.out();
-    t.input.emit("keypress", "\r", { name: "return", sequence: "\r" });
-    expect(t.out()).toBe(before);
-  });
-  it("repaints the docked rows after keys that make readline clear below the cursor", () => {
-    const t = make();
-    t.dock.start();
-    t.dock.dock(["a", "b"]);
-    const before = t.out();
-    t.input.emit("keypress", undefined, { name: "up", sequence: "\x1b[A" });
-    expect(t.out().slice(before.length)).toContain("\x1b7");
-    expect(t.out().endsWith("\x1b8")).toBe(true);
-    const mid = t.out();
-    t.input.emit("keypress", "x", { name: "x", sequence: "x" });
-    expect(t.out()).toBe(mid);
-  });
-  it("uses a glowing left bar prompt, ASCII when needed", () => {
-    expect(plain(renderInputPrompt(createStyle(terminalInfo({ colorLevel: 0 }))))).toBe("┃ ❯ ");
-    expect(plain(renderInputPrompt(createStyle(terminalInfo({ colorLevel: 0, unicode: false })), 2))).toBe("  | > ");
   });
 });
 

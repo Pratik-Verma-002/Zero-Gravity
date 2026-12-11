@@ -73,7 +73,7 @@ describe("zg commands", () => {
   it("chat handles piped slash commands end to end", async () => {
     await runWithInput("/version\n/status\n/exit\n", "chat");
     const text = out.join("");
-    expect(text).toMatch(/ZERO GRAVITY \d+\.\d+\.\d+/);
+    expect(text).toContain("ZERO GRAVITY 0.1.0");
     expect(text).toContain("non-interactive (piped)");
   });
 

@@ -4,8 +4,9 @@ import readline from "node:readline";
 import type { TerminalInfo } from "../platform/detect";
 import { wrapText } from "../utils/text";
 import { renderStartup } from "../ui/banner";
-import { renderWelcome, welcomeIndent, welcomeTier } from "../ui/welcome";
-import { InputDock, renderInputPrompt } from "../ui/welcome/dock";
+import { PLACEHOLDER, renderWelcome, welcomeIndent, welcomeTier } from "../ui/welcome";
+import { Composer } from "../ui/composer/composer";
+import { fromReadline, type LineSource } from "./line-source";
 import { renderBlock, renderGoodbye, renderNotice, renderPrompt, type RenderEnv } from "../ui/renderer";
 import { Spinner } from "../ui/spinner";
 import type { Style } from "../ui/style";
@@ -58,7 +59,9 @@ import { runTurn } from "./engine";
 import type { OutputBlock } from "./output";
 import type { ChatRuntime } from "./runtime";
 import type { ChatSession } from "./session";
-import { executeSlashCommand, formatProviderError, parseSlashInput, type SlashContext } from "./slash-commands";
+import { expandMentions } from "./mentions";
+import { expandTemplate, loadCustomCommands, type CustomCommandSet } from "./custom-commands";
+import { defaultCatalog, executeSlashCommand, formatProviderError, parseSlashInput, type SlashContext } from "./slash-commands";
 import { symbolsFor } from "../ui/symbols";
 
 export const NOT_CONNECTED =
@@ -95,6 +98,8 @@ export interface ChatLoopOptions {
   exec?: { platform?: PlatformFacts; env?: Readonly<Record<string, string | undefined>>; processes?: ProcessManager; customEnvVar?: string | null };
   /** Tool gateway for agent steps. Phase 5 has none (steps that need tools are reported as blocked). */
   gateway?: ToolGateway;
+  /** Markdown prompt commands. `globalDir` is the folder for all projects; the project folder is `.zg/commands` in the project. */
+  customCommands?: { globalDir: string | null };
   session: ChatSession;
   version: string;
   terminal: TerminalInfo;
@@ -145,6 +150,15 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   settings.security = options.config?.security ?? defaultConfig().security;
   settings.extensions = options.config?.extensions ?? defaultConfig().extensions;
   const workspace: Workspace | null = options.workspace ? await openWorkspace(options.workspace, () => settings.filesystem, () => settings.approvalMode, options.now) : null;
+  // Custom prompt commands (Markdown files). Built-in names are reserved.
+  const builtinNames = new Set<string>([...defaultCatalog().flatMap((c) => [c.name, ...c.aliases]), "commands"]);
+  let custom: CustomCommandSet = { commands: [], problems: [] };
+  const reloadCustom = async (): Promise<void> => {
+    if (!options.customCommands) return;
+    const root = workspace?.manager?.root ?? null;
+    custom = await loadCustomCommands({ globalDir: options.customCommands.globalDir, projectDir: root ? `${root}/.zg/commands` : null, reserved: builtinNames });
+  };
+  await reloadCustom();
   // The central security engine: every guarded layer below gets it, so nothing sensitive bypasses it.
   const secOpened = await openSecurity({ configDir: options.security?.dataDir ?? "", projectRoot: workspace?.manager?.root ?? null, settings: () => settings.security, persist: options.security !== undefined, now });
   const secEngine = secOpened.engine;
@@ -333,21 +347,31 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     output.write(`${text}\n`);
   };
 
-  const rl = readline.createInterface({
-    input: options.input,
-    output,
-    terminal: interactive,
-    prompt: interactive ? renderInputPrompt(style) : renderPrompt(style),
-    historySize: interactive ? 200 : 0,
-  });
+  const termRows = (): number | null => (output as { rows?: number }).rows ?? null;
+  const indent = (): number => welcomeIndent(welcomeTier(getTerminalWidth(output), termRows()));
   const spinner = new Spinner({ output, enabled: interactive, style });
-  const dock = new InputDock({ input: options.input, output, style, currentLine: () => rl.line });
-  if (interactive) {
-    rl.setPrompt(renderInputPrompt(style, welcomeIndent(welcomeTier(getTerminalWidth(output), (output as { rows?: number }).rows ?? null))));
-    dock.start();
-    // The first submitted line moves the cursor below the docked rows (buttons and status).
-    rl.on("line", () => dock.undock(true));
-  }
+  // On a terminal the composer reads keys itself; piped input stays on plain readline.
+  const composer = interactive
+    ? new Composer({
+        input: options.input as ConstructorParameters<typeof Composer>[0]["input"],
+        output: output as ConstructorParameters<typeof Composer>[0]["output"],
+        style,
+        commands: () => [
+          ...defaultCatalog(),
+          ...(options.customCommands ? [{ name: "commands", aliases: [], summary: "List your custom prompt commands (/commands reload to re-read the files)" }] : []),
+          ...custom.commands.map((c) => ({ name: c.name, aliases: [] as string[], summary: c.description })),
+        ],
+        right: () => {
+          const v = runtime.view;
+          return v.providerId === null ? "no provider" : `${v.providerName}${v.model ? ` ${style.unicode ? "·" : "-"} ${v.model}` : ""}`;
+        },
+        placeholder: PLACEHOLDER,
+        indent,
+        historySize: 200,
+      })
+    : null;
+  const rl: LineSource =
+    composer ?? fromReadline(readline.createInterface({ input: options.input, output, terminal: false, prompt: renderPrompt(style), historySize: 0 }));
 
   let inflight: AbortController | null = null;
   let exitReason = "eof" as ChatExitReason; // mutated from event handlers
@@ -356,7 +380,7 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     if (inflight) {
       inflight.abort(); // cancel the running request
     } else if (rl.line.length > 0) {
-      rl.write(null, { ctrl: true, name: "u" }); // clear the typed text
+      rl.clearLine(); // clear the typed text
     } else {
       exitReason = "interrupt";
       rl.close();
@@ -367,8 +391,6 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
   let rlClosed = false;
   rl.on("close", () => {
     rlClosed = true;
-    dock.undock(false);
-    dock.stop();
     if (interactive || exitReason !== "eof") inflight?.abort();
   });
 
@@ -401,16 +423,13 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     now,
   });
 
-  let pendingBelow: string[] = [];
-  let pendingTop = "";
   const printStartup = (dockable = false): void => {
     if (interactive) {
       const w = renderWelcome(style, { version: options.version, sessionId: session.shortId, view: runtime.view, width: getTerminalWidth(output), rows: (output as { rows?: number }).rows ?? null });
       if (w.tier !== "compact") {
-        if (dockable) {
+        if (dockable && composer) {
           println(w.top.join("\n"));
-          pendingBelow = w.below;
-          pendingTop = w.inputTop;
+          composer.setFooter(w.below.slice(1)); // buttons and status sit under the composer until the first message
         } else {
           println([...w.top, ...w.below.slice(1)].join("\n"));
         }
@@ -561,6 +580,22 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     if (text === "") return false;
 
     const parsed = parseSlashInput(text);
+    if (parsed && options.customCommands && parsed.name === "commands") {
+      if (parsed.args.trim() === "reload") await reloadCustom();
+      if (custom.commands.length === 0) {
+        notice("info", "No custom commands yet. Put a Markdown file in .zg/commands/ in your project (or in the commands folder of zg's config folder); its text becomes the prompt for /<file name>. Use $ARGUMENTS or $1, $2 for what you type after the name.");
+      } else {
+        println(`${custom.commands.map((c) => `  /${c.name}  ${style.dim(`${c.scope} - ${c.description}`)}`).join("\n")}\n`);
+      }
+      for (const p of custom.problems) notice("warn", p);
+      return false;
+    }
+    const customHit = parsed ? custom.commands.find((c) => c.name === parsed.name) : undefined;
+    if (parsed && customHit) {
+      notice("info", `Sending /${customHit.name} (${customHit.scope} command) as your message.`);
+      await requestReply(await withMentions(expandTemplate(customHit.template, parsed.args)));
+      return false;
+    }
     if (parsed) {
       const controller = new AbortController();
       inflight = controller;
@@ -585,8 +620,18 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
       return false;
     }
 
-    await requestReply(text);
+    await requestReply(await withMentions(text));
     return false;
+  }
+
+  /** Attach files named with @path (project files only, through the normal file rules). */
+  async function withMentions(text: string): Promise<string> {
+    const fsm = workspace?.manager;
+    if (!fsm || !text.includes("@")) return text;
+    const r = await expandMentions(text, async (p, range) => (range ? fsm.read(p, { range }) : fsm.readForModel(p)));
+    if (r.attached.length > 0) notice("info", `Attached: ${r.attached.join(", ")}`);
+    for (const p of r.problems) notice("warn", p);
+    return r.text;
   }
 
   printStartup(true);
@@ -609,16 +654,10 @@ export async function runChat(options: ChatLoopOptions): Promise<ChatExitReason>
     // Ctrl+D can close the terminal while a response is still streaming; prompting a closed interface throws.
     if (interactive && !rlClosed) {
       rl.prompt();
-      dock.repaint();
-      dock.showPlaceholder();
     }
   };
 
   try {
-    if (interactive && pendingBelow.length > 0) {
-      println(pendingTop);
-      dock.dock(pendingBelow);
-    }
     prompt();
     for await (const line of rl) {
       let done = false;

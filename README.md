@@ -21,7 +21,7 @@ An independent AI coding terminal. Command: `zg`.
 | `zg auth status` | Show which API keys are set (values never shown) |
 | `zg auth logout [provider]` | Explain how to remove a key from your environment |
 
-API keys are read from **environment variables only** (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, or your own variable for a custom endpoint). They are never stored, printed or logged, and `zg` refuses to save credential-looking values in its config.
+API keys come from **environment variables** (`OPENROUTER_API_KEY`, `GROQ_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, or your own variable for a custom endpoint) or, if you save one with `zg auth set`, the **OS key store** (macOS Keychain, Linux Secret Service, Windows DPAPI; not available on Termux). They are never written to zg config files, printed or logged, and `zg` refuses to save credential-looking values in its config.
 
 ## Quick start
 

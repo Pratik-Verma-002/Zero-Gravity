@@ -7,7 +7,7 @@ zg has **no server and no telemetry**. Everything described here stays on your c
 | Saved sessions (messages, titles, summaries) | Yes, by default | `sessions/` in the data folder | `sessions.retentionDays` (30), offered for deletion by `zg sessions cleanup` | `sessions.autoSave`, `zg sessions delete` |
 | Persistent memory notes | **Only after `zg memory enable`** | `projects/…`, `global/` | Until you delete them | `zg memory disable/delete/clear` |
 | Session summaries | Yes (with sessions) | `summary.md` | Same as the session | `sessions.autoSummarize` |
-| API keys | **Never** | (environment variables only) | - | - |
+| API keys | **Never** | (environment variable, or the OS key store if you run `zg auth set`) | - | - |
 | Detected secrets in text | Never written (memory: refused; sessions/summaries/exports: redacted) | - | - | cannot be disabled |
 | Backups of memory files | Last 3 versions | `backups/memory/` | Purged when you delete a note or clear | - |
 

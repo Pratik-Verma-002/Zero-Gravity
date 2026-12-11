@@ -104,7 +104,7 @@ describe("availability and graceful fallback", () => {
     expect(r.note).toMatch(/did not answer textDocument\/hover/);
     expect(String(r.items)).toContain("greet");
     await lsp.stopAll();
-  }, { timeout: 20000 });
+  }, 20000);
 });
 
 describe("with a working server (semantic results)", () => {
@@ -123,7 +123,7 @@ describe("with a working server (semantic results)", () => {
     expect(ws.items[0]!.name).toBe("wsSym");
     expect((await lsp.completion("src/util.ts", 2, 3)).items).toEqual(["alpha", "beta"]);
     await lsp.stopAll();
-  }, { timeout: 30000 });
+  }, 30000);
   itServer("returns the server's diagnostics", async () => {
     const { lsp, t } = await withServer();
     const { writeFileSync } = await import("node:fs");
@@ -132,7 +132,7 @@ describe("with a working server (semantic results)", () => {
     expect(r.method).toBe("semantic (language server)");
     expect(r.items).toEqual([{ path: "src/bad.ts", line: 2, column: 11, severity: "error", message: "mock: found BUG", code: "M1", source: "mock-lsp" }]);
     await lsp.stopAll();
-  }, { timeout: 30000 });
+  }, 30000);
   it("without a server there are no diagnostics, and zg says it does not compile", async () => {
     const { svc } = await openAdv();
     const text = await svc.debug({ file: "src/util.ts" });
@@ -148,13 +148,13 @@ describe("with a working server (semantic results)", () => {
     expect(r.items).toEqual([{ path: "src/util.ts", edits: [{ line: 2, column: 17, endLine: 2, endColumn: 20, newText: "hello" }] }]);
     expect(readFileSync(path.join(t.root, "src/util.ts"), "utf8")).toBe(before);
     await lsp.stopAll();
-  }, { timeout: 30000 });
+  }, 30000);
   itServer("rejects invalid new names and paths outside the project", async () => {
     const { lsp } = await withServer();
     await expect(lsp.renamePreview("src/util.ts", 2, 17, "not valid!")).rejects.toThrow(/plain identifier/);
     await expect(lsp.hover("../outside.ts", 1, 1)).rejects.toThrow(/outside the project/);
     await lsp.stopAll();
-  }, { timeout: 30000 });
+  }, 30000);
   itServer("cancellation stops a waiting request and is not treated as a fallback", async () => {
     const { lsp } = await withServer(["--slow"], { requestTimeoutSeconds: 15 });
     const ac = new AbortController();
@@ -163,11 +163,11 @@ describe("with a working server (semantic results)", () => {
     const err = await p.then(() => null, (e) => e as unknown);
     expect(err instanceof LspUnavailable && err.reason).toBe("cancelled");
     await lsp.stopAll();
-  }, { timeout: 30000 });
+  }, 30000);
   itServer("stopAll shuts every server down and can be called twice", async () => {
     const { lsp } = await withServer();
     await lsp.hover("src/util.ts", 2, 17);
     await lsp.stopAll();
     await lsp.stopAll();
-  }, { timeout: 30000 });
+  }, 30000);
 });

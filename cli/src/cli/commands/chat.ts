@@ -1,3 +1,6 @@
+import path from "node:path";
+import { Prompter } from "../prompter";
+import { runProviderSetup } from "../setup";
 import os from "node:os";
 import type { Command } from "commander";
 import { runChat } from "../../chat/chat-loop";
@@ -35,7 +38,23 @@ export async function launchChat(ctx: CliContext, opts: { resume?: string } = {}
     notices.push(`Configuration problem: ${reason}. Using defaults. Run \`zg doctor\` for details.`);
   }
 
-  const chat = new ChatRuntime({ config, env: ctx.env, fetch: ctx.fetch, timeoutMs: config.network.requestTimeoutSeconds * 1000 });
+  if (config.defaultProvider === null && isInteractive(ctx.io) && ctx.env["ZG_NO_SETUP"] !== "1") {
+    const p = new Prompter(ctx.io);
+    let go = false;
+    try {
+      go = ["", "y", "yes"].includes((await p.ask("No AI provider is set up yet. Set one up now? [Y/n] ")).toLowerCase());
+    } catch {
+      go = false;
+    } finally {
+      p.close();
+    }
+    if (go) {
+      const r = await runProviderSetup(ctx, { firstRun: true });
+      if (r.configured) config = (await ctx.manager.load()).config;
+    }
+  }
+
+  const chat = new ChatRuntime({ config, env: ctx.credentialEnv, fetch: ctx.fetch, timeoutMs: config.network.requestTimeoutSeconds * 1000 });
   if (config.defaultProvider !== null) {
     try {
       chat.select(config.defaultProvider, config.defaultModel);
@@ -60,6 +79,7 @@ export async function launchChat(ctx: CliContext, opts: { resume?: string } = {}
     terminal: ctx.platform.terminal,
     runtime: { node: ctx.platform.node.version, platform: `${describePlatform(ctx.platform)} (${ctx.platform.rawArch})` },
     notices,
+    customCommands: { globalDir: path.join(ctx.configDir, "commands") },
     workspace: { cwd: process.cwd(), homedir: os.homedir(), dataDir: ctx.configDir },
     memory: {
       dataDir: ctx.configDir,

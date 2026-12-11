@@ -33,13 +33,13 @@ export const SkillManifestSchema = z
     tools: z.array(z.string().regex(/^[A-Za-z0-9_.:-]{1,80}$/)).max(20).default([]),
     /** Other skills this one builds on: `id` or `id@>=1.0.0`. */
     dependencies: z.array(z.string().regex(/^[a-z][a-z0-9-]*(@[\^>=0-9.x*-]+)?$/, "use id or id@version")).max(10).default([]),
-    config: z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]{0,31}$/), ConfigOption).default({}),
+    config: z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]{0,31}$/), ConfigOption).prefault({}),
     examples: z.array(Text(200)).max(10).default([]),
     /** Hints for recommendations. They never activate a skill by themselves. */
     triggers: z
       .object({ files: z.array(Text(80)).max(20).default([]), keywords: z.array(Text(40)).max(20).default([]) })
       .strict()
-      .default({}),
+      .prefault({}),
   })
   .strict();
 export type SkillManifest = z.infer<typeof SkillManifestSchema>;

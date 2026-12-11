@@ -55,6 +55,7 @@ export interface HarnessOptions {
   mcp?: import("../../src/chat/chat-loop").ChatLoopOptions["mcp"];
   extensions?: import("../../src/chat/chat-loop").ChatLoopOptions["extensions"];
   advanced?: import("../../src/chat/chat-loop").ChatLoopOptions["advanced"];
+  customCommands?: import("../../src/chat/chat-loop").ChatLoopOptions["customCommands"];
   sessionId?: string;
 }
 
@@ -104,6 +105,7 @@ export function startChat(options: HarnessOptions = {}): Harness {
     ...(options.mcp ? { mcp: options.mcp } : {}),
     ...(options.extensions ? { extensions: options.extensions } : {}),
     ...(options.advanced ? { advanced: options.advanced } : {}),
+    ...(options.customCommands ? { customCommands: options.customCommands } : {}),
     now: options.now ?? (() => new Date(2026, 10, 9, 13, 5, 30)),
   });
   return { input, session, backend, chat, text: () => plain(collected), raw: () => collected, done };

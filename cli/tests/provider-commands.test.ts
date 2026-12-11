@@ -65,7 +65,7 @@ const config = async () => JSON.parse(await readFile(cfgFile(), "utf8"));
 describe("zg providers", () => {
   it("lists all five providers with local status only", async () => {
     await run(["providers"]);
-    for (const id of ["openai", "anthropic", "gemini", "ollama", "openai-compatible"]) expect(text()).toContain(id);
+    for (const id of ["openrouter", "groq", "openai", "anthropic", "gemini", "ollama", "openai-compatible"]) expect(text()).toContain(id);
     expect(text()).toContain("OPENAI_API_KEY");
     expect(text()).toContain("missing credentials");
   });
@@ -77,7 +77,7 @@ describe("zg providers", () => {
   it("--json is valid, complete and key-free", async () => {
     await run(["providers", "--json"], { env: { OPENAI_API_KEY: KEY, ANTHROPIC_API_KEY: `${KEY}2` } });
     const parsed = JSON.parse(text());
-    expect(parsed.providers.map((p: { id: string }) => p.id)).toEqual(["openai", "anthropic", "gemini", "ollama", "openai-compatible"]);
+    expect(parsed.providers.map((p: { id: string }) => p.id)).toEqual(["openrouter", "groq", "openai", "anthropic", "gemini", "ollama", "openai-compatible"]);
     expect(text().includes(KEY)).toBe(false);
   });
   it("`provider list` is the same listing", async () => {
@@ -194,7 +194,7 @@ describe("zg provider use", () => {
 
 describe("interactive `zg provider`", () => {
   it("prompts, validates and saves a choice", async () => {
-    await run(["provider"], { tty: true, input: "1\ngpt-z\n" });
+    await run(["provider"], { tty: true, input: "3\n\ngpt-z\n", env: { OPENAI_API_KEY: KEY } });
     expect(await config()).toMatchObject({ defaultProvider: "openai", defaultModel: "gpt-z" });
   });
   it("blank choice cancels without writing anything", async () => {
@@ -207,8 +207,9 @@ describe("interactive `zg provider`", () => {
     expect(text()).toContain("Not an interactive terminal");
   });
   it("collects custom-endpoint details and stores only the variable name", async () => {
-    await run(["provider"], { tty: true, input: "5\nhttps://llm.example.com/v1\nmodel-a\nMY_LLM_KEY\nMy LLM\n" });
-    expect((await config()).customEndpoint).toMatchObject({ envVar: "MY_LLM_KEY", displayName: "My LLM" });
+    await run(["provider"], { tty: true, input: "7\nhttps://llm.example.com/v1\nn\nMy LLM\nmodel-a\n" });
+    expect((await config()).customEndpoint).toMatchObject({ displayName: "My LLM", requiresKey: false });
+    expect(text().includes(KEY)).toBe(false);
   });
 });
 
@@ -320,8 +321,9 @@ describe("zg auth", () => {
     await run(["auth", "status"], { env: { OPENAI_API_KEY: KEY } });
     expect(text()).toContain("found in OPENAI_API_KEY (value hidden)");
     expect(text()).toContain("NOT SET (ANTHROPIC_API_KEY)");
+    expect(text()).toContain("OPENROUTER_API_KEY");
     // the how-to is written for the host shell: `export` on Linux/macOS/Termux, `$env:` / `set` on Windows
-    if (process.platform !== "win32") expect(text()).toContain("export ANTHROPIC_API_KEY=");
+    if (process.platform !== "win32") expect(text()).toContain("export OPENROUTER_API_KEY=");
     expect(text()).toContain("<your-key>");
     expect(text().includes(KEY)).toBe(false);
   });
@@ -329,7 +331,7 @@ describe("zg auth", () => {
     await run(["auth", "status"], { os: "windows" });
     expect(text()).toContain("PowerShell");
     expect(text()).toContain("CMD");
-    expect(text()).toContain("$env:OPENAI_API_KEY");
+    expect(text()).toContain("$env:OPENROUTER_API_KEY");
   });
   it("status still works when the config file is broken", async () => {
     await mkdir(path.join(dir, "cfg"), { recursive: true });
@@ -343,7 +345,7 @@ describe("zg auth", () => {
     const cfgBefore = await readFile(cfgFile(), "utf8");
     out.length = 0;
     await run(["auth", "logout", "openai"], { env: { OPENAI_API_KEY: KEY } });
-    expect(text()).toContain("will not edit your shell configuration");
+    expect(text()).toContain("never edits your shell configuration");
     expect(text()).toContain(process.platform === "win32" ? "Remove-Item Env:OPENAI_API_KEY" : "unset OPENAI_API_KEY");
     expect(text().includes(KEY)).toBe(false);
     expect(await readdir(path.join(dir, "cfg"))).toEqual(before);
@@ -435,6 +437,6 @@ describe("doctor and regression of earlier commands", () => {
     for (const c of ["doctor", "init", "config", "chat", "providers", "provider", "models", "auth"]) expect(help).toContain(c);
   });
   it("--version and unknown commands behave as before", async () => {
-    await expect(run(["bogus"])).rejects.toMatchObject({ code: "commander.error" });
+    await expect(run(["bogus"])).rejects.toHaveProperty("code", "commander.error");
   });
 });

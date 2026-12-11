@@ -41,7 +41,7 @@ Modified: `filesystem/filesystem-manager.ts`, `execution/command-engine.ts`, `gi
 3. The injection scanner and secret redaction are heuristics; only tool/plugin output is scanned.
 4. "Remember for this session" exists in the engine and approval model (tested) but the Phase 5–11 prompts do not offer it yet.
 5. Provider and MCP-over-HTTP endpoint checks from earlier phases are not yet routed through the new URL validator; DNS rebinding is not prevented.
-6. No OS keychain or encrypted vault; keys stay in environment variables.
+6. (Updated in 0.1.2) Keys may live in the OS key store via `zg auth set`; zg has no vault of its own. See PROVIDERS.md.
 7. Audit chain is tamper-evident, not tamper-proof; allowed reads are not logged; a failing log write never blocks an operation.
 8. Windows file modes/ACLs are not inspected; everything was run on Linux only.
 9. Command-to-level 5 (dependency) classification is heuristic.

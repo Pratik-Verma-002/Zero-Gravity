@@ -7,7 +7,7 @@ import type { CliContext } from "../context";
 export function registerConfig(program: Command, ctx: CliContext): void {
   const cmd = program
     .command("config")
-    .description("View or change configuration (no API keys are ever stored)");
+    .description("View or change configuration (API keys are never kept in config; see `zg auth`)");
 
   const show = async (): Promise<void> => {
     const { config, exists, file } = await ctx.manager.load();

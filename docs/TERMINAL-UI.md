@@ -30,9 +30,29 @@ Quick Tips lists only commands that exist: `/help`, `/provider`, `/project`, `/l
 
 Driven by the real provider state: connected, failed, not yet checked, missing key (names the environment variable), or no provider yet.
 
-## Input line
+## Composer (the input box)
 
-A glowing left bar and prompt symbol, with the placeholder "What would you like to do?" until you type. Readline still does all editing, history and Ctrl+C/Ctrl+D. The buttons and status sit under the input line on the first screen using plain ANSI cursor movement; when you press Enter the cursor moves below them. After `/clear` they are printed above the input instead.
+On a terminal, input is a bordered box with the provider and model at the top right and the shortcuts under it. It is a small raw-mode editor in `cli/src/ui/composer/`; piped input still uses plain readline.
+
+| Key | Action |
+| --- | --- |
+| Enter | send |
+| Ctrl+J or Alt+Enter | new line (a trailing `\` plus Enter also continues the message) |
+| paste | kept as text with its line breaks (bracketed paste); escape codes are dropped |
+| Up / Down | move between lines; at the first or last line they recall earlier messages |
+| Left / Right, Home / End, Ctrl+A / Ctrl+E | move |
+| Ctrl+Left / Right or Alt+B / Alt+F | move by word |
+| Backspace, Delete, Ctrl+W, Ctrl+U, Ctrl+K | delete character, word, to line start, to line end |
+| Ctrl+C | cancel a running request; otherwise clear the box; on an empty box, exit |
+| Ctrl+D | exit when the box is empty |
+
+### Slash command suggestions
+
+Typing `/` opens a panel above the box listing the commands with their descriptions. It filters as you type (`/d` lists the commands that start with d; aliases such as `/new` and `/quit` match too), highlights the matched letters, and shows "No matching commands" when nothing fits. Up/Down choose, Tab completes the name and adds a space, Enter on a suggestion fills it in (Enter again runs it), Esc closes the panel. After a space the panel hides, because you are typing arguments.
+
+Other commands that fit the same flow: `/model`, `/connect`, `/provider`, `/clear` (also `/new`), `/compact`, `/sessions`, `/settings` (read-only), `/exit`.
+
+A sent message stays on screen as a quiet copy of the box. The buttons and status shown on the first screen sit under the box until the first message is sent.
 
 ## Fallbacks
 
@@ -45,8 +65,10 @@ A glowing left bar and prompt symbol, with the placeholder "What would you like 
 - The terminal cursor shape and blinking are the terminal's own; zg does not change them.
 - Buttons are not mouse-clickable.
 - The page was checked on Linux only (see the Phase report). Termux, Windows and macOS are unverified.
-- If the terminal is resized while the first screen is still showing, the rows under the input may be misplaced until the next prompt.
+- If the terminal is resized while the box is showing, the box is redrawn at the new width; lines that already wrapped above it may look cut.
+- Shift+Enter cannot be told apart from Enter in most terminals, so use Ctrl+J or Alt+Enter for a new line.
+- Wide characters (for example CJK) can make the box border look uneven; the box counts every character as one column.
 
 ## Code
 
-`cli/src/ui/welcome/`: `index.ts` (layout, tiers, buttons, tips, status), `art.ts` (logo, block letters), `panel.ts` (boxes, widths), `dock.ts` (input prompt, placeholder, rows under the input).
+`cli/src/ui/welcome/`: `index.ts` (layout, tiers, buttons, tips, status), `art.ts` (logo, block letters), `panel.ts` (boxes, widths), and `composer/` (`buffer.ts` editing, `suggest.ts` slash filtering, `render.ts` the box and panel, `composer.ts` keys and redraw).

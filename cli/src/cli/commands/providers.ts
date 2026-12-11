@@ -1,4 +1,4 @@
-import readline from "node:readline";
+import { runAuthRemove, runAuthSet, runProviderSetup } from "../setup";
 import type { Command } from "commander";
 import { ChatRuntime } from "../../chat/runtime";
 import { formatProviderError } from "../../chat/slash-commands";
@@ -29,7 +29,7 @@ function toZg(err: unknown): never {
 }
 
 function insecureOk(ctx: CliContext): boolean {
-  return ctx.env["ZG_ALLOW_INSECURE_HTTP"] === "1";
+  return ctx.credentialEnv["ZG_ALLOW_INSECURE_HTTP"] === "1";
 }
 
 function out(ctx: CliContext): (text: string) => void {
@@ -39,7 +39,7 @@ function out(ctx: CliContext): (text: string) => void {
 /** Offline, per-provider summary rows. Never contains a key and never uses the network. */
 function providerRows(ctx: CliContext, config: Config) {
   return PROVIDERS.map((p) => {
-    const status = describeProviderStatus(p, config, ctx.env);
+    const status = describeProviderStatus(p, config, ctx.credentialEnv);
     const spec = p.credentialSpec(config);
     return {
       id: p.id,
@@ -155,62 +155,10 @@ export function applyProviderChoice(config: Config, rawId: string, opts: UseOpti
   return next;
 }
 
-async function interactiveSetup(ctx: CliContext, config: Config): Promise<void> {
-  const say = out(ctx);
-  const rl = readline.createInterface({ input: ctx.io.input, terminal: false });
-  const lines = rl[Symbol.asyncIterator]();
-  // Line-buffered: answers that arrive before the question is asked are not lost.
-  const ask = async (question: string): Promise<string> => {
-    ctx.io.output.write(question);
-    const next = await lines.next();
-    if (next.done) throw new ZgError("input ended before the setup finished; nothing was changed");
-    ctx.io.output.write("\n");
-    return next.value;
-  };
-  try {
-    say("");
-    say("Choose a provider:");
-    PROVIDERS.forEach((p, i) => say(`  ${i + 1}. ${p.displayName}  (${p.id})`));
-    const pick = (await ask("Number or id (blank to cancel): ")).trim().toLowerCase();
-    if (pick === "") {
-      say("Cancelled. Nothing was changed.");
-      return;
-    }
-    const byNumber = /^\d+$/.test(pick) ? PROVIDERS[Number(pick) - 1] : undefined;
-    const desc = byNumber ?? PROVIDERS.find((p) => p.id === pick);
-    if (!desc) throw new ZgError(`unknown provider. Valid providers: ${PROVIDERS.map((p) => p.id).join(", ")}`);
-
-    const opts: UseOptions = {};
-    if (desc.id === "openai-compatible") {
-      opts.endpoint = (await ask("Endpoint base URL (https://..., or http://localhost...): ")).trim();
-      opts.model = (await ask("Model name: ")).trim();
-      const envName = (await ask("Name of the environment variable that holds the key (NOT the key; blank if none needed): ")).trim();
-      if (envName === "") opts.key = false;
-      else opts.envVar = envName;
-      const name = (await ask("Display name (optional): ")).trim();
-      if (name !== "") opts.name = name;
-    } else {
-      const hint = desc.defaultModel ? ` [${desc.defaultModel}]` : "";
-      const model = (await ask(`Model${hint}${desc.defaultModel ? "" : " (required)"}: `)).trim();
-      if (model !== "") opts.model = model;
-      else if (!desc.defaultModel) throw new ZgError(`${desc.displayName} needs a model name. For Ollama, run \`ollama list\` to see installed models.`);
-      if (desc.id === "ollama") {
-        const ep = (await ask("Ollama endpoint [http://localhost:11434]: ")).trim();
-        if (ep !== "") opts.endpoint = ep;
-      }
-    }
-    const next = applyProviderChoice(config, desc.id, opts, insecureOk(ctx));
-    await ctx.manager.save(next);
-    reportSelection(ctx, next);
-  } finally {
-    rl.close();
-  }
-}
-
 function reportSelection(ctx: CliContext, config: Config): void {
   const say = out(ctx);
   const desc = requireProvider(config.defaultProvider ?? "");
-  const status = describeProviderStatus(desc, config, ctx.env);
+  const status = describeProviderStatus(desc, config, ctx.credentialEnv);
   say(`Default provider: ${desc.displayName} (${desc.id})`);
   say(`Model: ${config.defaultModel ?? desc.defaultModel ?? "(none: choose one with --model)"}`);
   say(`Status: ${status.readiness === "ready" ? "ready" : status.readiness.replace(/-/g, " ")}. ${status.detail}`);
@@ -233,13 +181,13 @@ async function showStatus(ctx: CliContext, id: string | undefined, check: boolea
     return toZg(err);
   }
   const probe: Config = id && id !== config.defaultProvider ? { ...config, defaultProvider: desc.id, defaultModel: null } : config;
-  const status = describeProviderStatus(desc, probe, ctx.env);
+  const status = describeProviderStatus(desc, probe, ctx.credentialEnv);
   const spec = desc.credentialSpec(probe);
   say(`Provider:    ${desc.displayName} (${desc.id})${config.defaultProvider === desc.id ? "  [default]" : ""}`);
   say(`Model:       ${status.model ?? "none selected"}`);
   say(`Streaming:   ${desc.supportsStreaming ? (config.streaming ? "supported, enabled" : "supported, disabled (config: streaming=false)") : "not supported"}`);
   say(`Key source:  ${spec.kind === "none" ? "not required" : `${spec.envVars.join(" / ") || "not configured"}${spec.kind === "optional" ? " (optional)" : ""}`}`);
-  say(`Key status:  ${credentialWords(resolveCredentialStatus(spec, ctx.env))}`);
+  say(`Key status:  ${credentialWords(resolveCredentialStatus(spec, ctx.credentialEnv), ctx.savedKeyVars)}`);
   say(`Config:      ${status.readiness === "ready" ? "ready" : status.readiness.replace(/-/g, " ")}. ${status.detail}`);
 
   if (!check) {
@@ -248,7 +196,7 @@ async function showStatus(ctx: CliContext, id: string | undefined, check: boolea
   }
   let backend;
   try {
-    backend = desc.createBackend({ config: probe, env: ctx.env, fetch: ctx.fetch, model: null });
+    backend = desc.createBackend({ config: probe, env: ctx.credentialEnv, fetch: ctx.fetch, model: null });
   } catch (err) {
     say("Connection:  NOT verified");
     return toZg(err);
@@ -262,10 +210,10 @@ async function showStatus(ctx: CliContext, id: string | undefined, check: boolea
   say(`Connection:  ${result.state === "connected" ? "CONNECTED" : "unverified"}. ${result.detail}${result.latencyMs !== undefined ? ` (${result.latencyMs} ms)` : ""}`);
 }
 
-function credentialWords(s: ReturnType<typeof resolveCredentialStatus>): string {
+function credentialWords(s: ReturnType<typeof resolveCredentialStatus>, saved: ReadonlySet<string> = new Set()): string {
   switch (s.state) {
     case "present":
-      return `found in ${s.envVar} (value hidden)`;
+      return saved.has(s.envVar) ? `saved with zg auth set (value hidden)` : `found in ${s.envVar} (value hidden)`;
     case "missing":
       return `NOT SET (${s.envVars.join(" or ") || "no variable configured"})`;
     case "invalid":
@@ -294,7 +242,7 @@ async function listModels(ctx: CliContext, id: string | undefined, live: boolean
       continue;
     }
     try {
-      const runtime = new ChatRuntime({ config: probe, env: ctx.env, fetch: ctx.fetch });
+      const runtime = new ChatRuntime({ config: probe, env: ctx.credentialEnv, fetch: ctx.fetch });
       const { list } = await runtime.listModels(desc.id);
       printModels(say, desc.displayName, current, list);
     } catch (err) {
@@ -345,8 +293,18 @@ export function registerProviders(program: Command, ctx: CliContext): void {
       say("Not an interactive terminal. Use: zg provider use <id> [--model <name>]");
       return;
     }
-    await interactiveSetup(ctx, config);
+    await runProviderSetup(ctx);
   });
+
+  provider
+    .command("setup")
+    .description("Guided setup: choose a provider, enter its key (checked, then saved securely), pick a model")
+    .action(async () => {
+      if (!isInteractive(ctx.io)) {
+        throw new ZgError("setup needs an interactive terminal", { hint: "use: zg provider use <id> --model <name> and set the key in its environment variable" });
+      }
+      await runProviderSetup(ctx);
+    });
 
   provider
     .command("list")
@@ -365,7 +323,7 @@ export function registerProviders(program: Command, ctx: CliContext): void {
 
   provider
     .command("use <provider>")
-    .description("Set the default provider (saved in config; no key is stored)")
+    .description("Set the default provider (saved in config; keys are handled by `zg auth set`)")
     .option("--model <name>", "model to use with this provider")
     .option("--endpoint <url>", "ollama or openai-compatible endpoint URL")
     .option("--env-var <NAME>", "openai-compatible: NAME of the environment variable that holds the key")
@@ -390,7 +348,7 @@ export function registerProviders(program: Command, ctx: CliContext): void {
     .option("--live", "ask the provider's API instead of the bundled list")
     .action((id: string | undefined, opts: { live?: boolean }) => listModels(ctx, id, opts.live === true));
 
-  const auth = program.command("auth").description("Check API-key setup (keys live in environment variables, never in zg's files)");
+  const auth = program.command("auth").description("Manage API keys (system key store or environment variables; never project files)");
 
   auth
     .command("status")
@@ -403,13 +361,14 @@ export function registerProviders(program: Command, ctx: CliContext): void {
         /* a broken config must not hide key status */
       }
       say("");
-      say("API keys are read from environment variables only. Values are never printed or stored.");
+      const store = await ctx.keyStore();
+      say(store ? `API keys: environment variables first, then ${store.label}. Values are never printed.` : "API keys: environment variables only (this system has no key store zg can use). Values are never printed.");
       say("");
       for (const p of PROVIDERS) {
         const spec = p.credentialSpec(config);
-        say(`  ${p.id.padEnd(18)} ${credentialWords(resolveCredentialStatus(spec, ctx.env))}`);
+        say(`  ${p.id.padEnd(18)} ${credentialWords(resolveCredentialStatus(spec, ctx.credentialEnv), ctx.savedKeyVars)}`);
       }
-      const missing = PROVIDERS.map((p) => ({ p, spec: p.credentialSpec(config) })).filter((x) => x.spec.kind === "required" && resolveCredentialStatus(x.spec, ctx.env).state !== "present" && x.spec.envVars[0]);
+      const missing = PROVIDERS.map((p) => ({ p, spec: p.credentialSpec(config) })).filter((x) => x.spec.kind === "required" && resolveCredentialStatus(x.spec, ctx.credentialEnv).state !== "present" && x.spec.envVars[0]);
       if (missing.length > 0) {
         say("");
         say("To set a key (replace <your-key>; run it in your own terminal, not in chat):");
@@ -424,8 +383,21 @@ export function registerProviders(program: Command, ctx: CliContext): void {
     });
 
   auth
+    .command("set [provider]")
+    .description("Enter or replace a provider's key (hidden input, checked before it is saved)")
+    .action(async (id: string | undefined) => {
+      if (!isInteractive(ctx.io)) throw new ZgError("`zg auth set` needs an interactive terminal; keys are never read from arguments", { hint: "set the provider's environment variable instead (see `zg auth status`)" });
+      await runAuthSet(ctx, id);
+    });
+
+  auth
+    .command("remove <provider>")
+    .description("Delete the key zg saved for a provider")
+    .action((id: string) => runAuthRemove(ctx, id));
+
+  auth
     .command("logout [provider]")
-    .description("Explain how to remove a key (zg never stores keys, so there is nothing for it to delete)")
+    .description("Explain how to remove a key from your environment (see `zg auth remove` for saved keys)")
     .action(async (id: string | undefined) => {
       let config = defaultConfig();
       try {
@@ -435,8 +407,8 @@ export function registerProviders(program: Command, ctx: CliContext): void {
       }
       const targets = id ? [safeProvider(id)] : PROVIDERS.filter((p) => p.credentialSpec(config).envVars.length > 0);
       say("");
-      say("zg does not store API keys, so there is no stored login to delete, and zg will not edit your shell configuration.");
-      say("To log out, remove the variable yourself:");
+      say("For a key saved with zg, run `zg auth remove <provider>`. zg never edits your shell configuration.");
+      say("For a key in an environment variable, remove it yourself:");
       for (const p of targets) {
         for (const envVar of p.credentialSpec(config).envVars) {
           say("");

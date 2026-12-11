@@ -1,7 +1,1 @@
-{
-  "GHSA-mrhx-c7xc-m3w5": {
-    "package": "zod",
-    "reason": "zod 3.x can exhaust memory validating a very large array. No patched 3.x exists; the fix is zod 4.6.6+, a major upgrade that has not been migrated or tested yet. zg uses zod for its own small, locally written config and for validating data from MCP servers the user chose to start. Availability risk only (no code execution, no data exposure).",
-    "reviewBy": "2027-03-01"
-  }
-}
+{}

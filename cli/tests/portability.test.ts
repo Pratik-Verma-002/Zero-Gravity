@@ -22,7 +22,7 @@ describe("portability (static checks)", () => {
     for (const s of sources) for (const re of forbidden) expect(`${s.file}: ${re.test(s.text)}`).toBe(`${s.file}: false`);
   });
   it("only the process manager, the cancellation helper, the plugin process wrapper and the language-server process wrapper may use child_process, and never with a shell, exec or sync variants", () => {
-    const allowed = new Set(["src/execution/process-manager.ts", "src/execution/cancellation.ts", "src/extensions/plugins/plugin-process.ts", "src/lsp/lsp-process.ts", "src/cli/sys-checks.ts"]);
+    const allowed = new Set(["src/execution/process-manager.ts", "src/execution/cancellation.ts", "src/extensions/plugins/plugin-process.ts", "src/lsp/lsp-process.ts", "src/cli/sys-checks.ts", "src/providers/keystore.ts"]);
     for (const s of sources) {
       const uses = /node:child_process|from "child_process"/.test(s.text);
       expect(`${s.file}: ${uses}`).toBe(`${s.file}: ${allowed.has(s.file)}`);

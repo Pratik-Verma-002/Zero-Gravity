@@ -19,7 +19,7 @@ export const PluginToolSchema = z
     name: Name,
     description: Text(300),
     /** JSON Schema (type: object) for the arguments. Checked by zg before every call. */
-    inputSchema: z.record(z.unknown()).default({ type: "object", properties: {} }),
+    inputSchema: z.record(z.string(), z.unknown()).default({ type: "object", properties: {} }),
     /** The author's own claim. zg may treat the tool as riskier than this (never as safer than its name suggests). */
     kind: z.enum(["read", "write", "destructive"]).optional(),
   })
@@ -45,13 +45,13 @@ export const PluginManifestSchema = z
     /** Entry file (JavaScript), relative to the plugin folder. */
     main: Text(120),
     apiVersion: z.literal(PLUGIN_API_VERSION),
-    engines: z.object({ node: Text(30).optional() }).strict().default({}),
+    engines: z.object({ node: Text(30).optional() }).strict().prefault({}),
     permissions: z.array(z.enum(PLUGIN_PERMISSIONS)).max(PLUGIN_PERMISSIONS.length).default([]),
     /** Other plugins this one needs: `id` or `id@>=1.0.0`. Nothing is downloaded or installed for it. */
     dependencies: z.array(z.string().regex(/^[a-z][a-z0-9-]*(@[\^>=0-9.x*-]+)?$/)).max(10).default([]),
     commands: z.array(PluginCommandSchema).max(20).default([]),
     tools: z.array(PluginToolSchema).max(20).default([]),
-    config: z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]{0,31}$/), ConfigOption).default({}),
+    config: z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]{0,31}$/), ConfigOption).prefault({}),
     /** Folders inside the plugin that hold skills and custom agents it ships (loaded only while it is enabled). */
     skills: Text(60).optional(),
     agents: Text(60).optional(),
@@ -67,7 +67,7 @@ export const PluginRecordSchema = z.object({
   /** The user explicitly accepted the isolation statement when enabling. */
   trusted: z.boolean(),
   granted: z.array(z.enum(PLUGIN_PERMISSIONS)),
-  config: z.record(z.union([z.string().max(200), z.number(), z.boolean()])).default({}),
+  config: z.record(z.string(), z.union([z.string().max(200), z.number(), z.boolean()])).prefault({}),
   source: z.object({ kind: z.enum(["directory", "archive"]), path: z.string().max(1000) }),
   installedAt: z.string(),
   /** Fingerprint of the installed files. A mismatch at load time means something changed them. */

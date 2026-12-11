@@ -110,9 +110,9 @@ Inspect: `zg security audit [--limit n] [--status s]`, `/security audit`. Export
 
 ## Secrets and credentials
 
-- API keys are read from **environment variables only**, are never written to config, sessions, memory or the audit log, and are removed from the environment passed to commands.
+- API keys come from **environment variables or the OS key store** (`zg auth set`), are never written to config, sessions, memory or the audit log, and are removed from the environment passed to commands.
 - Redaction (output, errors, audit, command history) covers common key formats, bearer tokens, PEM private keys, JWTs, `scheme://user:password@host` and `password=…`-style assignments. It is pattern-based: an unrecognized format is **not** hidden.
-- **zg does not use the operating system keychain and has no encrypted vault.** If you need one, keep keys in a secret manager and export them for the session. If a key leaks, revoke it at the provider and create a new one; zg holds no copy to rotate.
+- **Keys: environment variable first, then the OS key store.** `zg auth set` saves a key (after checking it) in the macOS Keychain, Linux Secret Service or Windows DPAPI; zg has no vault of its own and never writes a key to a project file. Saved keys are never passed to child processes. Where no store exists (Termux) use environment variables. If a key leaks, revoke it at the provider, then `zg auth remove <provider>`.
 - `zg security secrets` shows which provider key variables are set (names only) and scans the project for secret-type files and secret-looking values (file and line only; secret-type files are never opened) and warns when `.gitignore` does not list `.env`.
 
 ## Plugins, skills and agents
@@ -133,6 +133,6 @@ Linux was tested. Paths use `/` internally and Windows spellings are normalized 
 - Injection scanner and secret redaction are heuristics; scanning covers tool/plugin output only.
 - "Remember for this session" is not offered by the existing approval prompts yet (see above).
 - Provider and MCP HTTP endpoints are not routed through the new URL validator; DNS rebinding is not prevented.
-- No OS keychain or encrypted vault. Audit chain is tamper-evident only.
+- No vault of zg's own (OS key store only). Audit chain is tamper-evident only.
 - Dependency-level classification of commands is heuristic.
 - A broken audit write never blocks an operation (availability over completeness).

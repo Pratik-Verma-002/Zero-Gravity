@@ -125,7 +125,7 @@ export function registerDoctor(program: Command, ctx: CliContext): void {
       let provider = "none selected";
       if (config.defaultProvider) {
         const d = getProvider(config.defaultProvider);
-        provider = d ? `${d.displayName}: ${describeProviderStatus(d, config, ctx.env).detail}` : `unknown provider "${config.defaultProvider.slice(0, 40)}"`;
+        provider = d ? `${d.displayName}: ${describeProviderStatus(d, config, ctx.credentialEnv).detail}` : `unknown provider "${config.defaultProvider.slice(0, 40)}"`;
       }
       const { openSecEnv } = await import("../sec-context");
       const sec = await openSecEnv(ctx);
@@ -197,7 +197,7 @@ async function providerCheck(ctx: CliContext): Promise<Check> {
     }
     const desc = getProvider(config.defaultProvider);
     if (!desc) return { id: "provider", label, status: "warn", detail: `unknown provider "${config.defaultProvider.slice(0, 40)}"`, hint: "run `zg providers` for valid ids." };
-    const status = describeProviderStatus(desc, config, ctx.env);
+    const status = describeProviderStatus(desc, config, ctx.credentialEnv);
     return status.readiness === "ready"
       ? { id: "provider", label, status: "pass", detail: `${desc.displayName}: ${status.detail}` }
       : { id: "provider", label, status: "warn", detail: `${desc.displayName}: ${status.detail}`, hint: "run `zg auth status` or `zg provider status`." };

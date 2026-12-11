@@ -16,7 +16,7 @@ export const McpActionSchema = z
   .object({
     clarify: z.string().trim().min(1).max(400).optional(),
     tool: z.string().min(1).max(200).optional(),
-    arguments: z.record(z.unknown()).default({}),
+    arguments: z.record(z.string(), z.unknown()).prefault({}),
   })
   .strict();
 export type McpAction = z.infer<typeof McpActionSchema>;

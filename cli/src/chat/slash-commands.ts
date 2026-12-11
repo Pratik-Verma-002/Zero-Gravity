@@ -118,6 +118,35 @@ export const defaultCommands: readonly SlashCommand[] = [
     run: (_args, _ctx, catalog) => ({ blocks: [{ kind: "help", commands: catalog }] }),
   },
   {
+    name: "settings",
+    summary: "Show the main settings (read-only; change them with zg config)",
+    run: (_args, ctx) => {
+      const c = ctx.settings;
+      const v = ctx.chat.view;
+      const on = (b: boolean): string => (b ? "on" : "off");
+      return {
+        blocks: [
+          {
+            kind: "fs-view",
+            title: "SETTINGS",
+            lines: [
+              `Provider:         ${v.providerId === null ? "not set" : v.providerName}${v.model ? ` (${v.model})` : ""}`,
+              `Streaming:        ${on(ctx.streaming)}`,
+              `Approval mode:    ${c.approvalMode}`,
+              `Context window:   ${c.context.windowSize} tokens`,
+              `Agent:            ${on(c.agent.enabled)}`,
+              `File backups:     ${on(c.filesystem.backups)}`,
+              `Run commands:     ${c.execution.permission}`,
+              `Git changes:      ${c.git.permission}`,
+            ],
+            diff: false,
+            footer: "Change settings with `zg config`. API keys are never stored in settings.",
+          },
+        ],
+      };
+    },
+  },
+  {
     name: "links",
     summary: "Show where to find the documentation and the project",
     run: () => ({
@@ -149,7 +178,8 @@ export const defaultCommands: readonly SlashCommand[] = [
   },
   {
     name: "clear",
-    summary: "Clear the screen and reset this conversation (and its tasks)",
+    aliases: ["new"],
+    summary: "Clear the screen and start a new conversation (and reset its tasks)",
     run: (_args, ctx) => {
       const removed = ctx.session.clear();
       ctx.context.resetWarnings();
@@ -366,6 +396,11 @@ export const defaultCommands: readonly SlashCommand[] = [
     }),
   },
 ];
+
+/** The commands the chat offers, for the composer's suggestion panel. */
+export function defaultCatalog(): CommandInfo[] {
+  return catalogOf(defaultCommands);
+}
 
 function catalogOf(commands: readonly SlashCommand[]): CommandInfo[] {
   return commands.map((c) => ({ name: c.name, aliases: c.aliases ?? [], summary: c.summary }));

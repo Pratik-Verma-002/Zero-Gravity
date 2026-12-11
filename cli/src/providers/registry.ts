@@ -61,7 +61,52 @@ function simpleCreds(envVar: string): (config: Config) => CredentialSpec {
   return () => ({ kind: "required", envVars: [envVar] });
 }
 
+/** OpenAI-compatible cloud services with a fixed, official endpoint (so a key can never be redirected). */
+function preset(opts: { id: BuiltinProviderId; displayName: string; description: string; endpoint: string; envVar: string; note: string }): ProviderDescriptor {
+  return {
+    id: opts.id,
+    displayName: opts.displayName,
+    description: opts.description,
+    defaultModel: null,
+    knownModels: [],
+    knownModelsNote: opts.note,
+    supportsStreaming: true,
+    configRequirements: [`${opts.envVar} environment variable, or a key saved with \`zg auth set ${opts.id}\``, "a model id (pick one from the live list)"],
+    credentialSpec: simpleCreds(opts.envVar),
+    createBackend(input) {
+      const cred = readCredential(this.credentialSpec(input.config), input.env);
+      return new OpenAICompatibleBackend({
+        id: opts.id,
+        displayName: opts.displayName,
+        model: requireModel(opts.id, pickModel(this, input)),
+        endpoint: opts.endpoint,
+        secret: cred?.secret ?? null,
+        envVar: opts.envVar,
+        authRequired: true,
+        fetch: input.fetch,
+        ...(input.timeoutMs ? { timeoutMs: input.timeoutMs } : {}),
+      });
+    },
+  };
+}
+
 export const PROVIDERS: readonly ProviderDescriptor[] = [
+  preset({
+    id: "openrouter",
+    displayName: "OpenRouter",
+    description: "OpenRouter (openrouter.ai): one key for many hosted models.",
+    endpoint: "https://openrouter.ai/api/v1",
+    envVar: "OPENROUTER_API_KEY",
+    note: "OpenRouter's catalogue changes often and has no static list here. Use `zg models list openrouter` for the live list.",
+  }),
+  preset({
+    id: "groq",
+    displayName: "Groq",
+    description: "Groq Cloud (api.groq.com), fast hosted open models.",
+    endpoint: "https://api.groq.com/openai/v1",
+    envVar: "GROQ_API_KEY",
+    note: "Groq's model list changes often and has no static list here. Use `zg models list groq` for the live list.",
+  }),
   {
     id: "openai",
     displayName: "OpenAI",

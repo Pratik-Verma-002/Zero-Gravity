@@ -20,10 +20,10 @@ export const SecurityPolicySchema = z
     mcp: z
       .object({
         /** server name -> effect for the whole server, and per tool. Only "deny" and "ask" can be set by a project. */
-        servers: z.record(z.string().min(1).max(64), z.object({ effect: effect.optional(), tools: z.record(z.string().min(1).max(100), effect).default({}) }).strict()).default({}),
+        servers: z.record(z.string().min(1).max(64), z.object({ effect: effect.optional(), tools: z.record(z.string().min(1).max(100), effect).prefault({}) }).strict()).prefault({}),
       })
       .strict()
-      .default({}),
+      .prefault({}),
     network: z
       .object({
         /** Hosts that may be contacted without an extra question. Private and local addresses are never covered by this list. */
@@ -31,8 +31,8 @@ export const SecurityPolicySchema = z
         blockedHosts: z.array(hostPattern).max(200).default([]),
       })
       .strict()
-      .default({}),
-    plugins: z.object({ denyCapabilities: z.array(z.string().min(1).max(40)).max(20).default([]) }).strict().default({}),
+      .prefault({}),
+    plugins: z.object({ denyCapabilities: z.array(z.string().min(1).max(40)).max(20).default([]) }).strict().prefault({}),
   })
   .strict();
 export type SecurityPolicy = z.infer<typeof SecurityPolicySchema>;
@@ -41,7 +41,7 @@ export const SecuritySettingsSchema = z
   .object({
     mode: z.enum(SECURITY_MODES).default("balanced"),
     /** Used only in custom mode: the effect of each level. Missing levels use the balanced setting. */
-    levels: LevelEffectsSchema.default({}),
+    levels: LevelEffectsSchema.prefault({}),
     audit: z
       .object({
         enabled: z.boolean().default(true),
@@ -49,14 +49,14 @@ export const SecuritySettingsSchema = z
         maxBytes: z.number().int().min(100_000).max(500_000_000).default(20_000_000),
       })
       .strict()
-      .default({}),
+      .prefault({}),
     /** Whether "remember for this session" is offered at all (strict mode never offers it). */
     allowSessionGrants: z.boolean().default(true),
     /** Whether a persistent (cross-session) grant may be saved. Off by default. */
     allowPersistentGrants: z.boolean().default(false),
     /** Session grants expire after this many minutes. */
     grantMinutes: z.number().int().min(1).max(1440).default(60),
-    policy: SecurityPolicySchema.default({}),
+    policy: SecurityPolicySchema.prefault({}),
   })
   .strict();
 export type SecuritySettings = z.infer<typeof SecuritySettingsSchema>;

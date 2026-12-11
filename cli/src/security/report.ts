@@ -137,10 +137,10 @@ export async function secretsText(r: ReportEnv): Promise<string> {
   const names = ["OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY", "OLLAMA_API_KEY"];
   const lines = [
     "How zg handles credentials:",
-    "  - API keys are read from environment variables only; zg never writes them to its config, sessions, memory or logs.",
+    "  - API keys come from environment variables or the OS key store; zg never writes them to its config, sessions, memory or logs.",
     "  - Secrets in output, logs, audit records and the command history are redacted by pattern (a heuristic, not a guarantee).",
     "  - Commands do not inherit your provider keys (they are removed from the environment passed to them).",
-    "  - zg does NOT use the operating system's keychain or its own encrypted vault. If you need one, keep keys in your shell profile or a secret manager and export them for the session.",
+    "  - zg can keep a key in the operating system's own key store (macOS Keychain, Linux Secret Service via secret-tool, Windows DPAPI) when you run `zg auth set`; it has no vault of its own. An environment variable always wins over a saved key. Where no key store exists (for example Termux) use environment variables.",
     "",
     "Provider key variables (names only, values are never shown):",
     ...names.map((n) => `  ${pad(n, 18)} ${r.env[n] ? "set" : "not set"}`),
@@ -169,6 +169,6 @@ export async function doctorChecks(r: ReportEnv): Promise<Check[]> {
     const st = await fs.stat(r.configDir).catch(() => null);
     if (st) out.push({ id: "sec-configdir", label: "zg data folder", status: (st.mode & 0o077) === 0 ? "ok" : "warn", detail: (st.mode & 0o077) === 0 ? "private to your user" : `readable by others (mode ${(st.mode & 0o777).toString(8)})`, ...((st.mode & 0o077) === 0 ? {} : { hint: `chmod 700 "${r.configDir}"` }) });
   }
-  out.push({ id: "sec-secrets", label: "Credential storage", status: "info", detail: "environment variables only; no OS keychain or encrypted vault (see: zg security secrets)" });
+  out.push({ id: "sec-secrets", label: "Credential storage", status: "info", detail: "environment variables, or the OS key store when saved with `zg auth set` (see: zg security secrets)" });
   return out;
 }

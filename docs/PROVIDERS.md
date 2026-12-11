@@ -1,11 +1,13 @@
 # AI providers
 
-Phase 3 adds real AI providers and streaming. **Every provider is tested only against automated fakes and local loopback test servers. None has been tested against its live service** (no API keys or network were available during development). See [Verification status](#verification-status).
+ZERO GRAVITY supports seven providers and streaming. **Every provider is tested only against automated fakes and local loopback test servers. None has been tested against its live service** (no API keys or network were available during development). See [Verification status](#verification-status).
 
 ## Overview
 
 | Provider | id | Key (environment variable) | Default model | Notes |
 | --- | --- | --- | --- | --- |
+| OpenRouter | `openrouter` | `OPENROUTER_API_KEY` | none: pick from the live list | Fixed endpoint `openrouter.ai/api/v1` (OpenAI-compatible) |
+| Groq | `groq` | `GROQ_API_KEY` | none: pick from the live list | Fixed endpoint `api.groq.com/openai/v1` (OpenAI-compatible) |
 | OpenAI | `openai` | `OPENAI_API_KEY` | `gpt-4o-mini` | Chat Completions, SSE streaming |
 | Anthropic Claude | `anthropic` | `ANTHROPIC_API_KEY` | `claude-sonnet-5-5` | Messages API, SSE streaming |
 | Google Gemini | `gemini` | `GEMINI_API_KEY` | `gemini-2.5-flash` | `streamGenerateContent`, key sent in a header |
@@ -14,9 +16,18 @@ Phase 3 adds real AI providers and streaming. **Every provider is tested only ag
 
 No vendor SDKs are used. zg talks to each API with Node's built-in `fetch`, so there are no new dependencies and the code works the same on Termux, Windows, macOS and Linux.
 
-## Setting your API key
+## Setting up and storing your API key
 
-zg reads keys from **environment variables only**. It never stores them. Replace `<your-key>` with your key. Run these in your own terminal, not inside the chat. `zg auth status` shows which keys are set (never the value) and prints the commands for your shell.
+**Guided:** first run offers it, or run `zg provider setup`. You choose a provider, paste the key (hidden), zg **checks it with a read-only request before saving anything**, then you pick a model from the live list. `zg auth set [provider]` changes just a key. Key entry happens in your own terminal, never inside the chat.
+
+**Where a key can live (an environment variable always wins):**
+
+1. An environment variable (below).
+2. The OS key store, when saved by `zg auth set`: macOS Keychain, Linux Secret Service (needs `secret-tool`), Windows DPAPI (an encrypted file under zg's data folder). Termux/Android and headless Linux have no store: use environment variables, or "this run only" in the setup.
+
+Keys are never written to config, project files, sessions, logs or audit records, are redacted in output, and are not passed to commands, plugins or MCP servers. A small `credentials-index.json` lists only provider names. `zg auth status` shows where each key comes from (never the value); `zg auth remove <provider>` deletes a saved key.
+
+**Environment variables.** Replace `<your-key>` with your key and run these in your own terminal. `zg auth status` prints the commands for your shell.
 
 **Linux, Ubuntu, Termux, macOS (bash/zsh)**
 
@@ -39,16 +50,19 @@ set OPENAI_API_KEY=<your-key>
 setx OPENAI_API_KEY "<your-key>"
 ```
 
-Use `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` the same way. Do not wrap the value in quotes in CMD; zg flags values that contain quotes, spaces or line breaks as malformed.
+Use `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` the same way. Do not wrap the value in quotes in CMD; zg flags values that contain quotes, spaces or line breaks as malformed.
 
-**Logging out:** `zg auth logout [provider]` prints how to remove the variable for your shell. zg has no stored login to delete and will not edit your shell configuration. To make a key unusable everywhere, revoke it in the provider's dashboard.
+**Logging out:** `zg auth remove <provider>` deletes a key zg saved. `zg auth logout [provider]` prints how to remove an environment variable for your shell; zg will not edit your shell configuration. To make a key unusable everywhere, revoke it in the provider's dashboard.
+
+**Limits:** the macOS and Linux key stores were tested with simulated system tools only, and the Windows DPAPI store has not been run on Windows.
 
 ## Choosing a provider and model
 
 ```bash
 zg providers                                   # list providers, local readiness (no network)
 zg provider use openai --model gpt-4o-mini     # save the default provider and model
-zg provider                                    # interactive selection (in a terminal)
+zg provider setup                              # guided: provider, key, model
+zg provider                                    # same guided setup (in a terminal)
 zg provider status                             # local status of the default provider
 zg provider status --check                     # also make one real request to verify
 zg models openai                               # bundled model identifiers (labelled "known")
@@ -144,7 +158,7 @@ Transient failures (rate limit, temporary service error, network failure, idle t
 
 ## Security summary
 
-- Keys: environment variables only; never printed, logged, stored in config, put in URLs or error messages.
+- Keys: environment variable or OS key store (saved with `zg auth set`); never printed, logged, stored in config, put in URLs or error messages.
 - A key is only ever sent to the provider's own fixed endpoint (or the endpoint you configured for it). Environment overrides such as `ANTHROPIC_BASE_URL` are deliberately ignored.
 - Keys are held in a wrapper whose string, JSON and inspect output is `[REDACTED]`.
 - No Authorization header is logged; zg has no request logging.
@@ -153,13 +167,13 @@ Transient failures (rate limit, temporary service error, network failure, idle t
 
 | Item | Status |
 | --- | --- |
-| Request shape, streaming, completion rules, errors, cancellation for all five adapters | **Tested** with fake `fetch` responses (automated) |
+| Request shape, streaming, completion rules, errors, cancellation for all adapters | **Tested** with fake `fetch` responses (automated) |
 | Real HTTP behaviour (incremental streaming, redirect refusal, abort closing the socket, refused connections, timeouts) | **Tested** against a loopback fake server on Ubuntu x64 (automated) |
 | Full chat in a real pseudo-terminal, streaming, Ctrl+C, retry notice, `/context`, `/compact` | **Run manually** against a local fake OpenAI-compatible server on Ubuntu x64 |
 | All five adapters through the Phase 4 stream engine (stream, split bytes, interruption, cancel, 429 retry, 401, idle timeout, key redaction) | **Tested** with scripted fake transports (automated) |
 | OpenAI, Anthropic, Gemini live APIs | **Not tested** (implemented from documented wire formats) |
 | Real Ollama server | **Not tested** (the wire format is exercised only against a fake) |
-| Any real OpenAI-compatible server (LM Studio, vLLM, OpenRouter...) | **Not tested** |
+| Any real OpenAI-compatible server (LM Studio, vLLM...), OpenRouter, Groq | **Not tested** |
 | Windows, macOS, Termux | **Not tested** |
 
 Opt-in live tests exist (`tests/live-providers.test.ts`). They are skipped unless you run, for example, `ZG_LIVE_TESTS=1 OPENAI_API_KEY=... npm test -- live-providers`. They make small billable requests with your key. Please run them and report results.

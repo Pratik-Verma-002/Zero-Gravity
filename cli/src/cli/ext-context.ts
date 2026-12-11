@@ -24,10 +24,10 @@ export function backendFactory(ctx: CliContext, config: Config): (provider: stri
   return (provider, model) => {
     const desc = getProvider(provider);
     if (!desc) return Promise.resolve(null);
-    const status = describeProviderStatus(desc, config, ctx.env);
+    const status = describeProviderStatus(desc, config, ctx.credentialEnv);
     if (status.readiness !== "ready") return Promise.resolve(null);
     try {
-      return Promise.resolve(desc.createBackend({ config, env: ctx.env, fetch: ctx.fetch, model, timeoutMs: config.network.requestTimeoutSeconds * 1000 }));
+      return Promise.resolve(desc.createBackend({ config, env: ctx.credentialEnv, fetch: ctx.fetch, model, timeoutMs: config.network.requestTimeoutSeconds * 1000 }));
     } catch {
       return Promise.resolve(null);
     }

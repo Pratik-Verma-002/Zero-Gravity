@@ -1,6 +1,7 @@
 import { Command } from "commander";
 import { BIN_NAME, VERSION } from "../core/version";
 import { createContext, type CliContext } from "./context";
+import { hydrateCredentials } from "./credentials";
 
 /** The program without any commands: name, global options, error handling and the bare `zg` action (start the chat). */
 export function createBaseProgram(ctx: CliContext = createContext()): Command {
@@ -16,7 +17,9 @@ export function createBaseProgram(ctx: CliContext = createContext()): Command {
       writeOut: (s) => process.stdout.write(s),
       writeErr: (s) => process.stderr.write(s),
     })
-    .exitOverride();
+    .exitOverride()
+    // Keys saved with `zg auth set` are added to the credential environment just before a command runs.
+    .hook("preAction", async () => hydrateCredentials(ctx));
 
   // `zg` with no arguments launches the same interactive chat as `zg chat`.
   program.action(async () => {

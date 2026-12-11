@@ -3,7 +3,7 @@
  * commands, UI) depends only on these, never on a provider's wire format.
  */
 
-export const BUILTIN_PROVIDER_IDS = ["openai", "anthropic", "gemini", "ollama", "openai-compatible"] as const;
+export const BUILTIN_PROVIDER_IDS = ["openrouter", "groq", "openai", "anthropic", "gemini", "ollama", "openai-compatible"] as const;
 export type BuiltinProviderId = (typeof BUILTIN_PROVIDER_IDS)[number];
 
 export type ChatRole = "system" | "user" | "assistant";

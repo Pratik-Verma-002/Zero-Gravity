@@ -12,9 +12,9 @@ const PerProject = z.object({ skills: NameList.default([]), agents: NameList.def
 /** Small, versioned, non-secret state: which extensions the user switched off, and which repository ones they allowed. */
 export const StateSchema = z.object({
   version: z.literal(1),
-  disabled: z.object({ skills: NameList.default([]), agents: NameList.default([]) }).default({}),
+  disabled: z.object({ skills: NameList.default([]), agents: NameList.default([]) }).prefault({}),
   /** Skills and agents that live inside a repository are off until the user enables them, per project. */
-  workspaceEnabled: z.record(z.string().max(64), PerProject).default({}),
+  workspaceEnabled: z.record(z.string().max(64), PerProject).prefault({}),
 });
 export type ExtState = z.infer<typeof StateSchema>;
 

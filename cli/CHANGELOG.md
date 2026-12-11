@@ -4,8 +4,6 @@ All notable changes to ZERO GRAVITY (`zg`) are recorded here. The format follows
 
 ## [Unreleased]
 
-## [0.1.1] - 2026-12-07
-
 ### Added
 - New welcome screen in interactive chat: header with logo and title, welcome panel with version badge, feature overview, Quick Tips, a glowing input line with a placeholder, five action buttons and a status line tied to the real connection state. It adapts to terminal width and height and has ASCII and no-colour fallbacks. Piped (non-interactive) runs keep the plain startup text.
 - `/links` command: shows where the documentation, source and npm package are.

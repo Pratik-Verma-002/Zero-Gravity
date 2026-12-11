@@ -93,7 +93,7 @@ Skills, plugins and agents use the same data folder on every platform; the layou
 
 ## Security (Phase 13)
 
-Pure Node.js, no native modules. Permission checks use the same path handling as Phase 6. Owner-only file modes (audit log, saved approvals) are applied and checked on Linux, macOS and Termux; **on Windows file modes do not exist and zg does not inspect ACLs**, so `zg security doctor` reports that instead of claiming the files are private. There is no keychain integration on any platform. Tested on **Linux only**; not run on Windows 10/11, macOS or Termux devices. See [SECURITY-SYSTEM.md](SECURITY-SYSTEM.md#platform-notes).
+Pure Node.js, no native modules. Permission checks use the same path handling as Phase 6. Owner-only file modes (audit log, saved approvals) are applied and checked on Linux, macOS and Termux; **on Windows file modes do not exist and zg does not inspect ACLs**, so `zg security doctor` reports that instead of claiming the files are private. Saved API keys use the OS key store where one exists (macOS Keychain, Linux Secret Service, Windows DPAPI); Termux has none, so use environment variables there. Tested on **Linux only**; not run on Windows 10/11, macOS or Termux devices. See [SECURITY-SYSTEM.md](SECURITY-SYSTEM.md#platform-notes).
 
 ## Advanced coding (Phase 12)
 

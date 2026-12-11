@@ -57,7 +57,7 @@ export const features: Feature[] = [
   {
     slug: "multi-provider-ai",
     title: "Multi-provider AI",
-    description: "OpenAI, Anthropic Claude, Google Gemini, Ollama (local) and OpenAI-compatible endpoints behind one interface. Verified with automated tests and local fake servers; not yet verified against the live services.",
+    description: "OpenRouter, Groq, OpenAI, Anthropic Claude, Google Gemini, Ollama (local) and OpenAI-compatible endpoints behind one interface, with a guided `zg provider setup`. Verified with automated tests and local fake servers; not yet verified against the live services.",
     status: "implemented",
   },
   {
@@ -75,7 +75,7 @@ export const features: Feature[] = [
   {
     slug: "credential-safety",
     title: "Environment-variable credentials",
-    description: "Keys are read from environment variables only. They are never printed, logged, stored in the config or sent to any host other than the provider's own endpoint.",
+    description: "Keys come from environment variables or, if you save one with `zg auth set`, the OS key store (not available on Termux). They are never printed, logged, stored in the config or sent to any host other than the provider's own endpoint.",
     status: "implemented",
   },
   {

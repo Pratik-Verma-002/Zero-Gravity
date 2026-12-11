@@ -80,13 +80,13 @@ describe("zg security", () => {
     await run("security", "policies");
     expect(text()).toContain("project can only tighten");
   });
-  it("secrets explains credential handling, shows names only and says there is no keychain", async () => {
+  it("secrets explains credential handling, shows names only and explains the OS key store", async () => {
     const p = program({ OPENAI_API_KEY: "sk-abcdefghijklmnopqrstuvwxyz123456" });
     await p.parseAsync(["node", "zg", "security", "secrets"]);
     expect(text()).toContain("OPENAI_API_KEY");
     expect(text()).toContain("set");
     expect(text()).not.toContain("sk-abcdefghijklmnop");
-    expect(text()).toContain("does NOT use the operating system's keychain");
+    expect(text()).toContain("operating system's own key store");
   });
   it("grants lists none; revoke of an unknown id fails; audit works and verifies", async () => {
     await run("security", "grants");
@@ -118,7 +118,7 @@ describe("zg security", () => {
   });
   it("doctor reports mode, audit, integrity and honest platform / credential-storage notes", async () => {
     await run("security", "doctor");
-    for (const s of ["Security mode", "Audit log", "Audit integrity", "Platform checks", "Credential storage", "no OS keychain"]) expect(text()).toContain(s);
+    for (const s of ["Security mode", "Audit log", "Audit integrity", "Platform checks", "Credential storage", "OS key store"]) expect(text()).toContain(s);
   });
   it("`zg doctor` includes the security checks", async () => {
     await run("doctor");

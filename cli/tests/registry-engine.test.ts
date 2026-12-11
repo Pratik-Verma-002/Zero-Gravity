@@ -12,7 +12,7 @@ const cfg = (over: Partial<Config> = {}): Config => ({ ...defaultConfig(), ...ov
 
 describe("provider registry", () => {
   it("exposes the five required providers with id, name, default model, auth, streaming and requirements", () => {
-    expect(PROVIDERS.map((p) => p.id)).toEqual(["openai", "anthropic", "gemini", "ollama", "openai-compatible"]);
+    expect(PROVIDERS.map((p) => p.id)).toEqual(["openrouter", "groq", "openai", "anthropic", "gemini", "ollama", "openai-compatible"]);
     for (const p of PROVIDERS) {
       expect(p.displayName.length).toBeGreaterThan(0);
       expect(p.supportsStreaming).toBe(true);

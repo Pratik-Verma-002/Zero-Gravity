@@ -38,7 +38,7 @@ const securityPoints = [
   "Protected files that the AI cannot change without you approving it.",
   "A hash-chained audit log, so tampering shows up as a broken chain.",
   "Strict, balanced and custom security modes.",
-  "API keys come from environment variables only and are never written to zg’s files.",
+  "API keys come from environment variables or the OS key store and are never written to zg’s config or project files.",
 ];
 
 export default function HomePage() {

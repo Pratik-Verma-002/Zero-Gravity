@@ -36,7 +36,7 @@ Evidence is the maintainer's GitHub Actions run after commit "ci: run installed 
 
 ## Accepted risks (decision for the maintainer)
 
-- **zod 3.x advisory GHSA-mrhx-c7xc-m3w5** (high; memory exhaustion when validating very large arrays). No 3.x patch exists; the fix is zod 4.6.6+, a breaking upgrade not yet migrated or tested. CI runs `npm run audit:gate`, which fails on any other high/critical production advisory and records this one in `cli/audit-allowlist.json` with a reason and a review date (2027-03-01). zg validates its own configuration and server messages with zod; treat this as a real, documented risk, not a fix.
+- **zod advisory GHSA-mrhx-c7xc-m3w5**: fixed by migrating to zod 4.6.7 (0.1.2). `cli/audit-allowlist.json` is now empty; CI's `npm run audit:gate` fails on any high or critical production advisory.
 - **Windows is partially verified** (see item 14).
 - **Trusted publishing (OIDC) is configured on npm only after the first publish**; the first release is done manually (`docs/RELEASING.md`).
 

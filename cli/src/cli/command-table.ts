@@ -18,6 +18,7 @@ export const COMMAND_MODULES: readonly CommandModule[] = [
   { names: ["init"], load: async () => (await import("./commands/init")).registerInit },
   { names: ["config"], load: async () => (await import("./commands/config")).registerConfig },
   { names: ["chat"], load: async () => (await import("./commands/chat")).registerChat },
+  { names: ["run"], load: async () => (await import("./commands/run")).registerRun },
   { names: ["providers", "provider", "models", "auth"], load: async () => (await import("./commands/providers")).registerProviders },
   { names: ["memory"], load: async () => (await import("./commands/memory")).registerMemory },
   { names: ["sessions"], load: async () => (await import("./commands/sessions")).registerSessions },

@@ -52,15 +52,15 @@ export const ContextSettingsSchema = z
         keepRecentMessages: int(2, 200).default(6),
       })
       .strict()
-      .default({}),
+      .prefault({}),
   })
   .strict()
   .superRefine((c, ctx) => {
     if (c.warnAtPercent >= c.compaction.thresholdPercent) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["warnAtPercent"], message: "must be lower than compaction.thresholdPercent" });
+      ctx.addIssue({ code: "custom", path: ["warnAtPercent"], message: "must be lower than compaction.thresholdPercent" });
     }
     if (c.replyReserve >= c.windowSize) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["replyReserve"], message: "must be smaller than windowSize" });
+      ctx.addIssue({ code: "custom", path: ["replyReserve"], message: "must be smaller than windowSize" });
     }
   });
 
@@ -77,7 +77,7 @@ export const NetworkSettingsSchema = z
         baseDelayMs: int(100, 60_000).default(1_000),
       })
       .strict()
-      .default({}),
+      .prefault({}),
   })
   .strict();
 
@@ -107,7 +107,7 @@ export const FilesystemSettingsSchema = z
     search: z
       .object({ maxResults: int(1, 1_000).default(100), maxFilesScanned: int(100, 50_000).default(5_000) })
       .strict()
-      .default({}),
+      .prefault({}),
     /** Extra directory names to skip (added to the built-in list and .gitignore). */
     ignoredDirs: z.array(z.string().min(1).max(100)).max(100).default([]),
     /** Extra .gitignore-style patterns to skip. */
@@ -126,7 +126,7 @@ export const FilesystemSettingsSchema = z
         move: writePermission.default("ask"),
       })
       .strict()
-      .default({}),
+      .prefault({}),
   })
   .strict();
 
@@ -213,7 +213,7 @@ export const MemorySettingsSchema = z
     /** When memory is on, store a short summary of each finished session as a project memory entry. */
     autoSave: z.boolean().default(false),
     autoSummarize: z.boolean().default(true),
-    excludeSensitiveData: z.literal(true, { errorMap: () => ({ message: "sensitive-data exclusion cannot be turned off" }) }).default(true),
+    excludeSensitiveData: z.literal(true, { error: "sensitive-data exclusion cannot be turned off" }).default(true),
     maxEntries: int(10, 2_000).default(500),
     maxEntryChars: int(50, 2_000).default(1_000),
   })
@@ -251,7 +251,7 @@ export const McpServerSchema = z
     url: z.string().min(1).max(2_000).optional(),
     enabled: z.boolean().default(true),
     /** child variable name -> NAME of a variable in the user's environment (never a value). */
-    env: z.record(mcpEnvName, mcpEnvName).default({}),
+    env: z.record(mcpEnvName, mcpEnvName).prefault({}),
     /** HTTP: how the server authenticates. "env" sends the variable named in `credentialEnv` as a bearer header. */
     authMethod: z.enum(["none", "env", "oauth"]).default("none"),
     credentialEnv: mcpEnvName.optional(),
@@ -260,19 +260,19 @@ export const McpServerSchema = z
     /** Only usable from this project folder (absolute path). Absent = usable everywhere. */
     projectPath: z.string().min(1).max(1_000).optional(),
     /** Per-tool decisions. Absent = ask every time. "deny" hides and blocks a tool. */
-    toolPolicy: z.record(z.string().min(1).max(128), z.enum(["ask", "allow", "deny"])).default({}),
+    toolPolicy: z.record(z.string().min(1).max(128), z.enum(["ask", "allow", "deny"])).prefault({}),
     /** Capabilities the user switched off for the AI (resources and prompts are never given to the AI automatically). */
     allowResources: z.boolean().default(true),
     allowPrompts: z.boolean().default(true),
   })
   .strict()
   .superRefine((v, ctx) => {
-    if (v.transport === "stdio" && !v.command) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["command"], message: "a stdio server needs a command" });
-    if (v.transport === "stdio" && v.url) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["url"], message: "a stdio server has no url" });
-    if (v.transport === "http" && !v.url) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["url"], message: "an http server needs a url" });
-    if (v.transport === "http" && v.command) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["command"], message: "an http server has no command" });
-    if (v.authMethod === "env" && !v.credentialEnv) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["credentialEnv"], message: "authMethod env needs credentialEnv (the NAME of a variable)" });
-    if (v.transport === "stdio" && v.authMethod === "oauth") ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["authMethod"], message: "OAuth is for http servers only" });
+    if (v.transport === "stdio" && !v.command) ctx.addIssue({ code: "custom", path: ["command"], message: "a stdio server needs a command" });
+    if (v.transport === "stdio" && v.url) ctx.addIssue({ code: "custom", path: ["url"], message: "a stdio server has no url" });
+    if (v.transport === "http" && !v.url) ctx.addIssue({ code: "custom", path: ["url"], message: "an http server needs a url" });
+    if (v.transport === "http" && v.command) ctx.addIssue({ code: "custom", path: ["command"], message: "an http server has no command" });
+    if (v.authMethod === "env" && !v.credentialEnv) ctx.addIssue({ code: "custom", path: ["credentialEnv"], message: "authMethod env needs credentialEnv (the NAME of a variable)" });
+    if (v.transport === "stdio" && v.authMethod === "oauth") ctx.addIssue({ code: "custom", path: ["authMethod"], message: "OAuth is for http servers only" });
   });
 export type McpServerConfig = z.infer<typeof McpServerSchema>;
 
@@ -285,7 +285,7 @@ export const McpSettingsSchema = z
     enabled: z.boolean().default(false),
     servers: z
       .record(mcpServerName, McpServerSchema)
-      .default({})
+      .prefault({})
       .refine((v) => Object.keys(v).length <= 50, "at most 50 servers"),
     connectTimeoutSeconds: int(1, 300).default(30),
     requestTimeoutSeconds: int(1, 3_600).default(60),
@@ -305,15 +305,15 @@ export const ExtensionsSettingsSchema = z
     skills: z
       .object({ enabled: z.boolean().default(true), maxActive: int(1, 20).default(5), maxContextChars: int(1_000, 100_000).default(24_000) })
       .strict()
-      .default({}),
+      .prefault({}),
     plugins: z
       .object({ enabled: z.boolean().default(false), startTimeoutSeconds: int(1, 120).default(10), callTimeoutSeconds: int(1, 600).default(30), maxResultBytes: int(1_024, 5_000_000).default(100_000) })
       .strict()
-      .default({}),
+      .prefault({}),
     agents: z
       .object({ enabled: z.boolean().default(true), maxDelegationDepth: int(0, 3).default(1), maxConcurrent: int(1, 8).default(2), timeoutSeconds: int(10, 7_200).default(900), maxRuns: int(1, 500).default(50) })
       .strict()
-      .default({}),
+      .prefault({}),
   })
   .strict();
 export type ExtensionsSettings = z.infer<typeof ExtensionsSettingsSchema>;
@@ -328,17 +328,17 @@ export const AdvancedSettingsSchema = z
     indexing: z
       .object({ enabled: z.boolean().default(false), maxFiles: int(10, 200_000).default(20_000), maxFileBytes: int(1_024, 5_000_000).default(1_000_000), contextChars: int(1_000, 200_000).default(12_000) })
       .strict()
-      .default({}),
+      .prefault({}),
     lsp: z
       .object({
         enabled: z.boolean().default(false),
         startTimeoutSeconds: int(1, 120).default(20),
         requestTimeoutSeconds: int(1, 120).default(15),
         /** language id -> the command that starts its language server. Commands run without a shell. */
-        servers: z.record(z.string().regex(/^[a-z][a-z0-9+#-]{0,30}$/), z.object({ command: z.string().min(1).max(300), args: z.array(z.string().max(300)).max(20).default([]) }).strict()).default({}),
+        servers: z.record(z.string().regex(/^[a-z][a-z0-9+#-]{0,30}$/), z.object({ command: z.string().min(1).max(300), args: z.array(z.string().max(300)).max(20).default([]) }).strict()).prefault({}),
       })
       .strict()
-      .default({}),
+      .prefault({}),
   })
   .strict();
 export type AdvancedSettings = z.infer<typeof AdvancedSettingsSchema>;
@@ -368,24 +368,24 @@ export const ConfigSchema = z
     customEndpoint: CustomEndpointSchema.nullable().default(null),
     theme: z.enum(THEMES).default("default"),
     streaming: z.boolean().default(true),
-    context: ContextSettingsSchema.default({}),
-    network: NetworkSettingsSchema.default({}),
-    agent: AgentSettingsSchema.default({}),
-    filesystem: FilesystemSettingsSchema.default({}),
-    execution: ExecutionSettingsSchema.default({}),
-    git: GitSettingsSchema.default({}),
-    memory: MemorySettingsSchema.default({}),
-    sessions: SessionSettingsSchema.default({}),
-    mcp: McpSettingsSchema.default({}),
-    extensions: ExtensionsSettingsSchema.default({}),
-    advanced: AdvancedSettingsSchema.default({}),
-    security: SecuritySettingsSchema.default({}),
+    context: ContextSettingsSchema.prefault({}),
+    network: NetworkSettingsSchema.prefault({}),
+    agent: AgentSettingsSchema.prefault({}),
+    filesystem: FilesystemSettingsSchema.prefault({}),
+    execution: ExecutionSettingsSchema.prefault({}),
+    git: GitSettingsSchema.prefault({}),
+    memory: MemorySettingsSchema.prefault({}),
+    sessions: SessionSettingsSchema.prefault({}),
+    mcp: McpSettingsSchema.prefault({}),
+    extensions: ExtensionsSettingsSchema.prefault({}),
+    advanced: AdvancedSettingsSchema.prefault({}),
+    security: SecuritySettingsSchema.prefault({}),
     /** Optional standing instructions sent with every request as the system message. */
     systemPrompt: z.string().min(1).max(4_000).nullable().default(null),
     approvalMode: z.enum(APPROVAL_MODES).default("ask"),
     preferences: z
       .record(preferenceKey, preferenceValue)
-      .default({})
+      .prefault({})
       .refine((value) => Object.keys(value).length <= 50, "at most 50 preferences"),
   })
   .strict();
